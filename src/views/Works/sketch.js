@@ -3,6 +3,7 @@ import { computeLayout } from "./lineage-layout.js";
 import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, validateWorks } from "./works-graph.js";
 import { works, pillars } from "./works-data.js";
 import { createProjectCard } from "../elements/project-card.js";
+import { drawPillarMark } from "../elements/pillar-mark.js";
 
 const ACCENT = [74, 144, 230];
 const DIM = 0.2;
@@ -112,7 +113,7 @@ export const sketch = function (p, options = {}) {
         const measure = () => {
             headFont(700);
             p.textSize(size);
-            widths = pillars.map(pl => p.textWidth(pl.name) + size * 1.4 + (mobile ? 16 : 24));
+            widths = pillars.map(pl => p.textWidth(pl.name) + size * 1.9 + (mobile ? 16 : 24));
             return widths.reduce((a, b) => a + b, 0) + gap * (pillars.length - 1);
         };
         while (measure() > p.width - 32 && size > 7) size -= 0.5;
@@ -126,27 +127,88 @@ export const sketch = function (p, options = {}) {
         return y + h;
     }
 
+    function nodeMetrics() {
+        return mobile
+            ? { name: 15, sub: 11, mark: 17, pad: 12, gap: 4 }
+            : { name: 17, sub: 12, mark: 19, pad: 12, gap: 4 };
+    }
+
+    function titleOf(w) {
+        return w.locked ? 'LOCKED' : (w.name || w.slug).toUpperCase();
+    }
+
+    function marksWidth(w, M) {
+        const n = (w.pillars || []).filter(id => pillarById.has(id)).length;
+        return n ? n * (M.mark + M.gap) + 6 : 0;
+    }
+
+    function wrapTitle(text, maxWidth, maxLines) {
+        const words = text.split(/\s+/);
+        const lines = [];
+        let line = '';
+        for (const word of words) {
+            const test = line ? line + ' ' + word : word;
+            if (p.textWidth(test) <= maxWidth || !line) line = test;
+            else {
+                lines.push(line);
+                line = word;
+            }
+        }
+        lines.push(line);
+        if (lines.length > maxLines) {
+            const kept = lines.slice(0, maxLines);
+            kept[maxLines - 1] = ellipsize(lines.slice(maxLines - 1).join(' '), maxWidth);
+            return kept;
+        }
+        return lines.map(l => ellipsize(l, maxWidth));
+    }
+
     function layoutDesktop(top) {
         const L = computeLayout(works);
         edges = L.edges;
+        const M = nodeMetrics();
         const marginX = 60;
-        const bottom = 100;
+        const bottom = 90;
+        const gapX = 64;
         const availW = p.width - 2 * marginX;
         viewHeight = p.height - top - bottom;
-        const colSpacing = Math.min(320, availW / Math.max(L.cols, 1));
-        let rowSpacing = Math.min(110, viewHeight / Math.max(L.rows, 1));
-        rowSpacing = Math.max(rowSpacing, 62);
-        const w = Math.min(230, colSpacing * 0.64);
-        const h = Math.min(56, rowSpacing * 0.78);
-        const totalW = L.cols * colSpacing;
-        const totalH = L.rows * rowSpacing;
+        const rowSpacing = Math.max(Math.min(110, viewHeight / Math.max(L.rows, 1)), 66);
+        const h = Math.min(62, rowSpacing - 10);
+        const cols = Math.max(1, Math.ceil(L.cols));
+        headFont(800);
+        p.textSize(M.name);
+        const needed = new Array(cols).fill(200);
+        for (const [slug, n] of L.nodes) {
+            const w = workBySlug.get(slug);
+            const c = Math.min(cols - 1, Math.floor(n.col));
+            needed[c] = Math.max(needed[c], Math.min(420, p.textWidth(titleOf(w)) + marksWidth(w, M) + 2 * M.pad + 6));
+        }
+        const room = availW - gapX * (cols - 1);
+        const sum = needed.reduce((a, b) => a + b, 0);
+        const widths = sum > room ? needed.map(n => Math.max(160, n * room / sum)) : needed;
+        const xs = [];
+        let acc = 0;
+        widths.forEach((wd, i) => { xs.push(acc); acc += wd + gapX; });
+        const totalW = acc - gapX;
         const left = (p.width - totalW) / 2;
+        const totalH = L.rows * rowSpacing;
         const offsetY = totalH < viewHeight ? (viewHeight - totalH) / 2 : 0;
         nodes = new Map();
         for (const [slug, n] of L.nodes) {
-            const cx = left + (n.col + 0.5) * colSpacing;
+            const w = workBySlug.get(slug);
+            const c = Math.min(cols - 1, Math.floor(n.col));
+            const width = widths[c];
+            const x = left + xs[c] + (n.col - c) * (width + gapX);
             const cy = offsetY + (n.row + 0.5) * rowSpacing;
-            nodes.set(slug, { x: cx - w / 2, y: cy - h / 2, w, h });
+            const titleW = width - 2 * M.pad - marksWidth(w, M) - 6;
+            let size = M.name;
+            headFont(800);
+            p.textSize(size);
+            while (size > M.name * 0.8 && p.textWidth(titleOf(w)) > titleW) {
+                size -= 0.5;
+                p.textSize(size);
+            }
+            nodes.set(slug, { x, y: cy - h / 2, w: width, h, title: { lines: [ellipsize(titleOf(w), titleW)], size } });
         }
         contentHeight = Math.max(totalH, viewHeight);
     }
@@ -174,7 +236,7 @@ export const sketch = function (p, options = {}) {
         }
         const lanes = Math.max(1, ...byComponent.map(c => c.length - 1));
         const gutter = 18 + Math.min(lanes, 4) * 9;
-        const h = 52;
+        const M = nodeMetrics();
         const gap = 10;
         const compGap = 18;
         const x = 16 + gutter;
@@ -182,10 +244,15 @@ export const sketch = function (p, options = {}) {
         viewHeight = p.height - top - 24;
         nodes = new Map();
         let y = 0;
+        headFont(800);
+        p.textSize(M.name);
         byComponent.forEach((comp, ci) => {
             if (ci > 0) y += compGap;
             comp.forEach(slug => {
-                nodes.set(slug, { x, y, w, h });
+                const work = workBySlug.get(slug);
+                const lines = wrapTitle(titleOf(work), w - 2 * M.pad - marksWidth(work, M) - 6, 2);
+                const h = M.pad + lines.length * M.name * 1.2 + 6 + M.sub + M.pad;
+                nodes.set(slug, { x, y, w, h, title: { lines, size: M.name } });
                 y += h + gap;
             });
         });
@@ -233,7 +300,7 @@ export const sketch = function (p, options = {}) {
     function initializeLayout() {
         mobile = widthCheck(p.width);
         const lensBottom = layoutLenses();
-        treeTop = lensBottom + (mobile ? 16 : 24);
+        treeTop = lensBottom + (mobile ? 16 : 18);
         if (mobile) layoutMobile(treeTop);
         else layoutDesktop(treeTop);
         targetScrollY = p.constrain(targetScrollY, -(contentHeight - viewHeight), 0);
@@ -335,22 +402,15 @@ export const sketch = function (p, options = {}) {
             p.fill(pl.color[0], pl.color[1], pl.color[2], on ? 45 : 0);
             p.rect(b.x, b.y, b.w, b.h);
             brackets(b.x, b.y, b.w, b.h, 6, on ? pl.color[0] : 230, on ? pl.color[1] : 230, on ? pl.color[2] : 230, on ? 255 : 120);
-            const box = b.size * 1.1;
+            const box = Math.round(b.size * 1.5);
             const bx = b.x + (mobile ? 8 : 12);
             const by = b.y + (b.h - box) / 2;
-            p.noStroke();
-            p.fill(pl.color[0], pl.color[1], pl.color[2], a);
-            p.rect(bx, by, box, box);
-            p.fill(23);
-            headFont(900);
-            p.textSize(box * 0.75);
-            p.textAlign(p.CENTER, p.CENTER);
-            p.text(pl.glyph, bx + box / 2, by + box / 2);
+            drawPillarMark(p, pl, bx, by, box, a);
             headFont(700);
             p.textSize(b.size);
             p.textAlign(p.LEFT, p.CENTER);
             p.fill(on ? pl.color[0] : 230, on ? pl.color[1] : 230, on ? pl.color[2] : 230, a);
-            p.text(pl.name, bx + box + b.size * 0.3 + 4, b.y + b.h / 2);
+            p.text(pl.name, bx + box + b.size * 0.4 + 2, b.y + b.h / 2);
         }
     }
 
@@ -489,39 +549,29 @@ export const sketch = function (p, options = {}) {
             brackets(r.x - 3, r.y - 3, r.w + 6, r.h + 6, 8, hovered ? ACCENT[0] : 230, hovered ? ACCENT[1] : 230, hovered ? ACCENT[2] : 230, a);
         }
 
-        const pad = mobile ? 10 : 10;
-        const nameSize = mobile ? 13 : Math.min(15, r.h * 0.3);
-        const subSize = mobile ? 9 : Math.min(11, r.h * 0.22);
+        const M = nodeMetrics();
+        const title = nodes.get(slug).title;
         const ws = (w.pillars || []).map(id => pillarById.get(id)).filter(Boolean);
-        const tick = subSize * 1.15;
-        const ticksW = ws.length * (tick + 3);
+        const nameTop = r.y + M.pad - 1;
 
         p.noStroke();
         p.textAlign(p.LEFT, p.TOP);
         headFont(800);
-        p.textSize(nameSize);
+        p.textSize(title.size);
         p.fill(230, a);
-        const title = w.locked ? 'LOCKED' : (w.name || w.slug).toUpperCase();
-        p.text(ellipsize(title, r.w - 2 * pad - ticksW - 4), r.x + pad, r.y + r.h * 0.18);
+        title.lines.forEach((line, i) => p.text(line, r.x + M.pad, nameTop + i * M.name * 1.2 + (M.name - title.size) / 2));
 
         headFont(600);
-        p.textSize(subSize);
-        p.fill(230, a * 0.55);
+        p.textSize(M.sub);
+        p.fill(230, a * 0.6);
         const sub = w.locked ? (w.teaser || 'IN DEVELOPMENT').toUpperCase() : [w.year, (w.delivery || '').toUpperCase()].filter(Boolean).join(' · ');
-        p.text(ellipsize(sub, r.w - 2 * pad), r.x + pad, r.y + r.h * 0.6);
+        p.text(ellipsize(sub, r.w - 2 * M.pad), r.x + M.pad, r.y + r.h - M.pad - M.sub);
 
         ws.forEach((pl, i) => {
-            const tx = r.x + r.w - pad - (ws.length - i) * (tick + 3) + 3;
-            const ty = r.y + r.h * 0.18;
-            p.fill(pl.color[0], pl.color[1], pl.color[2], a);
-            p.rect(tx, ty, tick, tick);
-            p.fill(23, 255 * f);
-            headFont(900);
-            p.textSize(tick * 0.72);
-            p.textAlign(p.CENTER, p.CENTER);
-            p.text(pl.glyph, tx + tick / 2, ty + tick / 2);
-            p.textAlign(p.LEFT, p.TOP);
+            const tx = r.x + r.w - M.pad - (ws.length - i) * (M.mark + M.gap) + M.gap;
+            drawPillarMark(p, pl, tx, nameTop + (M.name - M.mark) / 2, M.mark, a);
         });
+        p.textAlign(p.LEFT, p.TOP);
     }
 
     function renderPreview() {

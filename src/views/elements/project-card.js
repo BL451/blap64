@@ -1,3 +1,4 @@
+import { drawPillarMark } from "./pillar-mark.js";
 import { widthCheck, getMediaPath, isVideoFile, calculateCropDimensions, isDesktopOnly } from "../../utils";
 
 const DELIVERY = {
@@ -595,14 +596,8 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
             } else if (row.kind === 'pillars') {
                 row.items.forEach((pl, i) => {
                     const ly = y + i * L.valueLH;
-                    const box = s.value * 0.9;
-                    p.fill(pl.color[0], pl.color[1], pl.color[2], alpha);
-                    p.rect(vx, ly + (L.valueLH - box) / 2 - 2, box, box);
-                    p.fill(23, alpha);
-                    headFont(900);
-                    p.textSize(box * 0.75);
-                    p.textAlign(p.CENTER, p.CENTER);
-                    p.text(pl.glyph, vx + box / 2, ly + L.valueLH / 2 - 2);
+                    const box = Math.round(s.value * 1.2);
+                    drawPillarMark(p, pl, vx, ly + (s.value - box) / 2, box, alpha);
                     p.textAlign(p.LEFT, p.TOP);
                     headFont(600);
                     p.textSize(s.value);
