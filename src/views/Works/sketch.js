@@ -20,6 +20,7 @@ export const sketch = function (p, options = {}) {
     let side = null;
     let families = [];
     let velocity = 0;
+    let overCanvas = true;
     let lensButtons = [];
     let treeTop = 0;
     let contentHeight = 0;
@@ -781,6 +782,15 @@ export const sketch = function (p, options = {}) {
         p.line(x, y, x, y + thumbH);
     }
 
+    function fromCanvas(e) {
+        if (!e || !e.composedPath) return true;
+        return e.composedPath().includes(p.drawingContext.canvas);
+    }
+
+    function trackPointer(e) {
+        overCanvas = fromCanvas(e);
+    }
+
     function blockTouchScroll(e) {
         if (e.cancelable) e.preventDefault();
     }
@@ -795,6 +805,7 @@ export const sketch = function (p, options = {}) {
 
     p.cleanupSketch = function () {
         window.removeEventListener('keydown', handleKey, true);
+        window.removeEventListener('pointermove', trackPointer, true);
         if (p.drawingContext && p.drawingContext.canvas) p.drawingContext.canvas.removeEventListener('touchmove', blockTouchScroll);
         card.cleanup();
         if (window.appRouter && window.appRouter.inPlace === handleInPlace) window.appRouter.inPlace = null;
@@ -817,6 +828,7 @@ export const sketch = function (p, options = {}) {
         initializeLayout();
         if (window.appRouter) window.appRouter.inPlace = handleInPlace;
         window.addEventListener('keydown', handleKey, true);
+        window.addEventListener('pointermove', trackPointer, true);
         const canvas = p.drawingContext.canvas;
         canvas.style.touchAction = 'none';
         canvas.addEventListener('touchmove', blockTouchScroll, { passive: false });
@@ -840,7 +852,10 @@ export const sketch = function (p, options = {}) {
         scrollY = press && press.scrolling ? targetScrollY : p.lerp(scrollY, targetScrollY, 0.2);
 
         const blocked = window.helpPopupOpen || window.contactPopupOpen;
-        if (!card.isVisible() && !blocked) {
+        if (!overCanvas && !card.isVisible()) {
+            hoverLens = null;
+            hoverSlug = null;
+        } else if (!card.isVisible() && !blocked) {
             hoverLens = mobile ? null : lensAt(p.mouseX, p.mouseY);
             const slug = mobile ? null : nodeAt(p.mouseX, p.mouseY);
             hoverSlug = slug && !workBySlug.get(slug).locked ? slug : null;
@@ -860,7 +875,7 @@ export const sketch = function (p, options = {}) {
         card.render();
 
         updateCursor(p, p.mouseX, p.mouseY, (x, y) => {
-            if (window.helpPopupOpen || window.contactPopupOpen) return false;
+            if (window.helpPopupOpen || window.contactPopupOpen || !overCanvas) return false;
             if (card.isVisible()) return card.hoverCursor(x, y);
             return !!lensAt(x, y) || !!hoverSlug;
         });
@@ -879,6 +894,7 @@ export const sketch = function (p, options = {}) {
 
     p.mousePressed = function (event) {
         if (event && event.button !== undefined && event.button !== 0) return;
+        if (!fromCanvas(event)) return;
         if (window.helpPopupOpen || window.contactPopupOpen) return;
         if (card.isVisible()) {
             card.mousePressed(p.mouseX, p.mouseY);

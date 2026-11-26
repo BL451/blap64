@@ -146,7 +146,7 @@ export const works = [
         slug: "blind-spots",
         hook: "",
         delivery: "site-specific",
-        pillars: ["cv"],
+        pillars: ["cv", "ml"],
         specs: {},
         type: "Interactive Installation",
         location: "Toronto, Canada",
