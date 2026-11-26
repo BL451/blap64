@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, validateWorks } from '../src/views/Works/works-graph.js';
+import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, getChildren, validateWorks } from '../src/views/Works/works-graph.js';
 
 const P = [{ id: 'net' }, { id: 'elec' }, { id: 'cv' }];
 const W = [
@@ -59,4 +59,11 @@ test('unlisted works have no lineage on their card', () => {
 test('validateWorks flags a work with no name', () => {
   const msgs = validateWorks([{ slug: 'a', title: 'oops' }], []).join('\n');
   assert.match(msgs, /"a".*name/);
+});
+test('getChildren lists direct children, skipping locked and unlisted', () => {
+  const ws = [...W, { slug: 'v3', name: 'V3', unlisted: true, parents: [{ slug: 'v2', kind: 'iteration' }] }];
+  assert.deepEqual(getChildren(ws, 'v1').map(w => w.slug), ['v2']);
+  assert.deepEqual(getChildren(ws, 'shape').map(w => w.slug), ['v2']);
+  assert.deepEqual(getChildren(ws, 'v2'), []);
+  assert.deepEqual(getChildren(ws, 'old'), []);
 });

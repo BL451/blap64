@@ -156,7 +156,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         textRow('FOOTPRINT', specs.footprint);
         const workPillars = (work.pillars || []).map(id => pillarById.get(id)).filter(Boolean);
         if (workPillars.length) rows.push({ label: 'PILLARS', kind: 'pillars', items: workPillars });
-        if (parents.length) rows.push({ label: 'LINEAGE', kind: 'lineage', items: parents.map(pw => ({ slug: pw.slug, name: pw.name || pw.slug })) });
+        if (parents.length) rows.push({ label: 'LINEAGE', kind: 'lineage', items: parents.map(pw => ({ slug: pw.slug, name: pw.name || pw.slug, arrow: pw.arrow || '←' })) });
 
         let ry = 0;
         for (const row of rows) {
@@ -225,7 +225,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         row.items.forEach((item, i) => {
             const x = L.body.x + L.specX + L.labelW;
             const y = L.body.y + row.y + i * L.valueLH + bodyScrollY;
-            const w = p.textWidth('← ' + item.name.toUpperCase());
+            const w = p.textWidth(item.arrow + ' ' + item.name.toUpperCase());
             if (y + L.valueLH >= L.body.y && y <= L.body.y + L.body.h) hits.push({ slug: item.slug, x, y, w, h: L.valueLH });
         });
         return hits;
@@ -611,7 +611,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
                 row.items.forEach((item, i) => {
                     const lit = hovered && hovered.slug === item.slug;
                     p.fill(74, 144, 230, alpha * (lit ? 1 : 0.85));
-                    p.text('← ' + item.name.toUpperCase(), vx, y + i * L.valueLH);
+                    p.text(item.arrow + ' ' + item.name.toUpperCase(), vx, y + i * L.valueLH);
                 });
             }
         }

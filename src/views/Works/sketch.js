@@ -1,6 +1,6 @@
 import { getViewportSize, widthCheck, updateCursor, daysSince } from "../../utils";
 import { computeLayout } from "./lineage-layout.js";
-import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, validateWorks } from "./works-graph.js";
+import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, getChildren, validateWorks } from "./works-graph.js";
 import { works, pillars } from "./works-data.js";
 import { createProjectCard } from "../elements/project-card.js";
 import { drawPillarMark } from "../elements/pillar-mark.js";
@@ -76,7 +76,10 @@ export const sketch = function (p, options = {}) {
     function showWork(slug, mode) {
         const work = findWork(works, slug);
         if (!work) return;
-        const parents = getParents(works, slug);
+        const parents = [
+            ...getParents(works, slug).map(w => ({ ...w, arrow: '←' })),
+            ...getChildren(works, slug).map(w => ({ ...w, arrow: '→' }))
+        ];
         if (card.isOpen()) card.setWork(work, parents);
         else card.open(work, parents);
         if (mode) setPath(`${WORKS_PATH}/${slug}`, mode);

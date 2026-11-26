@@ -57,6 +57,12 @@ export function getParents(works, slug) {
         .filter(p => p && !p.unlisted && !p.locked);
 }
 
+export function getChildren(works, slug) {
+    const w = works.find(x => x.slug === slug);
+    if (!w || w.unlisted) return [];
+    return works.filter(c => !c.unlisted && !c.locked && (c.parents || []).some(pr => pr.slug === slug));
+}
+
 export function validateWorks(works, pillars) {
     const msgs = [];
     const pillarIds = new Set(pillars.map(p => p.id));
