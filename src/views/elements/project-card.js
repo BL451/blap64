@@ -113,7 +113,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         const headerRight = innerX + innerW - (hasImages ? 0 : closeSize + 10);
         headFont(900);
         p.textSize(sizes.name);
-        const nameLines = wrap(work.name, headerRight - innerX - badgeW - (badgeW ? 12 : 0));
+        const nameLines = wrap(work.name || work.slug, headerRight - innerX - badgeW - (badgeW ? 12 : 0));
         const nameY = y;
         const badge = delivery ? { x: headerRight - badgeW, y: nameY + (sizes.name * 1.15 - badgeH) / 2, w: badgeW, h: badgeH, ...delivery } : null;
         y += nameLines.length * sizes.name * 1.15 + (m ? 4 : 8);
@@ -155,7 +155,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         textRow('FOOTPRINT', specs.footprint);
         const workPillars = (work.pillars || []).map(id => pillarById.get(id)).filter(Boolean);
         if (workPillars.length) rows.push({ label: 'PILLARS', kind: 'pillars', items: workPillars });
-        if (parents.length) rows.push({ label: 'LINEAGE', kind: 'lineage', items: parents.map(pw => ({ slug: pw.slug, name: pw.name })) });
+        if (parents.length) rows.push({ label: 'LINEAGE', kind: 'lineage', items: parents.map(pw => ({ slug: pw.slug, name: pw.name || pw.slug })) });
 
         let ry = 0;
         for (const row of rows) {
@@ -287,6 +287,9 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         galleryDragging = false;
         bodyDragging = false;
         if (expandedIndex !== null) closeExpanded();
+        loadedMedia.forEach(data => {
+            if (data.type === 'video' && data.element && data.element.elt) data.element.elt.pause();
+        });
         setDocumentOverlay(false);
     }
 
@@ -316,15 +319,16 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
     function loadVideoElement(path) {
         if (!isDesktopOnly() || loadedMedia.has(path) || mediaBeingLoaded.has(path)) return;
         mediaBeingLoaded.add(path);
-        loadedMedia.set(path, { element: null, type: 'video', loaded: false });
+        let video = null;
         const markLoaded = () => {
             const current = loadedMedia.get(path);
-            if (current && !current.loaded) {
+            if (current && current.element === video && !current.loaded) {
                 loadedMedia.set(path, { element: video, type: 'video', loaded: true });
                 mediaBeingLoaded.delete(path);
             }
         };
-        const video = p.createVideo(path, markLoaded);
+        video = p.createVideo(path, markLoaded);
+        loadedMedia.set(path, { element: video, type: 'video', loaded: false });
         video.hide();
         video.volume(0);
         video.elt.setAttribute('playsinline', true);
@@ -335,14 +339,21 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         setTimeout(markLoaded, 3000);
     }
 
+    function releaseMedia(path) {
+        const data = loadedMedia.get(path);
+        if (data && data.type === 'video' && data.element && data.element.elt) {
+            data.element.elt.pause();
+            data.element.remove();
+        }
+        loadedMedia.delete(path);
+        mediaBeingLoaded.delete(path);
+    }
+
     function cleanupUnusedMedia(current) {
         loadedMediaForWork.forEach((paths, slug) => {
-            if (slug === current.slug) return;
+            if (current && slug === current.slug) return;
             paths.forEach(path => {
-                const data = loadedMedia.get(path);
-                if (data && data.element && data.type === 'video' && data.element.elt) data.element.remove();
-                loadedMedia.delete(path);
-                mediaBeingLoaded.delete(path);
+                releaseMedia(path);
             });
             loadedMediaForWork.delete(slug);
         });
@@ -754,6 +765,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
                 if (targetAlpha === 0) {
                     work = null;
                     layout = null;
+                    cleanupUnusedMedia(null);
                 }
             }
         }

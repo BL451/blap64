@@ -40,7 +40,7 @@ export function getLensSets(works, pillarId) {
 
 export function getParents(works, slug) {
     const w = works.find(x => x.slug === slug);
-    if (!w) return [];
+    if (!w || w.unlisted) return [];
     return (w.parents || [])
         .map(pr => works.find(x => x.slug === pr.slug))
         .filter(p => p && !p.unlisted && !p.locked);
@@ -55,6 +55,7 @@ export function validateWorks(works, pillars) {
         else bySlug.set(w.slug, w);
     }
     for (const w of works) {
+        if (!w.locked && !w.name) msgs.push(`"${w.slug}" has no name`);
         for (const id of w.pillars || []) {
             if (!pillarIds.has(id)) msgs.push(`"${w.slug}" has unknown pillar "${id}"`);
         }

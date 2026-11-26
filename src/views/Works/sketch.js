@@ -26,7 +26,6 @@ export const sketch = function (p, options = {}) {
     let mobileLabels = [];
     let press = null;
     let resizeTimeout = null;
-    let hashChangeHandler = null;
     let pendingSlug = options && options.project ? options.project : null;
     const fade = new Map();
     const previews = new Map();
@@ -54,7 +53,23 @@ export const sketch = function (p, options = {}) {
             if (mode === 'replace') window.history.replaceState(null, '', '#' + path);
             else window.history.pushState(null, '', '#' + path);
         }
+        if (window.appRouter) window.appRouter.path = path;
         breadcrumb(path);
+    }
+
+    function handleInPlace(path) {
+        if (path === WORKS_PATH) {
+            if (card.isOpen()) card.close();
+            return true;
+        }
+        const m = path.match(/^\/interactive\/works\/([^/]+)$/);
+        if (!m) return false;
+        if (findWork(works, m[1])) {
+            if (card.currentSlug() !== m[1] || !card.isOpen()) showWork(m[1], null);
+        } else if (card.isOpen()) {
+            card.close();
+        }
+        return true;
     }
 
     function showWork(slug, mode) {
@@ -486,7 +501,7 @@ export const sketch = function (p, options = {}) {
         headFont(800);
         p.textSize(nameSize);
         p.fill(230, a);
-        const title = w.locked ? 'LOCKED' : w.name.toUpperCase();
+        const title = w.locked ? 'LOCKED' : (w.name || w.slug).toUpperCase();
         p.text(ellipsize(title, r.w - 2 * pad - ticksW - 4), r.x + pad, r.y + r.h * 0.18);
 
         headFont(600);
@@ -585,10 +600,7 @@ export const sketch = function (p, options = {}) {
 
     p.cleanupSketch = function () {
         card.cleanup();
-        if (hashChangeHandler) {
-            window.removeEventListener('hashchange', hashChangeHandler);
-            hashChangeHandler = null;
-        }
+        if (window.appRouter && window.appRouter.inPlace === handleInPlace) window.appRouter.inPlace = null;
         if (resizeTimeout) clearTimeout(resizeTimeout);
         if (hud) hud.remove();
         document.body.style.cursor = '';
@@ -606,19 +618,7 @@ export const sketch = function (p, options = {}) {
         for (const msg of validateWorks(works, pillars)) console.warn(`works-data: ${msg}`);
         sols = daysSince('2024-08-14');
         initializeLayout();
-
-        hashChangeHandler = function () {
-            const raw = window.location.hash.substr(1);
-            const path = raw ? (raw.startsWith('/') ? raw : '/' + raw) : '/';
-            if (path === WORKS_PATH && card.isOpen()) {
-                card.close();
-                breadcrumb(WORKS_PATH);
-                return;
-            }
-            const m = path.match(/^\/interactive\/works\/([^/]+)$/);
-            if (m && card.currentSlug() !== m[1]) showWork(m[1], null);
-        };
-        window.addEventListener('hashchange', hashChangeHandler);
+        if (window.appRouter) window.appRouter.inPlace = handleInPlace;
     };
 
     p.draw = function draw() {

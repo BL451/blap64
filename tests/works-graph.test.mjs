@@ -4,11 +4,11 @@ import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, validateW
 
 const P = [{ id: 'net' }, { id: 'elec' }, { id: 'cv' }];
 const W = [
-  { slug: 'v1', pillars: ['elec'] },
-  { slug: 'shape', pillars: ['net', 'elec'] },
-  { slug: 'v2', pillars: ['elec', 'net'], parents: [{ slug: 'v1', kind: 'iteration' }, { slug: 'shape', kind: 'hardware' }] },
+  { slug: 'v1', name: 'V1', pillars: ['elec'] },
+  { slug: 'shape', name: 'SHAPE', pillars: ['net', 'elec'] },
+  { slug: 'v2', name: 'V2', pillars: ['elec', 'net'], parents: [{ slug: 'v1', kind: 'iteration' }, { slug: 'shape', kind: 'hardware' }] },
   { slug: 'next', locked: true, parents: [{ slug: 'v2', kind: 'iteration' }] },
-  { slug: 'old', unlisted: true, pillars: ['cv'] },
+  { slug: 'old', name: 'OLD', unlisted: true, pillars: ['cv'] },
 ];
 
 test('findWork', () => {
@@ -36,8 +36,17 @@ test('getParents', () => {
 });
 test('validateWorks', () => {
   assert.deepEqual(validateWorks(W, P), []);
-  const bad = [...W, { slug: 'v1' }, { slug: 'x', pillars: ['zzz'], parents: [{ slug: 'ghost', kind: 'wat' }] }];
+  const bad = [...W, { slug: 'v1', name: 'V1' }, { slug: 'x', name: 'X', pillars: ['zzz'], parents: [{ slug: 'ghost', kind: 'wat' }] }];
   const msgs = validateWorks(bad, P).join('\n');
   for (const s of ['v1', 'zzz', 'ghost', 'wat']) assert.match(msgs, new RegExp(s));
-  assert.equal(validateWorks([{ slug: 'a', parents: [{ slug: 'b', kind: 'iteration' }] }, { slug: 'b', parents: [{ slug: 'a', kind: 'iteration' }] }], P).length > 0, true);
+  assert.equal(validateWorks([{ slug: 'a', name: 'A', parents: [{ slug: 'b', kind: 'iteration' }] }, { slug: 'b', name: 'B', parents: [{ slug: 'a', kind: 'iteration' }] }], P).length > 0, true);
+});
+
+test('unlisted works have no lineage on their card', () => {
+  const ws = [{ slug: 'a' }, { slug: 'b', unlisted: true, parents: [{ slug: 'a', kind: 'iteration' }] }];
+  assert.deepEqual(getParents(ws, 'b'), []);
+});
+test('validateWorks flags a work with no name', () => {
+  const msgs = validateWorks([{ slug: 'a', title: 'oops' }], []).join('\n');
+  assert.match(msgs, /"a".*name/);
 });

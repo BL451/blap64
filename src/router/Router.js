@@ -148,6 +148,16 @@ export default class Router {
             return;
         }
 
+        if (this.inPlace && this.inPlace(path)) {
+            this.path = path;
+            if (window.location.hash !== '#' + path) {
+                window.location.hash = '#' + path;
+            }
+            updateBreadcrumb(path);
+            updateMetaTags(path);
+            return;
+        }
+
         // Check for skipAnimations URL parameter
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('skipAnimations') === 'true' && !options.hasOwnProperty('skipAnimations')) {
