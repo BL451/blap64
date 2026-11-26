@@ -1,5 +1,6 @@
 import { html } from "lit-html";
-import { findProjectBySlug } from "../Installations/project-details.js";
+import { works } from "../Works/works-data.js";
+import { findWork } from "../Works/works-graph.js";
 import { findCollectionBySlug } from "../Photo/photo-collections.js";
 import { findProjectBySlug as findWebProjectBySlug } from "../WebExperiences/project-details.js";
 import { findLinkGroupPath } from "../Links/link-data.js";
@@ -9,7 +10,7 @@ const pathMap = {
     'home': '/',
     'about': '/about',
     'interactive': '/interactive',
-    'live': '/interactive/live',
+    'works': '/interactive/works',
     '404': '/oops'
 };
 
@@ -27,15 +28,15 @@ function getBreadcrumbSegments(currentPath) {
     }
 
     // Handle project-specific paths
-    const projectMatch = cleanPath.match(/^\/interactive\/live\/(.+)$/);
+    const projectMatch = cleanPath.match(/^\/interactive\/works\/(.+)$/);
     if (projectMatch) {
         const projectSlug = projectMatch[1];
-        const project = findProjectBySlug(projectSlug);
+        const project = findWork(works, projectSlug);
         return [
             { name: '~', path: null },
             { name: 'home', path: '/' },
             { name: 'interactive', path: '/interactive' },
-            { name: 'live', path: '/interactive/live' },
+            { name: 'works', path: '/interactive/works' },
             { name: project ? project.name : projectSlug, path: cleanPath }
         ];
     }
@@ -91,12 +92,12 @@ function getBreadcrumbSegments(currentPath) {
     }
 
     // Handle nested paths
-    if (cleanPath === '/interactive/live') {
+    if (cleanPath === '/interactive/works') {
         return [
             { name: '~', path: null },
             { name: 'home', path: '/' },
             { name: 'interactive', path: '/interactive' },
-            { name: 'live', path: '/interactive/live' }
+            { name: 'works', path: '/interactive/works' }
         ];
     }
 

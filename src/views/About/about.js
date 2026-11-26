@@ -28,16 +28,16 @@ const artistCv = () => html`
                     <dt class="cv-year-cont">2026</dt><dd><em>ATTN_0</em>, Open HDMI x Long Winter x Geary Art Crawl, Geary Factory Lofts (Toronto, Canada)</dd>
                     <dt class="cv-year-cont">2026</dt><dd>${ext("https://youtu.be/0ivtij7zndM", html`<em>OSCMOTO</em>`)}, Cool New Instruments Night #7, Tranzac Club (Toronto, Canada)</dd>
                     <dt class="cv-year-start">2025</dt><dd><em>IA Flow Fields</em>, ${ext("https://www.interaccess.org/exhibitions/flashdrive-digital-arts-fundraiser-exhibition", "flashDRIVE Digital Arts Fundraiser Exhibition")}, InterAccess (Toronto, Canada)<span class="cv-note">Curated by Miriam Arbus</span></dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/live/sketching-flock"><em>Sketching Flock</em></a>, Farewell to The Bridge, UKAI Projects, The Bridge (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/sketching-flock"><em>Sketching Flock</em></a>, Farewell to The Bridge, UKAI Projects, The Bridge (Toronto, Canada)</dd>
                     <dt class="cv-year-cont">2025</dt><dd><em>Zen Flock</em>, LW13.5 x Open HDMI, Long Winter x InterAccess, St. Anne's Parish Hall (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/live/sketching-flock"><em>Sketching Flock</em></a>, "Goodbye Dupont" Open HDMI, InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/live/blind-spots"><em>Blind Spots</em></a>, Aberrant AI Open Studio, UKAI Projects, The Bridge (Toronto, Canada)<span class="cv-note">Collaboration with ${ext("https://www.ryankelln.com/", "Ryan Kelln")}</span></dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/live/the-reader"><em>The Reader</em></a>, Aberrant AI Open Studio, UKAI Projects, The Bridge (Toronto, Canada)</dd>
-                    <dt class="cv-year-start">2024</dt><dd><a href="#/interactive/live/long-winter-13-1">Live VJ Set</a>, LW13.1, Long Winter, Allan Gardens Children's Conservatory (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2024</dt><dd><a href="#/interactive/live/game-set-match"><em>Game, Set, Match</em></a>, ${ext("https://www.interaccess.org/news/ia-gateway-2024-selected-artists", "IA Gateway 2024")}, InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2024</dt><dd><a href="#/interactive/live/bird-conductor"><em>Bird Conductor</em></a>, LW12.3, Long Winter, The Bridge (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2024</dt><dd><a href="#/interactive/live/live-coding">Open HDMI: Spring 2024</a>, InterAccess (Toronto, Canada)</dd>
-                    <dt>2023</dt><dd><a href="#/interactive/live/surveil-yourself"><em>Surveil Yourself</em></a>, P2P 2023 InterAccess Member Showcase, InterAccess (Toronto, Canada)<span class="cv-note">Collaboration with ${ext("https://circle-4.net/", "Asucena Di Giovanni")}</span></dd>
+                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/sketching-flock"><em>Sketching Flock</em></a>, "Goodbye Dupont" Open HDMI, InterAccess (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/blind-spots"><em>Blind Spots</em></a>, Aberrant AI Open Studio, UKAI Projects, The Bridge (Toronto, Canada)<span class="cv-note">Collaboration with ${ext("https://www.ryankelln.com/", "Ryan Kelln")}</span></dd>
+                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/the-reader"><em>The Reader</em></a>, Aberrant AI Open Studio, UKAI Projects, The Bridge (Toronto, Canada)</dd>
+                    <dt class="cv-year-start">2024</dt><dd><a href="#/interactive/works/long-winter-13-1">Live VJ Set</a>, LW13.1, Long Winter, Allan Gardens Children's Conservatory (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2024</dt><dd><a href="#/interactive/works/game-set-match"><em>Game, Set, Match</em></a>, ${ext("https://www.interaccess.org/news/ia-gateway-2024-selected-artists", "IA Gateway 2024")}, InterAccess (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2024</dt><dd><a href="#/interactive/works/bird-conductor"><em>Bird Conductor</em></a>, LW12.3, Long Winter, The Bridge (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2024</dt><dd><a href="#/interactive/works/live-coding">Open HDMI: Spring 2024</a>, InterAccess (Toronto, Canada)</dd>
+                    <dt>2023</dt><dd><a href="#/interactive/works/surveil-yourself"><em>Surveil Yourself</em></a>, P2P 2023 InterAccess Member Showcase, InterAccess (Toronto, Canada)<span class="cv-note">Collaboration with ${ext("https://circle-4.net/", "Asucena Di Giovanni")}</span></dd>
                 </dl>
             </div>
 

@@ -1,5 +1,6 @@
 import { render } from "lit";
 import { updateBreadcrumb } from "../views/elements/breadcrumb-nav.js";
+import { resolveLegacyPath } from "./legacy-paths.js";
 
 function updateMetaTags(path) {
     const routes = {
@@ -20,13 +21,13 @@ function updateMetaTags(path) {
         },
         '/interactive': {
             title: 'Interactive Projects - Benjamin Lappalainen',
-            description: 'Interactive media installations and web experiences by Benjamin Lappalainen. Creative coding, digital art, and live performance technology.',
+            description: 'Interactive installations, performances, and kinetic devices by Benjamin Lappalainen.',
             canonical: 'https://blap64.com/interactive'
         },
-        '/interactive/live': {
-            title: 'Live Installations - Benjamin Lappalainen',
-            description: 'Live interactive media installations and performance projects by Benjamin Lappalainen. Real-time visuals, sensor-driven art, and audience participation.',
-            canonical: 'https://blap64.com/interactive/live'
+        '/interactive/works': {
+            title: 'Works - Benjamin Lappalainen',
+            description: 'Interactive installations, performances, and kinetic devices by Benjamin Lappalainen, mapped as a lineage of works across networking, computer vision, and electronics.',
+            canonical: 'https://blap64.com/interactive/works'
         },
         '/interactive/web': {
             title: 'Web Experiences - Benjamin Lappalainen',
@@ -65,7 +66,7 @@ function updateMetaTags(path) {
         }
     };
 
-    const routeInfo = routes[path] || routes['/'];
+    const routeInfo = routes[path] || (path.startsWith('/interactive/works/') && routes['/interactive/works']) || routes['/'];
     
     document.title = routeInfo.title;
     
@@ -132,6 +133,11 @@ export default class Router {
     }
 
     navigate(path, options = {}) {
+        const rewritten = resolveLegacyPath(path);
+        if (rewritten) {
+            window.history.replaceState(null, '', '#' + rewritten);
+            path = rewritten;
+        }
         if (path === '/contact') {
             window.location.hash = '#' + (this.path || '/');
             document.dispatchEvent(new CustomEvent('open-contact-popup'));

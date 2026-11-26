@@ -95,18 +95,9 @@ export const sketch = function (p) {
 			// Navigate based on which UI element was clicked
 			if (window.appRouter) {
 				switch(index) {
-					case 0: // Projects and Installations
+					case 0:
 					    setTimeout(() => {
- 							window.appRouter.navigate('/interactive/live');
-  						}, ANIMATION_DELAY);
-						break;
-					case 1: // Physical Artifacts
-						// Add photo route when available
-						console.log('PHYSICAL ARTIFACTS COMING SOON');
-						break;
-					case 2: // Web art
-  						setTimeout(() => {
- 							window.appRouter.navigate('/interactive/web');
+ 							window.appRouter.navigate('/interactive/works');
   						}, ANIMATION_DELAY);
 						break;
 				}
@@ -120,16 +111,13 @@ export const sketch = function (p) {
         ui.length = 0;
         const s_font = mobile ? 18 : Math.max(0.022*p.width, 32);
 
-        // LIVE EXPERIENCES - default colors
-        ui.push(new UITriangleButton(p, cx, cy - r, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "LIVE\nEXPERIENCES", s_font));
+        ui.push(new UITriangleButton(p, cx, cy - r, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "WORKS", s_font));
         ui[0].setTextOffset(0, -0.9*r);
 
-        // PHYSICAL ARTIFACTS - amber colors (old terminal style)
-        ui.push(new UITriangleButton(p, cx - r*p.cos(p.PI/6), cy + r*p.sin(p.PI/6), 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "PHYSICAL\nARTIFACTS\n(COMING SOON)", s_font, [230], [220, 160, 0]));
+        ui.push(new UITriangleButton(p, cx - r*p.cos(p.PI/6), cy + r*p.sin(p.PI/6), 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "TD REEL\n(COMING SOON)", s_font, [230], [220, 160, 0]));
         ui[1].setTextOffset(-0.95*r*p.cos(p.PI/6), 1.15*r*p.sin(p.PI/6));
 
-        // WEB EXPERIENCES - default colors
-        ui.push(new UITriangleButton(p, cx + r*p.cos(p.PI/6), cy + r*p.sin(p.PI/6), 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "WEB\nEXPERIENCES", s_font));
+        ui.push(new UITriangleButton(p, cx + r*p.cos(p.PI/6), cy + r*p.sin(p.PI/6), 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "WORKSHOPS\n(COMING SOON)", s_font, [230], [220, 160, 0]));
         ui[2].setTextOffset(0.95*r*p.cos(p.PI/6), 1.15*r*p.sin(p.PI/6));
     }
 

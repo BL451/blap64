@@ -25,7 +25,7 @@ src/
 │   ├── Home/            # Interactive landing page
 │   ├── CodeArt/         # Interactive media showcase  
 │   ├── Photo/           # Photography collections (4 collections)
-│   ├── Installations/   # Live performance documentation
+│   ├── Works/           # Interactive works lineage tree
 │   ├── About/           # Biography and CV
 │   └── elements/        # Reusable UI components
 └── assets/              # Optimized media assets
@@ -110,19 +110,15 @@ When creating navigation elements, match existing patterns:
 - **Cross-Platform**: Consider both desktop and mobile experiences
 - **Progressive Enhancement**: Ensure graceful degradation
 
-## Installations System
+## Works Tree (Interactive)
 
-### Project Management
-- **InfoCard Navigation**: Matches photo lightbox styling (35px arrows, 16px text)
-- **Project Data**: Stored in `project-details.js` with rich metadata
-- **Media Integration**: MP4 videos with thumbnail images
-- **Navigation**: Wraparound between projects, breadcrumb navigation
-
-### Implementation Notes
-- **Solar System Layout**: Orbital project selection with animated transitions
-- **Planet Scaling**: Dynamic sizing based on project index
-- **Mobile Adaptation**: Simplified layouts for touch devices
-- **Performance**: Cleanup p5.js instances on navigation
+- **Route**: `#/interactive/works` (tree) and `#/interactive/works/:slug` (card). Legacy `#/interactive/live[/slug]` links are rewritten by `src/router/legacy-paths.js` using `history.replaceState`
+- **Data**: `src/views/Works/works-data.js` holds `pillars` and `works`. Each work has `hook`, `delivery` (`site-specific` | `portable` | `performance`), `pillars`, optional `parents` (`{ slug, kind: 'iteration' | 'hardware', label? }`), `specs` (`exhibited`, `tools`, `footprint`), and optional `unlisted` (reachable by URL only), `locked` (dim placeholder node with `teaser`), and `nudge`
+- **Layout**: computed from lineage in `lineage-layout.js` (column = longest parent chain). Desktop flows left to right; mobile is a vertical list with lineage in a left gutter
+- **Pillar lenses**: toggles above the tree dim everything outside the chosen pillar
+- **Project card**: `src/views/elements/project-card.js` is the shared card (gallery, lightbox, spec panel, prev/next in tree order). The host sketch owns routing
+- **Tests**: `npm test` runs the Node tests for layout, graph queries, validation, and legacy paths
+- **Hub**: WORKS, TD REEL (coming soon), WORKSHOPS (coming soon). Web Experiences is off the hub and sitemap but `#/interactive/web` still works for old links
 
 ## Build & Deployment
 
@@ -140,7 +136,7 @@ python3 optimize_photos.py  # Process new images from import folders
 
 ### Key Files to Watch
 - `/src/views/Photo/photo-collections.js` - Photo collection definitions
-- `/src/views/Installations/project-details.js` - Installation projects
+- `/src/views/Works/works-data.js` - Works tree data
 - `/src/utils.js` - Core utilities and UI components  
 - `/src/router/Router.js` - Navigation and routing logic
 
@@ -172,7 +168,7 @@ python3 optimize_photos.py  # Process new images from import folders
 - **Location**: `src/assets/interactive/live/preview-thumbs/`
 - **Script**: `src/assets/interactive/live/optimize_preview_thumbs.py`
 - **Usage**: Optimized thumbnails for hover previews on planet buttons
-- **Integration**: Referenced via `previewThumbnail` property in `project-details.js`
+- **Integration**: Referenced via `previewThumbnail` property in `works-data.js`
 - **Performance**: Reduces loading time from 100KB+ to 1.8-25.6KB per preview
 - **Format**: WebP, 256x256 center-cropped squares, 85% quality
 
@@ -249,7 +245,7 @@ python3 optimize_photos.py  # Process new images from import folders
   - `<script>window.location.href = "https://blap64.xyz/#/[ROUTE]";</script>` as JavaScript fallback
   - CSS styling: `body { background-color: #171717; color: #fff; font-family: sans-serif; margin: 0; padding: 20px; }`
   - Manual fallback link for users with JavaScript disabled
-- **Current Implementation**: Redirect pages exist for `/links`, `/links/learn`, `/links/learn/workshops`, `/links/workshops` (legacy, points to `/links/learn/workshops`), `/about`, `/about/resume`, `/interactive`, `/interactive/web`, `/interactive/live`, and `/photo`
+- **Current Implementation**: Redirect pages exist for `/links`, `/links/learn`, `/links/learn/workshops`, `/links/workshops` (legacy, points to `/links/learn/workshops`), `/about`, `/about/resume`, `/interactive`, `/interactive/works`, `/interactive/web`, `/interactive/live` (points to `/interactive/works`), and `/photo`
 - **Deployment**: Redirect directories are automatically copied to `dist/` during build process via updated `predeploy` script (`cp -r links about interactive photo dist/`)
 - **Development Note**: Redirects only work after deployment or when serving built `dist/` folder - not during `npm run dev`
 - **New Route Protocol**: When adding new routes to the SPA, ALWAYS create corresponding redirect pages using the established template pattern
