@@ -89,6 +89,7 @@ export const pillars = [
     { id: "net", name: "NETWORKING", color: [74, 144, 230], glyph: "N" },
     { id: "cv", name: "COMPUTER VISION", color: [80, 200, 140], glyph: "V" },
     { id: "elec", name: "ELECTRONICS", color: [220, 160, 0], glyph: "E" },
+    { id: "ml", name: "MACHINE LEARNING", color: [186, 120, 235], glyph: "M" },
 ];
 
 export const works = [
@@ -122,7 +123,7 @@ export const works = [
         slug: "we-play",
         hook: "",
         delivery: "site-specific",
-        pillars: ["cv"],
+        pillars: ["cv", "ml"],
         specs: {},
         type: "Role-Playing Game",
         location: "Toronto, Canada",
@@ -167,7 +168,7 @@ export const works = [
         slug: "the-reader",
         hook: "",
         delivery: "site-specific",
-        pillars: ["cv", "net"],
+        pillars: ["cv", "net", "ml"],
         specs: {},
         type: "Perceptive Installation",
         location: "Toronto, Canada",

@@ -8,6 +8,7 @@ import { drawPillarMark } from "../elements/pillar-mark.js";
 const ACCENT = [74, 144, 230];
 const DIM = 0.2;
 const WORKS_PATH = '/interactive/works';
+const ALL = 'all';
 
 export const sketch = function (p, options = {}) {
     let mobile = false;
@@ -125,17 +126,17 @@ export const sketch = function (p, options = {}) {
     function layoutBlurb() {
         if (!intro) return null;
         if (mobile) {
-            const size = 13;
-            const lh = 18;
+            const size = 14;
+            const lh = 20;
             const lines = wrapBody(intro, p.width - 32, size);
             return { lines, size, lh, x: 16, y: 0, align: 'left', h: lines.length * lh };
         }
         if (side) {
-            const lines = wrapBody(intro, side.w, 14);
-            return { lines, size: 14, lh: 22, x: side.x, y: side.y, align: 'left', h: lines.length * 22 };
+            const lines = wrapBody(intro, side.w, 16);
+            return { lines, size: 16, lh: 25, x: side.x, y: side.y, align: 'left', h: lines.length * 25 };
         }
-        const size = 14;
-        const lh = 20;
+        const size = 15;
+        const lh = 22;
         const lines = wrapBody(intro, Math.min(940, p.width - 320), size);
         return { lines, size, lh, x: p.width / 2, y: titleMetrics().bottom + 14, align: 'center', h: lines.length * lh };
     }
@@ -151,6 +152,14 @@ export const sketch = function (p, options = {}) {
         p.textAlign(p.LEFT, p.TOP);
     }
 
+    function lensEntries() {
+        return [{ id: ALL, pillar: null, name: 'ALL' }, ...pillars.map(pl => ({ id: pl.id, pillar: pl, name: pl.name }))];
+    }
+
+    function lensWidth(e, size) {
+        return p.textWidth(e.name) + (e.pillar ? size * 1.9 : 0) + (mobile ? 16 : 24);
+    }
+
     function layoutSideLenses() {
         const size = 12;
         const h = 30;
@@ -159,9 +168,10 @@ export const sketch = function (p, options = {}) {
         side.filterLabelY = y - 22;
         headFont(700);
         p.textSize(size);
-        const w = Math.max(...pillars.map(pl => p.textWidth(pl.name))) + size * 1.9 + 34;
-        lensButtons = pillars.map(pl => {
-            const b = { id: pl.id, pillar: pl, x: side.x, y, w, h, size };
+        const entries = lensEntries();
+        const w = Math.max(...entries.map(e => lensWidth(e, size))) + 10;
+        lensButtons = entries.map(e => {
+            const b = { id: e.id, pillar: e.pillar, name: e.name, x: side.x, y, w, h, size };
             y += h + gap;
             return b;
         });
@@ -171,24 +181,43 @@ export const sketch = function (p, options = {}) {
     function layoutLenses() {
         if (side) return layoutSideLenses();
         const t = titleMetrics();
-        const y = (!mobile && blurb ? blurb.y + blurb.h : t.bottom) + (mobile ? 14 : 18);
+        let y = (!mobile && blurb ? blurb.y + blurb.h : t.bottom) + (mobile ? 14 : 18);
         const gap = mobile ? 6 : 12;
+        const rowGap = mobile ? 6 : 10;
+        const maxW = p.width - 32;
+        const minSize = mobile ? 9 : 10;
         let size = mobile ? 10 : 12;
         const h = mobile ? 26 : 30;
+        const entries = lensEntries();
         let widths;
         const measure = () => {
             headFont(700);
             p.textSize(size);
-            widths = pillars.map(pl => p.textWidth(pl.name) + size * 1.9 + (mobile ? 16 : 24));
-            return widths.reduce((a, b) => a + b, 0) + gap * (pillars.length - 1);
+            widths = entries.map(e => lensWidth(e, size));
+            return widths.reduce((a, b) => a + b, 0) + gap * (entries.length - 1);
         };
-        while (measure() > p.width - 32 && size > 7) size -= 0.5;
-        const total = widths.reduce((a, b) => a + b, 0) + gap * (pillars.length - 1);
-        let x = (p.width - total) / 2;
-        lensButtons = pillars.map((pl, i) => {
-            const b = { id: pl.id, pillar: pl, x, y, w: widths[i], h, size };
-            x += widths[i] + gap;
-            return b;
+        while (measure() > maxW && size > minSize) size -= 0.5;
+        const rows = [[]];
+        let rowW = 0;
+        entries.forEach((e, i) => {
+            const add = (rows[rows.length - 1].length ? gap : 0) + widths[i];
+            if (rowW + add > maxW && rows[rows.length - 1].length) {
+                rows.push([]);
+                rowW = 0;
+            }
+            rowW += (rows[rows.length - 1].length ? gap : 0) + widths[i];
+            rows[rows.length - 1].push(i);
+        });
+        lensButtons = [];
+        rows.forEach((row, ri) => {
+            if (ri > 0) y += h + rowGap;
+            const total = row.reduce((a, i) => a + widths[i], 0) + gap * (row.length - 1);
+            let x = (p.width - total) / 2;
+            for (const i of row) {
+                const e = entries[i];
+                lensButtons.push({ id: e.id, pillar: e.pillar, name: e.name, x, y, w: widths[i], h, size });
+                x += widths[i] + gap;
+            }
         });
         return y + h;
     }
@@ -258,7 +287,15 @@ export const sketch = function (p, options = {}) {
         let acc = 0;
         widths.forEach((wd, i) => { xs.push(acc); acc += wd + gapX; });
         const totalW = acc - gapX;
-        const left = areaL + (availW - totalW) / 2;
+        let left = areaL + (availW - totalW) / 2;
+        const maxGap = 150;
+        if (side && side.x - (left + totalW) > maxGap) {
+            left = Math.max(areaL, (p.width - (totalW + maxGap + side.w)) / 2);
+            const dx = left + totalW + maxGap - side.x;
+            side.x += dx;
+            if (blurb) blurb.x += dx;
+            lensButtons.forEach(b => { b.x += dx; });
+        }
         const totalH = L.rows * rowSpacing;
         const offsetY = totalH < viewHeight ? (viewHeight - totalH) / 2 : 0;
         nodes = new Map();
@@ -394,7 +431,7 @@ export const sketch = function (p, options = {}) {
         mobile = widthCheck(p.width);
         side = null;
         if (!mobile && p.width >= 1200) {
-            const w = Math.min(340, Math.round(p.width * 0.22));
+            const w = Math.min(380, Math.round(p.width * 0.24));
             side = { x: p.width - 70 - w, w, y: titleMetrics().bottom + 58 };
         }
         blurb = layoutBlurb();
@@ -428,7 +465,8 @@ export const sketch = function (p, options = {}) {
     }
 
     function activeLens() {
-        return hoverLens || lockedLens;
+        const l = hoverLens || lockedLens;
+        return l === ALL ? null : l;
     }
 
     function litSets() {
@@ -484,7 +522,7 @@ export const sketch = function (p, options = {}) {
         p.textAlign(p.CENTER, p.TOP);
         headFont(900);
         p.textSize(t.size);
-        const cx = side ? (60 + side.x - 56) / 2 : p.width / 2;
+        const cx = p.width / 2;
         p.text("WORKS", cx, t.y);
         const tw = p.textWidth("WORKS");
         p.stroke(255, 120);
@@ -505,21 +543,27 @@ export const sketch = function (p, options = {}) {
         const lens = activeLens();
         for (const b of lensButtons) {
             const pl = b.pillar;
-            const on = lens === b.id;
+            const on = pl ? lens === b.id : !lens;
+            const c = pl ? pl.color : [230, 230, 230];
             const a = lens && !on ? 120 : 230;
             p.noStroke();
-            p.fill(pl.color[0], pl.color[1], pl.color[2], on ? 45 : 0);
+            p.fill(c[0], c[1], c[2], on ? (pl ? 45 : 22) : 0);
             p.rect(b.x, b.y, b.w, b.h);
-            brackets(b.x, b.y, b.w, b.h, 6, on ? pl.color[0] : 230, on ? pl.color[1] : 230, on ? pl.color[2] : 230, on ? 255 : 120);
-            const box = Math.round(b.size * 1.5);
-            const bx = b.x + (mobile ? 8 : 12);
-            const by = b.y + (b.h - box) / 2;
-            drawPillarMark(p, pl, bx, by, box, a);
+            brackets(b.x, b.y, b.w, b.h, 6, on ? c[0] : 230, on ? c[1] : 230, on ? c[2] : 230, on ? 255 : 120);
             headFont(700);
             p.textSize(b.size);
             p.textAlign(p.LEFT, p.CENTER);
-            p.fill(on ? pl.color[0] : 230, on ? pl.color[1] : 230, on ? pl.color[2] : 230, a);
-            p.text(pl.name, bx + box + b.size * 0.4 + 2, b.y + b.h / 2);
+            let tx = b.x + (mobile ? 8 : 12);
+            if (pl) {
+                const box = Math.round(b.size * 1.5);
+                drawPillarMark(p, pl, tx, b.y + (b.h - box) / 2, box, a);
+                tx += box + b.size * 0.4 + 2;
+                headFont(700);
+                p.textSize(b.size);
+                p.textAlign(p.LEFT, p.CENTER);
+            }
+            p.fill(on ? c[0] : 230, on ? c[1] : 230, on ? c[2] : 230, a);
+            p.text(b.name, tx, b.y + b.h / 2);
         }
     }
 
@@ -876,7 +920,7 @@ export const sketch = function (p, options = {}) {
         if (wasScrolling || moved > 6) return;
         const lens = lensAt(p.mouseX, p.mouseY);
         if (lens) {
-            lockedLens = lockedLens === lens ? null : lens;
+            lockedLens = lens === ALL || lockedLens === lens ? null : lens;
             return;
         }
         const slug = nodeAt(p.mouseX, p.mouseY);
