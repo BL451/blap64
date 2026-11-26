@@ -116,7 +116,7 @@ When creating navigation elements, match existing patterns:
 - **Data**: `src/views/Works/works-data.js` holds `pillars` and `works`. Each work has `hook`, `delivery` (`site-specific` | `portable` | `performance`), `pillars`, optional `parents` (`{ slug, kind: 'iteration' | 'hardware', label? }`), `specs` (`exhibited`, `tools`, `footprint`), and optional `unlisted` (reachable by URL only), `locked` (dim placeholder node with `teaser`), and `nudge`
 - **Layout**: computed from lineage in `lineage-layout.js` (column = longest parent chain). Desktop flows left to right; mobile is a vertical list with lineage in a left gutter
 - **Pillar lenses**: toggles above the tree dim everything outside the chosen pillar
-- **Project card**: `src/views/elements/project-card.js` is the shared card (gallery, lightbox, spec panel, prev/next in tree order). The host sketch owns routing
+- **Project card**: `src/views/elements/project-card.js` is the shared card (gallery, lightbox, spec panel, prev/next in lineage order: each root, then down its descendants). Left/Right arrow keys switch cards (or lightbox items when one is expanded); Escape closes. The host sketch owns routing
 - **Tests**: `npm test` runs the Node tests for layout, graph queries, validation, and legacy paths
 - **Hub**: WORKS, TD REEL (coming soon), WORKSHOPS (coming soon). Web Experiences is off the hub and sitemap but `#/interactive/web` still works for old links
 

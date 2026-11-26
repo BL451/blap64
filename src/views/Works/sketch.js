@@ -589,7 +589,7 @@ export const sketch = function (p, options = {}) {
         }
         const text = w.hook || w.type || '';
         if (!img && !text) return;
-        const boxW = 240;
+        const boxW = 220;
         const thumb = img ? boxW - 20 : 0;
         bodyFont();
         p.textSize(13);
@@ -600,7 +600,7 @@ export const sketch = function (p, options = {}) {
             if (p.textWidth(t) > boxW - 20 && line) { lines.push(line); line = word; } else line = t;
         }
         if (line) lines.push(line);
-        const boxH = 10 + (img ? thumb * 0.56 + 10 : 0) + lines.length * 17 + 8;
+        const boxH = 10 + (img ? thumb + 10 : 0) + lines.length * 17 + 8;
         let bx = r.x + r.w + 16;
         if (bx + boxW > p.width - 20) bx = r.x - boxW - 16;
         let by = Math.min(Math.max(r.y + r.h / 2 - boxH / 2, treeTop), p.height - boxH - 20);
@@ -610,10 +610,9 @@ export const sketch = function (p, options = {}) {
         brackets(bx, by, boxW, boxH, 10, ACCENT[0], ACCENT[1], ACCENT[2], 230);
         let y = by + 10;
         if (img) {
-            const th = thumb * 0.56;
-            const srcH = img.width * 0.56;
-            p.image(img, bx + 10, y, thumb, th, 0, (img.height - srcH) / 2, img.width, srcH);
-            y += th + 10;
+            const side = Math.min(img.width, img.height);
+            p.image(img, bx + 10, y, thumb, thumb, (img.width - side) / 2, (img.height - side) / 2, side, side);
+            y += thumb + 10;
         }
         p.noStroke();
         p.fill(230);
@@ -648,7 +647,16 @@ export const sketch = function (p, options = {}) {
         p.line(x, y, x, y + thumbH);
     }
 
+    function handleKey(e) {
+        if (window.helpPopupOpen || window.contactPopupOpen) return;
+        if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+        const t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'VIDEO' || t.isContentEditable)) return;
+        if (card.keyPressed(e.key)) e.preventDefault();
+    }
+
     p.cleanupSketch = function () {
+        window.removeEventListener('keydown', handleKey, true);
         card.cleanup();
         if (window.appRouter && window.appRouter.inPlace === handleInPlace) window.appRouter.inPlace = null;
         if (resizeTimeout) clearTimeout(resizeTimeout);
@@ -669,6 +677,7 @@ export const sketch = function (p, options = {}) {
         sols = daysSince('2024-08-14');
         initializeLayout();
         if (window.appRouter) window.appRouter.inPlace = handleInPlace;
+        window.addEventListener('keydown', handleKey, true);
     };
 
     p.draw = function draw() {

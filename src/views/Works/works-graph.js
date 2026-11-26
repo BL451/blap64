@@ -8,14 +8,25 @@ export function findWork(works, slug) {
 }
 
 export function getTreeOrder(works) {
-    const { nodes } = computeLayout(works);
-    return works
-        .filter(w => !w.unlisted && !w.locked)
-        .sort((a, b) => {
-            const na = nodes.get(a.slug), nb = nodes.get(b.slug);
-            return (na.col - nb.col) || (na.row - nb.row);
-        })
-        .map(w => w.slug);
+    const { nodes, edges } = computeLayout(works);
+    const byPosition = (a, b) => (nodes.get(a).row - nodes.get(b).row) || (nodes.get(a).col - nodes.get(b).col);
+    const children = new Map([...nodes.keys()].map(s => [s, []]));
+    const hasParent = new Set();
+    for (const e of edges) {
+        children.get(e.from).push(e.to);
+        hasParent.add(e.to);
+    }
+    const locked = new Set(works.filter(w => w.locked).map(w => w.slug));
+    const order = [];
+    const seen = new Set();
+    const visit = (slug) => {
+        if (seen.has(slug)) return;
+        seen.add(slug);
+        if (!locked.has(slug)) order.push(slug);
+        children.get(slug).sort(byPosition).forEach(visit);
+    };
+    [...nodes.keys()].filter(s => !hasParent.has(s)).sort(byPosition).forEach(visit);
+    return order;
 }
 
 export function getNeighbor(works, slug, dir) {

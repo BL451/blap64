@@ -17,11 +17,21 @@ test('findWork', () => {
   assert.equal(findWork(W, 'nope'), null);
 });
 test('tree order excludes locked and unlisted', () => {
-  assert.deepEqual(getTreeOrder(W), ['v1', 'shape', 'v2']);
+  assert.deepEqual(getTreeOrder(W), ['v1', 'v2', 'shape']);
+});
+test('tree order follows each lineage down before the next root', () => {
+  const ws = [
+    { slug: 'child', name: 'C', parents: [{ slug: 'root', kind: 'iteration' }] },
+    { slug: 'solo', name: 'S' },
+    { slug: 'root', name: 'R' },
+    { slug: 'grand', name: 'G', parents: [{ slug: 'child', kind: 'hardware' }] },
+    { slug: 'other', name: 'O' },
+  ];
+  assert.deepEqual(getTreeOrder(ws), ['root', 'child', 'grand', 'solo', 'other']);
 });
 test('neighbor wraps', () => {
-  assert.equal(getNeighbor(W, 'v2', 1), 'v1');
-  assert.equal(getNeighbor(W, 'v1', -1), 'v2');
+  assert.equal(getNeighbor(W, 'shape', 1), 'v1');
+  assert.equal(getNeighbor(W, 'v1', -1), 'shape');
   assert.equal(getNeighbor(W, 'old', 1), 'v1');
 });
 test('lens lights nodes and internal edges', () => {

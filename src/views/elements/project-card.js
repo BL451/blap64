@@ -840,6 +840,26 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         return true;
     }
 
+    function keyPressed(key) {
+        if (!work || targetAlpha === 0) return false;
+        if (expandedIndex !== null) {
+            if (key === 'Escape') { closeExpanded(); return true; }
+            if ((key === 'ArrowLeft' || key === 'ArrowRight') && work.images && work.images.length > 1) {
+                const n = work.images.length;
+                const next = (expandedIndex + (key === 'ArrowRight' ? 1 : -1) + n) % n;
+                removeNativeVideo();
+                lazyLoadMedia(getMediaPath(work.images[next]));
+                expandedIndex = next;
+                return true;
+            }
+            return key === 'ArrowLeft' || key === 'ArrowRight';
+        }
+        if (key === 'ArrowLeft') { onNavigate(-1); return true; }
+        if (key === 'ArrowRight') { onNavigate(1); return true; }
+        if (key === 'Escape') { close(); onClose(); return true; }
+        return false;
+    }
+
     function mouseDragged(x, y) {
         if (!work) return;
         if (galleryDragging) {
@@ -950,6 +970,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         currentSlug: () => (work ? work.slug : null),
         render,
         mousePressed,
+        keyPressed,
         mouseDragged,
         mouseReleased,
         mouseWheel,
