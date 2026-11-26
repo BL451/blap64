@@ -562,6 +562,7 @@ export const sketch = function (p, options = {}) {
                 p.textSize(b.size);
                 p.textAlign(p.LEFT, p.CENTER);
             }
+            p.noStroke();
             p.fill(on ? c[0] : 230, on ? c[1] : 230, on ? c[2] : 230, a);
             p.text(b.name, tx, b.y + b.h / 2);
         }
