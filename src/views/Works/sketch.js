@@ -16,6 +16,7 @@ export const sketch = function (p, options = {}) {
     let nodes = new Map();
     let edges = [];
     let blurb = null;
+    let side = null;
     let families = [];
     let velocity = 0;
     let lensButtons = [];
@@ -129,9 +130,13 @@ export const sketch = function (p, options = {}) {
             const lines = wrapBody(intro, p.width - 32, size);
             return { lines, size, lh, x: 16, y: 0, align: 'left', h: lines.length * lh };
         }
+        if (side) {
+            const lines = wrapBody(intro, side.w, 14);
+            return { lines, size: 14, lh: 22, x: side.x, y: side.y, align: 'left', h: lines.length * 22 };
+        }
         const size = 14;
         const lh = 20;
-        const lines = wrapBody(intro, Math.min(940, p.width - 200), size);
+        const lines = wrapBody(intro, Math.min(940, p.width - 320), size);
         return { lines, size, lh, x: p.width / 2, y: titleMetrics().bottom + 14, align: 'center', h: lines.length * lh };
     }
 
@@ -146,7 +151,25 @@ export const sketch = function (p, options = {}) {
         p.textAlign(p.LEFT, p.TOP);
     }
 
+    function layoutSideLenses() {
+        const size = 12;
+        const h = 30;
+        const gap = 10;
+        let y = (blurb ? blurb.y + blurb.h + 28 : side.y) + 22;
+        side.filterLabelY = y - 22;
+        headFont(700);
+        p.textSize(size);
+        const w = Math.max(...pillars.map(pl => p.textWidth(pl.name))) + size * 1.9 + 34;
+        lensButtons = pillars.map(pl => {
+            const b = { id: pl.id, pillar: pl, x: side.x, y, w, h, size };
+            y += h + gap;
+            return b;
+        });
+        return y - gap;
+    }
+
     function layoutLenses() {
+        if (side) return layoutSideLenses();
         const t = titleMetrics();
         const y = (!mobile && blurb ? blurb.y + blurb.h : t.bottom) + (mobile ? 14 : 18);
         const gap = mobile ? 6 : 12;
@@ -172,7 +195,7 @@ export const sketch = function (p, options = {}) {
 
     function nodeMetrics() {
         return mobile
-            ? { name: 15, sub: 11, mark: 17, pad: 12, gap: 4 }
+            ? { name: 15, sub: 11, mark: 17, pad: 14, gap: 4 }
             : { name: 17, sub: 12, mark: 19, pad: 12, gap: 4 };
     }
 
@@ -213,7 +236,9 @@ export const sketch = function (p, options = {}) {
         const marginX = 60;
         const bottom = 90;
         const gapX = 64;
-        const availW = p.width - 2 * marginX;
+        const areaL = marginX;
+        const areaR = side ? side.x - 56 : p.width - marginX;
+        const availW = areaR - areaL;
         viewHeight = p.height - top - bottom;
         const rowSpacing = Math.max(Math.min(110, viewHeight / Math.max(L.rows, 1)), 66);
         const h = Math.min(62, rowSpacing - 10);
@@ -233,7 +258,7 @@ export const sketch = function (p, options = {}) {
         let acc = 0;
         widths.forEach((wd, i) => { xs.push(acc); acc += wd + gapX; });
         const totalW = acc - gapX;
-        const left = (p.width - totalW) / 2;
+        const left = areaL + (availW - totalW) / 2;
         const totalH = L.rows * rowSpacing;
         const offsetY = totalH < viewHeight ? (viewHeight - totalH) / 2 : 0;
         nodes = new Map();
@@ -287,10 +312,10 @@ export const sketch = function (p, options = {}) {
             byComponent.push(comp);
         }
         const M = nodeMetrics();
-        const gap = 12;
-        const familyGap = 28;
+        const gap = 18;
+        const familyGap = 36;
         const indent = 16;
-        const baseX = 34;
+        const baseX = 28;
         const lineH = 15;
         viewHeight = p.height - top - 24;
         nodes = new Map();
@@ -306,7 +331,7 @@ export const sketch = function (p, options = {}) {
                 const work = workBySlug.get(slug);
                 const depth = family ? Math.min(3, Math.round(L.nodes.get(slug).col - Math.min(...comp.map(c => L.nodes.get(c).col)))) : 0;
                 const x = baseX + depth * indent;
-                const w = p.width - x - 16;
+                const w = p.width - x - baseX;
                 headFont(800);
                 p.textSize(M.name);
                 const lines = wrapTitle(titleOf(work), w - 2 * M.pad - marksWidth(work, M) - 6, 2);
@@ -347,6 +372,7 @@ export const sketch = function (p, options = {}) {
             const x = p.lerp(margin + corner, p.width - margin - corner, i / count);
             hud.line(x, margin, x, margin + 6);
             hud.line(x, p.height - margin, x, p.height - margin - 6);
+            if (mobile) continue;
             const y = p.lerp(margin + corner, p.height - margin - corner, i / count);
             hud.line(margin, y, margin + 6, y);
             hud.line(p.width - margin, y, p.width - margin - 6, y);
@@ -366,9 +392,14 @@ export const sketch = function (p, options = {}) {
 
     function initializeLayout() {
         mobile = widthCheck(p.width);
+        side = null;
+        if (!mobile && p.width >= 1200) {
+            const w = Math.min(340, Math.round(p.width * 0.22));
+            side = { x: p.width - 70 - w, w, y: titleMetrics().bottom + 58 };
+        }
         blurb = layoutBlurb();
         const lensBottom = layoutLenses();
-        treeTop = lensBottom + (mobile ? 16 : 18);
+        treeTop = side ? titleMetrics().bottom + 52 : lensBottom + (mobile ? 16 : 18);
         if (mobile) layoutMobile(treeTop);
         else layoutDesktop(treeTop);
         targetScrollY = p.constrain(targetScrollY, -(contentHeight - viewHeight), 0);
@@ -453,11 +484,21 @@ export const sketch = function (p, options = {}) {
         p.textAlign(p.CENTER, p.TOP);
         headFont(900);
         p.textSize(t.size);
-        p.text("WORKS", p.width / 2, t.y);
+        const cx = side ? (60 + side.x - 56) / 2 : p.width / 2;
+        p.text("WORKS", cx, t.y);
         const tw = p.textWidth("WORKS");
         p.stroke(255, 120);
         p.strokeWeight(1);
-        p.line(p.width / 2 - tw / 2 - 20, t.bottom, p.width / 2 + tw / 2 + 20, t.bottom);
+        p.line(cx - tw / 2 - 20, t.bottom, cx + tw / 2 + 20, t.bottom);
+        if (!side) return;
+        p.stroke(230, 50);
+        p.line(side.x - 28, side.y, side.x - 28, lensButtons.length ? lensButtons[lensButtons.length - 1].y + lensButtons[lensButtons.length - 1].h : side.y + 200);
+        p.noStroke();
+        p.fill(230, 110);
+        headFont(700);
+        p.textSize(10);
+        p.textAlign(p.LEFT, p.TOP);
+        p.text("FILTER BY PILLAR", side.x, side.filterLabelY);
     }
 
     function renderLenses() {
@@ -533,7 +574,7 @@ export const sketch = function (p, options = {}) {
     }
 
     function renderEdgesMobile() {
-        const spineX = 20;
+        const spineX = 13;
         for (const members of families) {
             const rs = members.map(nodeScreen);
             const top = rs[0].y + 18;

@@ -33,6 +33,39 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
     let bodyStartScrollY = 0;
 
     let layout = null;
+    let galleryVelocity = 0;
+    let bodyVelocity = 0;
+    let dragTrack = null;
+
+    function trackStart(v) {
+        dragTrack = { last: v, t: p.millis(), v: 0 };
+    }
+
+    function trackMove(v) {
+        if (!dragTrack) return;
+        const now = p.millis();
+        const dt = Math.max(1, now - dragTrack.t);
+        dragTrack.v = 0.7 * ((v - dragTrack.last) / dt) + 0.3 * dragTrack.v;
+        dragTrack.last = v;
+        dragTrack.t = now;
+    }
+
+    function trackEnd() {
+        const v = dragTrack && p.millis() - dragTrack.t < 80 ? p.constrain(dragTrack.v, -4, 4) : 0;
+        dragTrack = null;
+        return v;
+    }
+
+    function coast(target, velocity, min, max) {
+        if (Math.abs(velocity) <= 0.02) return [target, 0];
+        let t = target + velocity * p.deltaTime;
+        let v = velocity * Math.pow(0.95, p.deltaTime / 16);
+        if (t > max || t < min) {
+            t = p.constrain(t, min, max);
+            v = 0;
+        }
+        return [t, v];
+    }
 
     const loadedMedia = new Map();
     const mediaBeingLoaded = new Set();
@@ -90,7 +123,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         const c = getCardDimensions();
         const m = c.isMobile;
         const pad = m ? 20 : 24;
-        const closeSize = m ? 44 : 30;
+        const closeSize = m ? 40 : 30;
         const sizes = m
             ? { name: 22, badge: 10, hook: 14, label: 10, value: 12, concept: 12 }
             : { name: 32, badge: 13, hook: 20, label: 12, value: 15, concept: 16 };
@@ -102,7 +135,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         let gallery = null;
         if (hasImages) {
             const h = m ? c.height * 0.28 : c.height * 0.38;
-            gallery = { x: innerX, y, w: innerW - closeSize - 10, h };
+            gallery = { x: innerX, y, w: m ? innerW : innerW - closeSize - 10, h };
             y += h + (m ? 12 : 18);
         }
 
@@ -111,7 +144,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         p.textSize(sizes.badge);
         const badgeW = delivery ? p.textWidth(delivery.label) + (m ? 14 : 20) : 0;
         const badgeH = sizes.badge + (m ? 10 : 12);
-        const headerRight = innerX + innerW - (hasImages ? 0 : closeSize + 10);
+        const headerRight = innerX + innerW - (hasImages || m ? 0 : closeSize + 10);
         headFont(900);
         p.textSize(sizes.name);
         const nameLines = wrap(work.name || work.slug, headerRight - innerX - badgeW - (badgeW ? 12 : 0));
@@ -178,7 +211,9 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         return {
             card: c, pad, closeSize, sizes, innerX, innerW, gallery, nameLines, nameY, badge, hookLines, hookY, dividerY, body,
             specX, labelW, valueLH, rows, conceptX, conceptTop, conceptLines, conceptLH, contentH,
-            close: { x: c.x + c.width - closeSize - 10, y: c.y + 10, w: closeSize, h: closeSize }
+            close: m
+                ? { x: c.x + c.width - closeSize, y: c.y + c.height + 20 + (ARROW_SIZE - closeSize) / 2, w: closeSize, h: closeSize }
+                : { x: c.x + c.width - closeSize - 10, y: c.y + 10, w: closeSize, h: closeSize }
         };
     }
 
@@ -260,6 +295,8 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         bodyScrollY = 0;
         targetBodyScrollY = 0;
         bodyDragging = false;
+        galleryVelocity = 0;
+        bodyVelocity = 0;
     }
 
     function setWork(next, nextParents = []) {
@@ -556,6 +593,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
     function renderBody(L) {
         const s = L.sizes;
         const b = L.body;
+        if (!bodyDragging) [targetBodyScrollY, bodyVelocity] = coast(targetBodyScrollY, bodyVelocity, -maxBodyScroll(L), 0);
         bodyScrollY = bodyDragging ? targetBodyScrollY : p.lerp(bodyScrollY, targetBodyScrollY, 0.2);
         p.push();
         p.drawingContext.save();
@@ -764,7 +802,10 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
                 }
             }
         }
-        if (!galleryDragging) galleryScrollX = p.lerp(galleryScrollX, targetGalleryScrollX, 0.1);
+        if (!galleryDragging && galleryVelocity && work && layout && layout.gallery) {
+            [targetGalleryScrollX, galleryVelocity] = coast(targetGalleryScrollX, galleryVelocity, -galleryGeometry(layout).maxScroll, 0);
+        }
+        if (!galleryDragging) galleryScrollX = p.lerp(galleryScrollX, targetGalleryScrollX, galleryVelocity ? 0.35 : 0.1);
         if (expandedFading) {
             const t = p.constrain((p.millis() - expandedStart) / FADE_MS, 0, 1);
             expandedAlpha = p.lerp(expandedAlpha, targetExpandedAlpha, t);
@@ -823,6 +864,8 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
             galleryDragging = true;
             galleryDragStartX = x;
             galleryStartScrollX = galleryScrollX;
+            galleryVelocity = 0;
+            trackStart(x);
             return true;
         }
         if (inRect(x, y, L.body)) {
@@ -830,6 +873,8 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
             bodyDragStartY = y;
             bodyDragStartX = x;
             bodyStartScrollY = targetBodyScrollY;
+            bodyVelocity = 0;
+            trackStart(y);
             return true;
         }
         const c = L.card;
@@ -865,10 +910,12 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         if (galleryDragging) {
             galleryScrollX = galleryStartScrollX + (x - galleryDragStartX);
             targetGalleryScrollX = galleryScrollX;
+            trackMove(x);
         } else if (bodyDragging) {
             const L = getLayout();
             targetBodyScrollY = p.constrain(bodyStartScrollY + (y - bodyDragStartY), -maxBodyScroll(L), 0);
             bodyScrollY = targetBodyScrollY;
+            trackMove(y);
         }
     }
 
@@ -877,6 +924,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         const L = getLayout();
         if (galleryDragging) {
             galleryDragging = false;
+            const fling = trackEnd();
             const G = galleryGeometry(L);
             if (Math.abs(x - galleryDragStartX) < 5) {
                 for (let i = 0; i < work.images.length; i++) {
@@ -888,8 +936,10 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
                 }
             }
             targetGalleryScrollX = p.constrain(targetGalleryScrollX, -G.maxScroll, 0);
+            if (Math.abs(x - galleryDragStartX) >= 5 && targetGalleryScrollX === galleryScrollX) galleryVelocity = fling;
         } else if (bodyDragging) {
             bodyDragging = false;
+            bodyVelocity = trackEnd();
             if (Math.abs(y - bodyDragStartY) < 5 && Math.abs(x - bodyDragStartX) < 5) {
                 const hit = lineageHits(L).find(h => inRect(x, y, h));
                 if (hit) onSelect(hit.slug);
