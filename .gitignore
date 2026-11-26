@@ -151,3 +151,5 @@ boring/
 newsletter/output/
 newsletter/tools/node_modules/
 newsletter/subscribe-worker/node_modules/
+docs/superpowers/
+.superpowers/
