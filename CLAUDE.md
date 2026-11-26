@@ -113,8 +113,8 @@ When creating navigation elements, match existing patterns:
 ## Works Tree (Interactive)
 
 - **Route**: `#/interactive/works` (tree) and `#/interactive/works/:slug` (card). Legacy `#/interactive/live[/slug]` links are rewritten by `src/router/legacy-paths.js` using `history.replaceState`
-- **Data**: `src/views/Works/works-data.js` holds `pillars` and `works`. Each work has `hook`, `delivery` (`site-specific` | `portable` | `performance`), `pillars`, optional `parents` (`{ slug, kind: 'iteration' | 'hardware', label? }`), `specs` (`exhibited`, `tools`, `footprint`), and optional `unlisted` (reachable by URL only), `locked` (dim placeholder node with `teaser`), and `nudge`
-- **Layout**: computed from lineage in `lineage-layout.js` (column = longest parent chain). Desktop flows left to right; mobile is a vertical list with lineage in a left gutter
+- **Data**: `src/views/Works/works-data.js` holds `intro` (the blurb under the title), `pillars` and `works`. Each work has `hook`, `delivery` (`site-specific` | `portable` | `performance`), `pillars`, optional `parents` (`{ slug, kind: 'iteration' | 'hardware', label? }`), `specs` (`exhibited`, `tools`, `footprint`), and optional `unlisted` (reachable by URL only), `locked` (dim placeholder node with `teaser`), and `nudge`
+- **Layout**: computed from lineage in `lineage-layout.js` (column = longest parent chain). Desktop flows left to right; mobile is a vertical list where each lineage family is grouped on a left spine, children are indented, and each child spells out its lineage ("← EVOLVED FROM …"). Mobile scrolling is handled entirely by the sketch (canvas `touch-action: none`, with momentum)
 - **Pillar lenses**: toggles above the tree dim everything outside the chosen pillar
 - **Project card**: `src/views/elements/project-card.js` is the shared card (gallery, lightbox, spec panel, prev/next in lineage order: each root, then down its descendants). Left/Right arrow keys switch cards (or lightbox items when one is expanded); Escape closes. The host sketch owns routing
 - **Tests**: `npm test` runs the Node tests for layout, graph queries, validation, and legacy paths

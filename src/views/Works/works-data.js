@@ -83,6 +83,8 @@ import liveCodingPreview from 'url:../../assets/interactive/live/preview-thumbs/
 import birdConductorPreview from 'url:../../assets/interactive/live/preview-thumbs/bird-conductor.webp';
 import surveillYourselfPreview from 'url:../../assets/interactive/live/preview-thumbs/surveil-yourself.webp';
 
+export const intro = "Everything here runs in realtime: installations, performances, and devices that respond to the people in front of them as it happens. I push emerging technologies like computer vision, networked hardware, and custom electronics toward their breaking points, looking for what they reveal about how we perceive, play, and are perceived.";
+
 export const pillars = [
     { id: "net", name: "NETWORKING", color: [74, 144, 230], glyph: "N" },
     { id: "cv", name: "COMPUTER VISION", color: [80, 200, 140], glyph: "V" },

@@ -1,7 +1,7 @@
 import { getViewportSize, widthCheck, updateCursor, daysSince } from "../../utils";
 import { computeLayout } from "./lineage-layout.js";
 import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, getChildren, validateWorks } from "./works-graph.js";
-import { works, pillars } from "./works-data.js";
+import { works, pillars, intro } from "./works-data.js";
 import { createProjectCard } from "../elements/project-card.js";
 import { drawPillarMark } from "../elements/pillar-mark.js";
 
@@ -15,6 +15,9 @@ export const sketch = function (p, options = {}) {
     let sols = 0;
     let nodes = new Map();
     let edges = [];
+    let blurb = null;
+    let families = [];
+    let velocity = 0;
     let lensButtons = [];
     let treeTop = 0;
     let contentHeight = 0;
@@ -24,7 +27,6 @@ export const sketch = function (p, options = {}) {
     let lockedLens = null;
     let hoverLens = null;
     let hoverSlug = null;
-    let mobileLabels = [];
     let press = null;
     let resizeTimeout = null;
     let pendingSlug = options && options.project ? options.project : null;
@@ -106,9 +108,47 @@ export const sketch = function (p, options = {}) {
         return { y, size, bottom: y + size + 8 };
     }
 
+    function wrapBody(text, maxWidth, size) {
+        bodyFont();
+        p.textSize(size);
+        const lines = [];
+        let line = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            const t = line ? line + ' ' + word : word;
+            if (p.textWidth(t) > maxWidth && line) { lines.push(line); line = word; } else line = t;
+        }
+        if (line) lines.push(line);
+        return lines;
+    }
+
+    function layoutBlurb() {
+        if (!intro) return null;
+        if (mobile) {
+            const size = 13;
+            const lh = 18;
+            const lines = wrapBody(intro, p.width - 32, size);
+            return { lines, size, lh, x: 16, y: 0, align: 'left', h: lines.length * lh };
+        }
+        const size = 14;
+        const lh = 20;
+        const lines = wrapBody(intro, Math.min(940, p.width - 200), size);
+        return { lines, size, lh, x: p.width / 2, y: titleMetrics().bottom + 14, align: 'center', h: lines.length * lh };
+    }
+
+    function renderBlurb(offsetY) {
+        if (!blurb) return;
+        bodyFont();
+        p.textSize(blurb.size);
+        p.noStroke();
+        p.fill(230, 165);
+        p.textAlign(blurb.align === 'center' ? p.CENTER : p.LEFT, p.TOP);
+        blurb.lines.forEach((l, i) => p.text(l, blurb.x, blurb.y + offsetY + i * blurb.lh));
+        p.textAlign(p.LEFT, p.TOP);
+    }
+
     function layoutLenses() {
         const t = titleMetrics();
-        const y = t.bottom + (mobile ? 14 : 22);
+        const y = (!mobile && blurb ? blurb.y + blurb.h : t.bottom) + (mobile ? 14 : 18);
         const gap = mobile ? 6 : 12;
         let size = mobile ? 10 : 12;
         const h = mobile ? 26 : 30;
@@ -216,6 +256,15 @@ export const sketch = function (p, options = {}) {
         contentHeight = Math.max(totalH, viewHeight);
     }
 
+    function lineageLines(slug) {
+        return edges.filter(e => e.to === slug).map(e => {
+            const parent = workBySlug.get(e.from);
+            const name = (parent.name || parent.slug).toUpperCase();
+            const hw = e.kind === 'hardware';
+            return { text: `← ${hw ? (e.label || 'SHARED HW').toUpperCase() : 'EVOLVED'} FROM ${name}`, hw, key: `${e.from}>${e.to}` };
+        });
+    }
+
     function layoutMobile(top) {
         const L = computeLayout(works);
         edges = L.edges;
@@ -237,27 +286,42 @@ export const sketch = function (p, options = {}) {
             comp.sort((a, b) => (L.nodes.get(a).col - L.nodes.get(b).col) || (L.nodes.get(a).row - L.nodes.get(b).row));
             byComponent.push(comp);
         }
-        const lanes = Math.max(1, ...byComponent.map(c => c.length - 1));
-        const gutter = 18 + Math.min(lanes, 4) * 9;
         const M = nodeMetrics();
-        const gap = 10;
-        const compGap = 18;
-        const x = 16 + gutter;
-        const w = p.width - x - 16;
+        const gap = 12;
+        const familyGap = 28;
+        const indent = 16;
+        const baseX = 34;
+        const lineH = 15;
         viewHeight = p.height - top - 24;
         nodes = new Map();
-        let y = 0;
-        headFont(800);
-        p.textSize(M.name);
+        families = [];
+        let y = blurb ? blurb.h + 20 : 0;
+        let prevFamily = false;
         byComponent.forEach((comp, ci) => {
-            if (ci > 0) y += compGap;
-            comp.forEach(slug => {
+            const family = comp.length > 1;
+            if (ci > 0) y += family || prevFamily ? familyGap : gap;
+            const members = [];
+            comp.forEach((slug, i) => {
+                if (i > 0) y += gap;
                 const work = workBySlug.get(slug);
+                const depth = family ? Math.min(3, Math.round(L.nodes.get(slug).col - Math.min(...comp.map(c => L.nodes.get(c).col)))) : 0;
+                const x = baseX + depth * indent;
+                const w = p.width - x - 16;
+                headFont(800);
+                p.textSize(M.name);
                 const lines = wrapTitle(titleOf(work), w - 2 * M.pad - marksWidth(work, M) - 6, 2);
-                const h = M.pad + lines.length * M.name * 1.2 + 6 + M.sub + M.pad;
-                nodes.set(slug, { x, y, w, h, title: { lines, size: M.name } });
-                y += h + gap;
+                const subY = M.pad + lines.length * M.name * 1.2 + 6;
+                headFont(600);
+                p.textSize(10);
+                const lineage = lineageLines(slug).map(l => ({ ...l, text: ellipsize(l.text, w - 2 * M.pad) }));
+                const lineageY = subY + M.sub + 8;
+                const h = lineage.length ? lineageY + lineage.length * lineH - 3 + M.pad : subY + M.sub + M.pad;
+                nodes.set(slug, { x, y, w, h, title: { lines, size: M.name }, subY, lineage, lineageY, lineH });
+                members.push(slug);
+                y += h;
             });
+            if (family) families.push(members);
+            prevFamily = family;
         });
         contentHeight = Math.max(y + 70, viewHeight);
     }
@@ -302,6 +366,7 @@ export const sketch = function (p, options = {}) {
 
     function initializeLayout() {
         mobile = widthCheck(p.width);
+        blurb = layoutBlurb();
         const lensBottom = layoutLenses();
         treeTop = lensBottom + (mobile ? 16 : 18);
         if (mobile) layoutMobile(treeTop);
@@ -468,58 +533,29 @@ export const sketch = function (p, options = {}) {
     }
 
     function renderEdgesMobile() {
-        mobileLabels = [];
-        const laneOf = new Map();
-        const laneUse = [];
-        edges.forEach((e, i) => {
-            const a = nodes.get(e.from);
-            const b = nodes.get(e.to);
-            if (!a || !b) return;
-            const lo = Math.min(a.y, b.y);
-            const hi = Math.max(a.y, b.y);
-            let lane = 0;
-            while ((laneUse[lane] || []).some(([l, h]) => !(hi < l || lo > h))) lane++;
-            (laneUse[lane] = laneUse[lane] || []).push([lo, hi]);
-            laneOf.set(i, lane);
-        });
-        edges.forEach((e, i) => {
-            const a = nodeScreen(e.from);
-            const b = nodeScreen(e.to);
-            if (!a || !b) return;
-            const f = fade.get(`${e.from}>${e.to}`) ?? 1;
-            const hw = e.kind === 'hardware';
-            const lx = a.x - 10 - Math.min(laneOf.get(i), 3) * 9;
-            const y1 = a.y + a.h / 2;
-            const y2 = b.y + b.h / 2;
+        const spineX = 20;
+        for (const members of families) {
+            const rs = members.map(nodeScreen);
+            const top = rs[0].y + 18;
+            const bottom = rs[rs.length - 1].y + 18;
+            const f = Math.max(...members.map(sl => fade.get(sl) ?? 1));
             p.noFill();
-            p.stroke(hw ? ACCENT[0] : 230, hw ? ACCENT[1] : 230, hw ? ACCENT[2] : 230, 200 * f);
-            p.strokeWeight(hw ? 1.5 : 2);
-            dashed(hw);
-            p.beginShape();
-            p.vertex(a.x, y1);
-            p.vertex(lx, y1);
-            p.vertex(lx, y2);
-            p.vertex(b.x, y2);
-            p.endShape();
-            dashed(false);
-            p.noStroke();
-            p.fill(230, 220 * f);
-            p.triangle(b.x, y2, b.x - 6, y2 - 3.5, b.x - 6, y2 + 3.5);
-            if (hw) mobileLabels.push({ text: (e.label || 'SHARED HW').toUpperCase(), x: b.x + 16, y: b.y, f });
-        });
-    }
-
-    function renderMobileLabels() {
-        headFont(600);
-        p.textSize(8);
-        for (const l of mobileLabels) {
-            const tw = p.textWidth(l.text) + 8;
-            p.noStroke();
-            p.fill(23, 255 * l.f);
-            p.rect(l.x - 4, l.y - 5, tw, 10);
-            p.fill(ACCENT[0], ACCENT[1], ACCENT[2], 255 * l.f);
-            p.textAlign(p.LEFT, p.CENTER);
-            p.text(l.text, l.x, l.y);
+            p.stroke(230, 140 * f);
+            p.strokeWeight(1.5);
+            p.line(spineX, top, spineX, bottom);
+            members.forEach((sl, i) => {
+                const r = rs[i];
+                const hw = nodes.get(sl).lineage.some(l => l.hw) && !nodes.get(sl).lineage.some(l => !l.hw);
+                const nf = fade.get(sl) ?? 1;
+                p.stroke(hw ? ACCENT[0] : 230, hw ? ACCENT[1] : 230, hw ? ACCENT[2] : 230, 200 * nf);
+                dashed(hw);
+                p.line(spineX, r.y + 18, r.x - 4, r.y + 18);
+                dashed(false);
+                p.noStroke();
+                p.fill(230, 200 * nf);
+                if (!nodes.get(sl).lineage.length) p.rect(spineX - 3, r.y + 15, 6, 6);
+                else p.triangle(r.x - 4, r.y + 18, r.x - 10, r.y + 14.5, r.x - 10, r.y + 21.5);
+            });
         }
     }
 
@@ -568,7 +604,16 @@ export const sketch = function (p, options = {}) {
         p.textSize(M.sub);
         p.fill(230, a * 0.6);
         const sub = w.locked ? (w.teaser || 'IN DEVELOPMENT').toUpperCase() : [w.year, (w.delivery || '').toUpperCase()].filter(Boolean).join(' · ');
-        p.text(ellipsize(sub, r.w - 2 * M.pad), r.x + M.pad, r.y + r.h - M.pad - M.sub);
+        const node = nodes.get(slug);
+        p.text(ellipsize(sub, r.w - 2 * M.pad), r.x + M.pad, node.subY !== undefined ? r.y + node.subY : r.y + r.h - M.pad - M.sub);
+        if (node.lineage && node.lineage.length) {
+            p.textSize(10);
+            node.lineage.forEach((l, i) => {
+                const lf = Math.max(fade.get(l.key) ?? 1, f);
+                p.fill(l.hw ? ACCENT[0] : 230, l.hw ? ACCENT[1] : 230, l.hw ? ACCENT[2] : 230, (l.hw ? 255 : 200) * lf * base);
+                p.text(l.text, r.x + M.pad, r.y + node.lineageY + i * node.lineH);
+            });
+        }
 
         ws.forEach((pl, i) => {
             const tx = r.x + r.w - M.pad - (ws.length - i) * (M.mark + M.gap) + M.gap;
@@ -629,10 +674,10 @@ export const sketch = function (p, options = {}) {
         p.drawingContext.beginPath();
         p.drawingContext.rect(0, treeTop - 8, p.width, p.height - treeTop + 8);
         p.drawingContext.clip();
+        if (mobile) renderBlurb(treeTop + scrollY);
         if (mobile) renderEdgesMobile();
         else renderEdgesDesktop();
         for (const slug of nodes.keys()) renderNode(slug);
-        if (mobile) renderMobileLabels();
         p.drawingContext.restore();
         p.pop();
     }
@@ -650,6 +695,10 @@ export const sketch = function (p, options = {}) {
         p.line(x, y, x, y + thumbH);
     }
 
+    function blockTouchScroll(e) {
+        if (e.cancelable) e.preventDefault();
+    }
+
     function handleKey(e) {
         if (window.helpPopupOpen || window.contactPopupOpen) return;
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -660,6 +709,7 @@ export const sketch = function (p, options = {}) {
 
     p.cleanupSketch = function () {
         window.removeEventListener('keydown', handleKey, true);
+        if (p.drawingContext && p.drawingContext.canvas) p.drawingContext.canvas.removeEventListener('touchmove', blockTouchScroll);
         card.cleanup();
         if (window.appRouter && window.appRouter.inPlace === handleInPlace) window.appRouter.inPlace = null;
         if (resizeTimeout) clearTimeout(resizeTimeout);
@@ -681,6 +731,9 @@ export const sketch = function (p, options = {}) {
         initializeLayout();
         if (window.appRouter) window.appRouter.inPlace = handleInPlace;
         window.addEventListener('keydown', handleKey, true);
+        const canvas = p.drawingContext.canvas;
+        canvas.style.touchAction = 'none';
+        canvas.addEventListener('touchmove', blockTouchScroll, { passive: false });
     };
 
     p.draw = function draw() {
@@ -689,6 +742,15 @@ export const sketch = function (p, options = {}) {
             showWork(pendingSlug, null);
             pendingSlug = null;
         }
+        if (!press && Math.abs(velocity) > 0.02) {
+            const max = -(contentHeight - viewHeight);
+            targetScrollY += velocity * p.deltaTime;
+            velocity *= Math.pow(0.95, p.deltaTime / 16);
+            if (targetScrollY > 0 || targetScrollY < max) {
+                targetScrollY = p.constrain(targetScrollY, max, 0);
+                velocity = 0;
+            }
+        } else if (!press) velocity = 0;
         scrollY = press && press.scrolling ? targetScrollY : p.lerp(scrollY, targetScrollY, 0.2);
 
         const blocked = window.helpPopupOpen || window.contactPopupOpen;
@@ -704,6 +766,7 @@ export const sketch = function (p, options = {}) {
 
         p.image(hud, 0, 0);
         renderTitle();
+        if (!mobile) renderBlurb(0);
         renderLenses();
         renderTree();
         renderScrollHint();
@@ -735,7 +798,8 @@ export const sketch = function (p, options = {}) {
             card.mousePressed(p.mouseX, p.mouseY);
             return;
         }
-        press = { x: p.mouseX, y: p.mouseY, startScroll: targetScrollY, scrolling: false };
+        velocity = 0;
+        press = { x: p.mouseX, y: p.mouseY, startScroll: targetScrollY, scrolling: false, lastY: p.mouseY, lastT: p.millis(), v: 0 };
     };
 
     p.mouseDragged = function () {
@@ -748,6 +812,11 @@ export const sketch = function (p, options = {}) {
         if (Math.abs(p.mouseY - press.y) > 6) press.scrolling = true;
         if (press.scrolling) {
             targetScrollY = p.constrain(press.startScroll + (p.mouseY - press.y), -(contentHeight - viewHeight), 0);
+            const now = p.millis();
+            const dt = Math.max(1, now - press.lastT);
+            press.v = 0.7 * ((p.mouseY - press.lastY) / dt) + 0.3 * press.v;
+            press.lastY = p.mouseY;
+            press.lastT = now;
         }
     };
 
@@ -761,6 +830,7 @@ export const sketch = function (p, options = {}) {
         if (!press) return;
         const moved = Math.hypot(p.mouseX - press.x, p.mouseY - press.y);
         const wasScrolling = press.scrolling;
+        if (wasScrolling && p.millis() - press.lastT < 80) velocity = p.constrain(press.v, -4, 4);
         press = null;
         if (wasScrolling || moved > 6) return;
         const lens = lensAt(p.mouseX, p.mouseY);
