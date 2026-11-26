@@ -5,6 +5,7 @@ import { codeartSketch } from "../CodeArt/sketch.js";
 import { webexperiencesSketch } from "../WebExperiences/sketch.js";
 import { linksSketch } from "../Links/sketch.js";
 import { installationsSketch } from "../Installations/sketch.js";
+import { worksSketch } from "../Works/sketch.js";
 import { photoSketch } from "../Photo/sketch.js";
 
 export class p5Element extends LitElement {
@@ -123,6 +124,8 @@ export class p5Element extends LitElement {
                 this.p5Instance = linksSketch(this.containerDiv, this.options);
             } else if (this.sketch === "installations") {
                 this.p5Instance = installationsSketch(this.containerDiv, this.options);
+            } else if (this.sketch === "works") {
+                this.p5Instance = worksSketch(this.containerDiv, this.options);
             } else if (this.sketch === "photo") {
                 this.p5Instance = photoSketch(this.containerDiv, this.options);
             } else {

@@ -12,6 +12,7 @@ import webexperiencesView from "./views/WebExperiences/webexperiences.js";
 import linksView from "./views/Links/links.js";
 import aboutView from "./views/About/about.js";
 import installationsView from "./views/Installations/installations.js";
+import worksView from "./views/Works/works.js";
 import photoView from "./views/Photo/photo.js";
 import oopsView from "./views/Oops/oops.js";
 
@@ -24,6 +25,8 @@ if (_openContactOnLoad) {
 }
 
 const routes = [
+    new Route("works-project", "/interactive/works/:project", worksView),
+    new Route("works", "/interactive/works", worksView),
     new Route("project", "/interactive/live/:project", installationsView),
     new Route("installations", "/interactive/live", installationsView),
     new Route("codeart", "/interactive", codeartView),

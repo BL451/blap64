@@ -778,7 +778,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
         const L = getLayout();
         const c = L.card;
 
-        p.fill(0, 0, 0, 120 * (alpha / 255));
+        p.fill(0, 0, 0, (c.isMobile ? 215 : 170) * (alpha / 255));
         p.noStroke();
         p.rect(0, 0, p.width, p.height);
         p.fill(23, 23, 23, 240 * (alpha / 255));

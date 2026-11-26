@@ -1,0 +1,732 @@
+import { getViewportSize, widthCheck, updateCursor, daysSince } from "../../utils";
+import { computeLayout } from "./lineage-layout.js";
+import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, validateWorks } from "./works-graph.js";
+import { works, pillars } from "./works-data.js";
+import { createProjectCard } from "../elements/project-card.js";
+
+const ACCENT = [74, 144, 230];
+const DIM = 0.2;
+const WORKS_PATH = '/interactive/works';
+
+export const sketch = function (p, options = {}) {
+    let mobile = false;
+    let hud = null;
+    let sols = 0;
+    let nodes = new Map();
+    let edges = [];
+    let lensButtons = [];
+    let treeTop = 0;
+    let contentHeight = 0;
+    let viewHeight = 0;
+    let scrollY = 0;
+    let targetScrollY = 0;
+    let lockedLens = null;
+    let hoverLens = null;
+    let hoverSlug = null;
+    let mobileLabels = [];
+    let press = null;
+    let resizeTimeout = null;
+    let hashChangeHandler = null;
+    let pendingSlug = options && options.project ? options.project : null;
+    const fade = new Map();
+    const previews = new Map();
+    const pillarById = new Map(pillars.map(pl => [pl.id, pl]));
+    const workBySlug = new Map(works.map(w => [w.slug, w]));
+    const treeOrder = getTreeOrder(works);
+
+    const card = createProjectCard(p, {
+        pillars,
+        getPosition: (slug) => {
+            const index = treeOrder.indexOf(slug);
+            return index === -1 ? null : { index, total: treeOrder.length };
+        },
+        onClose: () => setPath(WORKS_PATH, 'push'),
+        onNavigate: (dir) => showWork(getNeighbor(works, card.currentSlug(), dir), 'replace'),
+        onSelect: (slug) => showWork(slug, 'replace')
+    });
+
+    function breadcrumb(path) {
+        import("../elements/breadcrumb-nav.js").then(({ updateBreadcrumb }) => updateBreadcrumb(path));
+    }
+
+    function setPath(path, mode) {
+        if (window.location.hash !== '#' + path) {
+            if (mode === 'replace') window.history.replaceState(null, '', '#' + path);
+            else window.history.pushState(null, '', '#' + path);
+        }
+        breadcrumb(path);
+    }
+
+    function showWork(slug, mode) {
+        const work = findWork(works, slug);
+        if (!work) return;
+        const parents = getParents(works, slug);
+        if (card.isOpen()) card.setWork(work, parents);
+        else card.open(work, parents);
+        if (mode) setPath(`${WORKS_PATH}/${slug}`, mode);
+    }
+
+    function headFont(weight) {
+        p.textFont('BPdotsSquareVF', { fontVariationSettings: `wght ${weight}` });
+    }
+
+    function bodyFont() {
+        p.textFont('ZxGamut', { fontVariationSettings: `wght 400` });
+    }
+
+    function ellipsize(text, maxWidth) {
+        if (p.textWidth(text) <= maxWidth) return text;
+        let t = text;
+        while (t.length > 1 && p.textWidth(t + '…') > maxWidth) t = t.slice(0, -1);
+        return t + '…';
+    }
+
+    function titleMetrics() {
+        const y = mobile ? 5 : 20;
+        const size = mobile ? 18 : 28;
+        return { y, size, bottom: y + size + 8 };
+    }
+
+    function layoutLenses() {
+        const t = titleMetrics();
+        const y = t.bottom + (mobile ? 14 : 22);
+        const gap = mobile ? 6 : 12;
+        let size = mobile ? 10 : 12;
+        const h = mobile ? 26 : 30;
+        let widths;
+        const measure = () => {
+            headFont(700);
+            p.textSize(size);
+            widths = pillars.map(pl => p.textWidth(pl.name) + size * 1.4 + (mobile ? 16 : 24));
+            return widths.reduce((a, b) => a + b, 0) + gap * (pillars.length - 1);
+        };
+        while (measure() > p.width - 32 && size > 7) size -= 0.5;
+        const total = widths.reduce((a, b) => a + b, 0) + gap * (pillars.length - 1);
+        let x = (p.width - total) / 2;
+        lensButtons = pillars.map((pl, i) => {
+            const b = { id: pl.id, pillar: pl, x, y, w: widths[i], h, size };
+            x += widths[i] + gap;
+            return b;
+        });
+        return y + h;
+    }
+
+    function layoutDesktop(top) {
+        const L = computeLayout(works);
+        edges = L.edges;
+        const marginX = 60;
+        const bottom = 100;
+        const availW = p.width - 2 * marginX;
+        viewHeight = p.height - top - bottom;
+        const colSpacing = Math.min(320, availW / Math.max(L.cols, 1));
+        let rowSpacing = Math.min(110, viewHeight / Math.max(L.rows, 1));
+        rowSpacing = Math.max(rowSpacing, 62);
+        const w = Math.min(230, colSpacing * 0.64);
+        const h = Math.min(56, rowSpacing * 0.78);
+        const totalW = L.cols * colSpacing;
+        const totalH = L.rows * rowSpacing;
+        const left = (p.width - totalW) / 2;
+        const offsetY = totalH < viewHeight ? (viewHeight - totalH) / 2 : 0;
+        nodes = new Map();
+        for (const [slug, n] of L.nodes) {
+            const cx = left + (n.col + 0.5) * colSpacing;
+            const cy = offsetY + (n.row + 0.5) * rowSpacing;
+            nodes.set(slug, { x: cx - w / 2, y: cy - h / 2, w, h });
+        }
+        contentHeight = Math.max(totalH, viewHeight);
+    }
+
+    function layoutMobile(top) {
+        const L = computeLayout(works);
+        edges = L.edges;
+        const order = [...L.nodes.entries()].sort((a, b) => (a[1].row - b[1].row) || (a[1].col - b[1].col));
+        const byComponent = [];
+        const seen = new Set();
+        const adjacency = new Map(order.map(([s]) => [s, new Set()]));
+        for (const e of edges) { adjacency.get(e.from).add(e.to); adjacency.get(e.to).add(e.from); }
+        for (const [slug] of order) {
+            if (seen.has(slug)) continue;
+            const comp = [];
+            const stack = [slug];
+            seen.add(slug);
+            while (stack.length) {
+                const s = stack.pop();
+                comp.push(s);
+                for (const n of adjacency.get(s)) if (!seen.has(n)) { seen.add(n); stack.push(n); }
+            }
+            comp.sort((a, b) => (L.nodes.get(a).col - L.nodes.get(b).col) || (L.nodes.get(a).row - L.nodes.get(b).row));
+            byComponent.push(comp);
+        }
+        const lanes = Math.max(1, ...byComponent.map(c => c.length - 1));
+        const gutter = 18 + Math.min(lanes, 4) * 9;
+        const h = 52;
+        const gap = 10;
+        const compGap = 18;
+        const x = 16 + gutter;
+        const w = p.width - x - 16;
+        viewHeight = p.height - top - 24;
+        nodes = new Map();
+        let y = 0;
+        byComponent.forEach((comp, ci) => {
+            if (ci > 0) y += compGap;
+            comp.forEach(slug => {
+                nodes.set(slug, { x, y, w, h });
+                y += h + gap;
+            });
+        });
+        contentHeight = Math.max(y + 70, viewHeight);
+    }
+
+    function buildHud() {
+        if (hud) hud.remove();
+        hud = p.createGraphics(p.width, p.height);
+        hud.pixelDensity(1);
+        const margin = mobile ? 10 : 40;
+        const corner = mobile ? 20 : 30;
+        hud.stroke(255, 100);
+        hud.strokeWeight(1);
+        hud.strokeCap(p.SQUARE);
+        hud.noFill();
+        [[margin, margin], [p.width - margin, margin], [p.width - margin, p.height - margin], [margin, p.height - margin]].forEach(([x, y], i) => {
+            const xd = i === 0 || i === 3 ? 1 : -1;
+            const yd = i === 0 || i === 1 ? 1 : -1;
+            hud.line(x, y, x + xd * corner, y);
+            hud.line(x, y, x, y + yd * corner);
+        });
+        const count = mobile ? 3 : 5;
+        for (let i = 1; i < count; i++) {
+            const x = p.lerp(margin + corner, p.width - margin - corner, i / count);
+            hud.line(x, margin, x, margin + 6);
+            hud.line(x, p.height - margin, x, p.height - margin - 6);
+            const y = p.lerp(margin + corner, p.height - margin - corner, i / count);
+            hud.line(margin, y, margin + 6, y);
+            hud.line(p.width - margin, y, p.width - margin - 6, y);
+        }
+        if (mobile) return;
+        hud.fill(255, 60);
+        hud.noStroke();
+        hud.textFont('BPdotsSquareVF', { fontVariationSettings: `wght 900` });
+        hud.textAlign(p.LEFT, p.TOP);
+        hud.textSize(mobile ? 8 : 11);
+        const step = mobile ? 10 : 13;
+        const listed = works.filter(w => !w.unlisted);
+        ["SYS: NOMINAL", "SOL: " + sols, "NODES: " + listed.filter(w => !w.locked).length, "LINKS: " + edges.length].forEach((t, i) => {
+            hud.text(t, margin + 0.5 * corner, margin + (i + 1) * step);
+        });
+    }
+
+    function initializeLayout() {
+        mobile = widthCheck(p.width);
+        const lensBottom = layoutLenses();
+        treeTop = lensBottom + (mobile ? 16 : 24);
+        if (mobile) layoutMobile(treeTop);
+        else layoutDesktop(treeTop);
+        targetScrollY = p.constrain(targetScrollY, -(contentHeight - viewHeight), 0);
+        scrollY = targetScrollY;
+        buildHud();
+    }
+
+    function nodeScreen(slug) {
+        const n = nodes.get(slug);
+        return n ? { x: n.x, y: n.y + treeTop + scrollY, w: n.w, h: n.h } : null;
+    }
+
+    function inRect(x, y, r) {
+        return r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+    }
+
+    function nodeAt(x, y) {
+        if (y < treeTop) return null;
+        for (const slug of nodes.keys()) if (inRect(x, y, nodeScreen(slug))) return slug;
+        return null;
+    }
+
+    function lensAt(x, y) {
+        const b = lensButtons.find(b => inRect(x, y, b));
+        return b ? b.id : null;
+    }
+
+    function activeLens() {
+        return hoverLens || lockedLens;
+    }
+
+    function litSets() {
+        const lens = activeLens();
+        if (lens) return getLensSets(works, lens);
+        if (hoverSlug && !card.isVisible()) {
+            const n = new Set([hoverSlug]);
+            const e = new Set();
+            for (const edge of edges) {
+                if (edge.from === hoverSlug || edge.to === hoverSlug) {
+                    n.add(edge.from);
+                    n.add(edge.to);
+                    e.add(`${edge.from}>${edge.to}`);
+                }
+            }
+            return { nodes: n, edges: e, soft: true };
+        }
+        return null;
+    }
+
+    function updateFade() {
+        const lit = litSets();
+        const k = Math.min(1, p.deltaTime / 90);
+        const dimTo = lit && lit.soft ? 0.45 : DIM;
+        for (const slug of nodes.keys()) {
+            const target = !lit || lit.nodes.has(slug) ? 1 : dimTo;
+            const cur = fade.has(slug) ? fade.get(slug) : 1;
+            fade.set(slug, cur + (target - cur) * k);
+        }
+        for (const e of edges) {
+            const key = `${e.from}>${e.to}`;
+            const target = !lit || lit.edges.has(key) ? 1 : dimTo;
+            const cur = fade.has(key) ? fade.get(key) : 1;
+            fade.set(key, cur + (target - cur) * k);
+        }
+        return lit;
+    }
+
+    function brackets(x, y, w, h, len, r, g, b, a) {
+        p.noFill();
+        p.stroke(r, g, b, a);
+        p.strokeWeight(1.5);
+        p.line(x, y, x + len, y); p.line(x, y, x, y + len);
+        p.line(x + w, y, x + w - len, y); p.line(x + w, y, x + w, y + len);
+        p.line(x, y + h, x + len, y + h); p.line(x, y + h, x, y + h - len);
+        p.line(x + w, y + h, x + w - len, y + h); p.line(x + w, y + h, x + w, y + h - len);
+    }
+
+    function renderTitle() {
+        const t = titleMetrics();
+        p.fill(255, 200);
+        p.noStroke();
+        p.textAlign(p.CENTER, p.TOP);
+        headFont(900);
+        p.textSize(t.size);
+        p.text("WORKS", p.width / 2, t.y);
+        const tw = p.textWidth("WORKS");
+        p.stroke(255, 120);
+        p.strokeWeight(1);
+        p.line(p.width / 2 - tw / 2 - 20, t.bottom, p.width / 2 + tw / 2 + 20, t.bottom);
+    }
+
+    function renderLenses() {
+        const lens = activeLens();
+        for (const b of lensButtons) {
+            const pl = b.pillar;
+            const on = lens === b.id;
+            const a = lens && !on ? 120 : 230;
+            p.noStroke();
+            p.fill(pl.color[0], pl.color[1], pl.color[2], on ? 45 : 0);
+            p.rect(b.x, b.y, b.w, b.h);
+            brackets(b.x, b.y, b.w, b.h, 6, on ? pl.color[0] : 230, on ? pl.color[1] : 230, on ? pl.color[2] : 230, on ? 255 : 120);
+            const box = b.size * 1.1;
+            const bx = b.x + (mobile ? 8 : 12);
+            const by = b.y + (b.h - box) / 2;
+            p.noStroke();
+            p.fill(pl.color[0], pl.color[1], pl.color[2], a);
+            p.rect(bx, by, box, box);
+            p.fill(23);
+            headFont(900);
+            p.textSize(box * 0.75);
+            p.textAlign(p.CENTER, p.CENTER);
+            p.text(pl.glyph, bx + box / 2, by + box / 2);
+            headFont(700);
+            p.textSize(b.size);
+            p.textAlign(p.LEFT, p.CENTER);
+            p.fill(on ? pl.color[0] : 230, on ? pl.color[1] : 230, on ? pl.color[2] : 230, a);
+            p.text(pl.name, bx + box + b.size * 0.3 + 4, b.y + b.h / 2);
+        }
+    }
+
+    function dashed(on) {
+        p.drawingContext.setLineDash(on ? [6, 5] : []);
+    }
+
+    function edgeLabel(text, x, y, a) {
+        headFont(600);
+        p.textSize(mobile ? 8 : 10);
+        const tw = p.textWidth(text) + 8;
+        p.noStroke();
+        p.fill(23, 230 * a);
+        p.rect(x - tw / 2, y - 7, tw, 14);
+        p.fill(ACCENT[0], ACCENT[1], ACCENT[2], 255 * a);
+        p.textAlign(p.CENTER, p.CENTER);
+        p.text(text, x, y);
+    }
+
+    function renderEdgesDesktop() {
+        for (const e of edges) {
+            const a = nodeScreen(e.from);
+            const b = nodeScreen(e.to);
+            if (!a || !b) continue;
+            const f = fade.get(`${e.from}>${e.to}`) ?? 1;
+            const hw = e.kind === 'hardware';
+            const x1 = a.x + a.w;
+            const y1 = a.y + a.h / 2;
+            const x2 = b.x;
+            const y2 = b.y + b.h / 2;
+            const mx = (x1 + x2) / 2;
+            p.noFill();
+            p.stroke(hw ? ACCENT[0] : 230, hw ? ACCENT[1] : 230, hw ? ACCENT[2] : 230, 200 * f);
+            p.strokeWeight(hw ? 1.5 : 2);
+            dashed(hw);
+            p.beginShape();
+            p.vertex(x1, y1);
+            p.vertex(mx, y1);
+            p.vertex(mx, y2);
+            p.vertex(x2, y2);
+            p.endShape();
+            dashed(false);
+            p.noStroke();
+            p.fill(230, 220 * f);
+            p.triangle(x2, y2, x2 - 7, y2 - 4, x2 - 7, y2 + 4);
+            p.fill(23);
+            p.stroke(230, 200 * f);
+            p.strokeWeight(1);
+            p.rect(x1 - 3, y1 - 3, 6, 6);
+            if (hw) edgeLabel((e.label || 'SHARED HW').toUpperCase(), mx, Math.abs(y1 - y2) < 1 ? y1 - 12 : (y1 + y2) / 2, f);
+        }
+    }
+
+    function renderEdgesMobile() {
+        mobileLabels = [];
+        const laneOf = new Map();
+        const laneUse = [];
+        edges.forEach((e, i) => {
+            const a = nodes.get(e.from);
+            const b = nodes.get(e.to);
+            if (!a || !b) return;
+            const lo = Math.min(a.y, b.y);
+            const hi = Math.max(a.y, b.y);
+            let lane = 0;
+            while ((laneUse[lane] || []).some(([l, h]) => !(hi < l || lo > h))) lane++;
+            (laneUse[lane] = laneUse[lane] || []).push([lo, hi]);
+            laneOf.set(i, lane);
+        });
+        edges.forEach((e, i) => {
+            const a = nodeScreen(e.from);
+            const b = nodeScreen(e.to);
+            if (!a || !b) return;
+            const f = fade.get(`${e.from}>${e.to}`) ?? 1;
+            const hw = e.kind === 'hardware';
+            const lx = a.x - 10 - Math.min(laneOf.get(i), 3) * 9;
+            const y1 = a.y + a.h / 2;
+            const y2 = b.y + b.h / 2;
+            p.noFill();
+            p.stroke(hw ? ACCENT[0] : 230, hw ? ACCENT[1] : 230, hw ? ACCENT[2] : 230, 200 * f);
+            p.strokeWeight(hw ? 1.5 : 2);
+            dashed(hw);
+            p.beginShape();
+            p.vertex(a.x, y1);
+            p.vertex(lx, y1);
+            p.vertex(lx, y2);
+            p.vertex(b.x, y2);
+            p.endShape();
+            dashed(false);
+            p.noStroke();
+            p.fill(230, 220 * f);
+            p.triangle(b.x, y2, b.x - 6, y2 - 3.5, b.x - 6, y2 + 3.5);
+            if (hw) mobileLabels.push({ text: (e.label || 'SHARED HW').toUpperCase(), x: b.x + 16, y: b.y, f });
+        });
+    }
+
+    function renderMobileLabels() {
+        headFont(600);
+        p.textSize(8);
+        for (const l of mobileLabels) {
+            const tw = p.textWidth(l.text) + 8;
+            p.noStroke();
+            p.fill(23, 255 * l.f);
+            p.rect(l.x - 4, l.y - 5, tw, 10);
+            p.fill(ACCENT[0], ACCENT[1], ACCENT[2], 255 * l.f);
+            p.textAlign(p.LEFT, p.CENTER);
+            p.text(l.text, l.x, l.y);
+        }
+    }
+
+    function renderNode(slug) {
+        const w = workBySlug.get(slug);
+        const r = nodeScreen(slug);
+        if (!w || !r || r.y + r.h < treeTop - 4 || r.y > p.height) return;
+        const f = fade.get(slug) ?? 1;
+        const hovered = hoverSlug === slug && !w.locked;
+        const base = w.locked ? 0.35 : 1;
+        const a = 255 * f * base;
+
+        p.noStroke();
+        p.fill(23, 235);
+        p.rect(r.x, r.y, r.w, r.h);
+        p.fill(hovered ? ACCENT[0] : 230, hovered ? ACCENT[1] : 230, hovered ? ACCENT[2] : 230, (hovered ? 28 : 8) * f);
+        p.rect(r.x, r.y, r.w, r.h);
+        if (w.locked) {
+            dashed(true);
+            p.noFill();
+            p.stroke(230, a * 0.8);
+            p.strokeWeight(1);
+            p.rect(r.x, r.y, r.w, r.h);
+            dashed(false);
+        } else {
+            p.noFill();
+            p.stroke(230, a * 0.25);
+            p.strokeWeight(1);
+            p.rect(r.x, r.y, r.w, r.h);
+            brackets(r.x - 3, r.y - 3, r.w + 6, r.h + 6, 8, hovered ? ACCENT[0] : 230, hovered ? ACCENT[1] : 230, hovered ? ACCENT[2] : 230, a);
+        }
+
+        const pad = mobile ? 10 : 10;
+        const nameSize = mobile ? 13 : Math.min(15, r.h * 0.3);
+        const subSize = mobile ? 9 : Math.min(11, r.h * 0.22);
+        const ws = (w.pillars || []).map(id => pillarById.get(id)).filter(Boolean);
+        const tick = subSize * 1.15;
+        const ticksW = ws.length * (tick + 3);
+
+        p.noStroke();
+        p.textAlign(p.LEFT, p.TOP);
+        headFont(800);
+        p.textSize(nameSize);
+        p.fill(230, a);
+        const title = w.locked ? 'LOCKED' : w.name.toUpperCase();
+        p.text(ellipsize(title, r.w - 2 * pad - ticksW - 4), r.x + pad, r.y + r.h * 0.18);
+
+        headFont(600);
+        p.textSize(subSize);
+        p.fill(230, a * 0.55);
+        const sub = w.locked ? (w.teaser || 'IN DEVELOPMENT').toUpperCase() : [w.year, (w.delivery || '').toUpperCase()].filter(Boolean).join(' · ');
+        p.text(ellipsize(sub, r.w - 2 * pad), r.x + pad, r.y + r.h * 0.6);
+
+        ws.forEach((pl, i) => {
+            const tx = r.x + r.w - pad - (ws.length - i) * (tick + 3) + 3;
+            const ty = r.y + r.h * 0.18;
+            p.fill(pl.color[0], pl.color[1], pl.color[2], a);
+            p.rect(tx, ty, tick, tick);
+            p.fill(23, 255 * f);
+            headFont(900);
+            p.textSize(tick * 0.72);
+            p.textAlign(p.CENTER, p.CENTER);
+            p.text(pl.glyph, tx + tick / 2, ty + tick / 2);
+            p.textAlign(p.LEFT, p.TOP);
+        });
+    }
+
+    function renderPreview() {
+        if (mobile || !hoverSlug || card.isVisible()) return;
+        const w = workBySlug.get(hoverSlug);
+        const r = nodeScreen(hoverSlug);
+        if (!w || !r || w.locked) return;
+        let img = null;
+        if (w.previewThumbnail) {
+            if (!previews.has(w.slug)) {
+                previews.set(w.slug, null);
+                p.loadImage(w.previewThumbnail, (loaded) => previews.set(w.slug, loaded), () => {});
+            }
+            img = previews.get(w.slug);
+        }
+        const text = w.hook || w.type || '';
+        if (!img && !text) return;
+        const boxW = 240;
+        const thumb = img ? boxW - 20 : 0;
+        bodyFont();
+        p.textSize(13);
+        const lines = [];
+        let line = '';
+        for (const word of text.split(/\s+/).filter(Boolean)) {
+            const t = line ? line + ' ' + word : word;
+            if (p.textWidth(t) > boxW - 20 && line) { lines.push(line); line = word; } else line = t;
+        }
+        if (line) lines.push(line);
+        const boxH = 10 + (img ? thumb * 0.56 + 10 : 0) + lines.length * 17 + 8;
+        let bx = r.x + r.w + 16;
+        if (bx + boxW > p.width - 20) bx = r.x - boxW - 16;
+        let by = Math.min(Math.max(r.y + r.h / 2 - boxH / 2, treeTop), p.height - boxH - 20);
+        p.noStroke();
+        p.fill(23, 245);
+        p.rect(bx, by, boxW, boxH);
+        brackets(bx, by, boxW, boxH, 10, ACCENT[0], ACCENT[1], ACCENT[2], 230);
+        let y = by + 10;
+        if (img) {
+            const th = thumb * 0.56;
+            const srcH = img.width * 0.56;
+            p.image(img, bx + 10, y, thumb, th, 0, (img.height - srcH) / 2, img.width, srcH);
+            y += th + 10;
+        }
+        p.noStroke();
+        p.fill(230);
+        p.textAlign(p.LEFT, p.TOP);
+        lines.forEach((l, i) => p.text(l, bx + 10, y + i * 17));
+    }
+
+    function renderTree() {
+        p.push();
+        p.drawingContext.save();
+        p.drawingContext.beginPath();
+        p.drawingContext.rect(0, treeTop - 8, p.width, p.height - treeTop + 8);
+        p.drawingContext.clip();
+        if (mobile) renderEdgesMobile();
+        else renderEdgesDesktop();
+        for (const slug of nodes.keys()) renderNode(slug);
+        if (mobile) renderMobileLabels();
+        p.drawingContext.restore();
+        p.pop();
+    }
+
+    function renderScrollHint() {
+        const max = contentHeight - viewHeight;
+        if (max <= 1) return;
+        const x = p.width - (mobile ? 6 : 24);
+        const thumbH = Math.max(30, viewHeight * (viewHeight / contentHeight));
+        const y = treeTop + (viewHeight - thumbH) * (-scrollY / max);
+        p.stroke(230, 40);
+        p.strokeWeight(2);
+        p.line(x, treeTop, x, treeTop + viewHeight);
+        p.stroke(ACCENT[0], ACCENT[1], ACCENT[2], 200);
+        p.line(x, y, x, y + thumbH);
+    }
+
+    p.cleanupSketch = function () {
+        card.cleanup();
+        if (hashChangeHandler) {
+            window.removeEventListener('hashchange', hashChangeHandler);
+            hashChangeHandler = null;
+        }
+        if (resizeTimeout) clearTimeout(resizeTimeout);
+        if (hud) hud.remove();
+        document.body.style.cursor = '';
+    };
+
+    p.setup = function setup() {
+        p.noCanvas();
+        p.pixelDensity(1);
+        const s = getViewportSize();
+        p.createCanvas(s.width, s.height);
+        p.strokeCap(p.PROJECT);
+        const bg = document.getElementById("bg");
+        const loading = bg && bg.shadowRoot && bg.shadowRoot.getElementById("p5_loading");
+        if (loading) loading.remove();
+        for (const msg of validateWorks(works, pillars)) console.warn(`works-data: ${msg}`);
+        sols = daysSince('2024-08-14');
+        initializeLayout();
+
+        hashChangeHandler = function () {
+            const raw = window.location.hash.substr(1);
+            const path = raw ? (raw.startsWith('/') ? raw : '/' + raw) : '/';
+            if (path === WORKS_PATH && card.isOpen()) {
+                card.close();
+                breadcrumb(WORKS_PATH);
+                return;
+            }
+            const m = path.match(/^\/interactive\/works\/([^/]+)$/);
+            if (m && card.currentSlug() !== m[1]) showWork(m[1], null);
+        };
+        window.addEventListener('hashchange', hashChangeHandler);
+    };
+
+    p.draw = function draw() {
+        p.background(23);
+        if (pendingSlug) {
+            showWork(pendingSlug, null);
+            pendingSlug = null;
+        }
+        scrollY = press && press.scrolling ? targetScrollY : p.lerp(scrollY, targetScrollY, 0.2);
+
+        const blocked = window.helpPopupOpen || window.contactPopupOpen;
+        if (!card.isVisible() && !blocked) {
+            hoverLens = mobile ? null : lensAt(p.mouseX, p.mouseY);
+            const slug = mobile ? null : nodeAt(p.mouseX, p.mouseY);
+            hoverSlug = slug && !workBySlug.get(slug).locked ? slug : null;
+        } else if (card.isVisible()) {
+            hoverLens = null;
+            hoverSlug = null;
+        }
+        updateFade();
+
+        p.image(hud, 0, 0);
+        renderTitle();
+        renderLenses();
+        renderTree();
+        renderScrollHint();
+        renderPreview();
+        card.render();
+
+        updateCursor(p, p.mouseX, p.mouseY, (x, y) => {
+            if (window.helpPopupOpen || window.contactPopupOpen) return false;
+            if (card.isVisible()) return card.hoverCursor(x, y);
+            return !!lensAt(x, y) || !!hoverSlug;
+        });
+    };
+
+    p.windowResized = function windowResized() {
+        if (resizeTimeout) clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(() => {
+            const s = getViewportSize();
+            p.resizeCanvas(s.width, s.height);
+            initializeLayout();
+            card.resize();
+            resizeTimeout = null;
+        }, 150);
+    };
+
+    p.mousePressed = function (event) {
+        if (event && event.button !== undefined && event.button !== 0) return;
+        if (window.helpPopupOpen || window.contactPopupOpen) return;
+        if (card.isVisible()) {
+            card.mousePressed(p.mouseX, p.mouseY);
+            return;
+        }
+        press = { x: p.mouseX, y: p.mouseY, startScroll: targetScrollY, scrolling: false };
+    };
+
+    p.mouseDragged = function () {
+        if (window.helpPopupOpen || window.contactPopupOpen) return;
+        if (card.isVisible()) {
+            card.mouseDragged(p.mouseX, p.mouseY);
+            return;
+        }
+        if (!press) return;
+        if (Math.abs(p.mouseY - press.y) > 6) press.scrolling = true;
+        if (press.scrolling) {
+            targetScrollY = p.constrain(press.startScroll + (p.mouseY - press.y), -(contentHeight - viewHeight), 0);
+        }
+    };
+
+    p.mouseReleased = function () {
+        if (window.helpPopupOpen || window.contactPopupOpen) return;
+        if (card.isVisible()) {
+            card.mouseReleased(p.mouseX, p.mouseY);
+            press = null;
+            return;
+        }
+        if (!press) return;
+        const moved = Math.hypot(p.mouseX - press.x, p.mouseY - press.y);
+        const wasScrolling = press.scrolling;
+        press = null;
+        if (wasScrolling || moved > 6) return;
+        const lens = lensAt(p.mouseX, p.mouseY);
+        if (lens) {
+            lockedLens = lockedLens === lens ? null : lens;
+            return;
+        }
+        const slug = nodeAt(p.mouseX, p.mouseY);
+        if (slug && !workBySlug.get(slug).locked) {
+            hoverSlug = null;
+            showWork(slug, 'push');
+        }
+    };
+
+    p.mouseWheel = function (event) {
+        if (window.helpPopupOpen || window.contactPopupOpen) return true;
+        if (card.isVisible()) {
+            card.mouseWheel(event.delta, p.mouseX, p.mouseY);
+            return false;
+        }
+        if (contentHeight - viewHeight > 1) {
+            targetScrollY = p.constrain(targetScrollY - event.delta, -(contentHeight - viewHeight), 0);
+            return false;
+        }
+        return true;
+    };
+};
+
+export const worksSketch = (node, options = {}) => {
+    return new p5((pi) => sketch(pi, options), node);
+};
