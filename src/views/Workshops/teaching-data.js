@@ -17,6 +17,33 @@ export const workshops = [
         groupSize: '6–20',
         oneLiner: 'A hands-on weekend introduction: build from scratch with CHOPs, TOPs, POPs and COMPs, audio-reactive visuals and MediaPipe body tracking, and leave with a working prototype.',
         ranAt: 'soft_launch · July 2026',
+        description: [
+            'Placeholder: the full description from the ticketing page.',
+            'Placeholder: a second paragraph on the approach and what makes it hands-on.',
+        ],
+        outcomes: [
+            'Placeholder: a concrete thing participants leave with.',
+            'Placeholder: a skill they can use right away.',
+            'Placeholder: where they can take it next.',
+        ],
+        audience: 'Placeholder: who this is for.',
+        prerequisites: 'Placeholder: what participants should know beforehand.',
+        formats: [
+            { label: 'Course', length: 'Weekend', note: 'Placeholder: how this format runs.' },
+            { label: 'Online', length: 'Weekend', note: 'Placeholder: how the online version differs.' },
+        ],
+        outline: [
+            { title: 'Session 1', detail: 'Placeholder: what this session covers.' },
+            { title: 'Session 2', detail: 'Placeholder: what this session covers.' },
+            { title: 'Session 3', detail: 'Placeholder: what this session covers.' },
+        ],
+        bring: ['Placeholder: laptop with TouchDesigner installed', 'Placeholder: headphones'],
+        hostProvides: ['Placeholder: projector or large screen', 'Placeholder: tables and power for every participant', 'Placeholder: reliable Wi-Fi'],
+        images: [
+            { placeholder: true, caption: 'Placeholder: photo from a past session' },
+            { placeholder: true, caption: 'Placeholder: participant work' },
+            { placeholder: true, caption: 'Placeholder: setup or room' },
+        ],
     },
     {
         slug: 'reactive-space',
@@ -28,6 +55,32 @@ export const workshops = [
         groupSize: '6–15',
         oneLiner: 'Build audio-visual installations in TouchDesigner with audio reactivity, computer-vision body tracking and projection mapping, ending in a documented installation.',
         ranAt: 'soft_launch × InterAccess · April 2026',
+        description: [
+            'Placeholder: the full description from the ticketing page.',
+            'Placeholder: a second paragraph on the approach and what makes it hands-on.',
+        ],
+        outcomes: [
+            'Placeholder: a concrete thing participants leave with.',
+            'Placeholder: a skill they can use right away.',
+            'Placeholder: where they can take it next.',
+        ],
+        audience: 'Placeholder: who this is for.',
+        prerequisites: 'Placeholder: what participants should know beforehand.',
+        formats: [
+            { label: 'Course', length: 'Multi-session', note: 'Placeholder: how this format runs.' },
+        ],
+        outline: [
+            { title: 'Session 1', detail: 'Placeholder: what this session covers.' },
+            { title: 'Session 2', detail: 'Placeholder: what this session covers.' },
+            { title: 'Session 3', detail: 'Placeholder: what this session covers.' },
+        ],
+        bring: ['Placeholder: laptop with TouchDesigner installed', 'Placeholder: headphones'],
+        hostProvides: ['Placeholder: projector or large screen', 'Placeholder: tables and power for every participant', 'Placeholder: reliable Wi-Fi'],
+        images: [
+            { placeholder: true, caption: 'Placeholder: photo from a past session' },
+            { placeholder: true, caption: 'Placeholder: participant work' },
+            { placeholder: true, caption: 'Placeholder: setup or room' },
+        ],
     },
     {
         slug: 'sensor-to-screen',
@@ -39,6 +92,28 @@ export const workshops = [
         groupSize: '6–25',
         oneLiner: 'Bring phones, microcontrollers and sensors into TouchDesigner over OSC and map them onto visuals.',
         ranAt: 'Independent, online · 2026',
+        description: [
+            'Placeholder: the full description from the ticketing page.',
+            'Placeholder: a second paragraph on the approach and what makes it hands-on.',
+        ],
+        outcomes: [
+            'Placeholder: a concrete thing participants leave with.',
+            'Placeholder: a skill they can use right away.',
+            'Placeholder: where they can take it next.',
+        ],
+        audience: 'Placeholder: who this is for.',
+        prerequisites: 'Placeholder: what participants should know beforehand.',
+        formats: [
+            { label: 'Workshop', length: '3 h', note: 'Placeholder: how this format runs.' },
+            { label: 'Online', length: '3 h', note: 'Placeholder: how the online version differs.' },
+        ],
+        bring: ['Placeholder: laptop with TouchDesigner installed', 'Placeholder: headphones'],
+        hostProvides: ['Placeholder: projector or large screen', 'Placeholder: tables and power for every participant', 'Placeholder: reliable Wi-Fi'],
+        images: [
+            { placeholder: true, caption: 'Placeholder: photo from a past session' },
+            { placeholder: true, caption: 'Placeholder: participant work' },
+            { placeholder: true, caption: 'Placeholder: setup or room' },
+        ],
     },
     {
         slug: 'views-from-the-machine',
@@ -50,6 +125,27 @@ export const workshops = [
         groupSize: '8–20',
         oneLiner: 'How machines perceive bodies: pose, hand and face tracking with MediaPipe, and what they miss.',
         ranAt: 'UKAI Projects, Remote Gallery · 2026 · PROGRAM09, New Stadium · 2025',
+        description: [
+            'Placeholder: the full description from the ticketing page.',
+            'Placeholder: a second paragraph on the approach and what makes it hands-on.',
+        ],
+        outcomes: [
+            'Placeholder: a concrete thing participants leave with.',
+            'Placeholder: a skill they can use right away.',
+            'Placeholder: where they can take it next.',
+        ],
+        audience: 'Placeholder: who this is for.',
+        prerequisites: 'Placeholder: what participants should know beforehand.',
+        formats: [
+            { label: 'Workshop', length: '3 h', note: 'Placeholder: how this format runs.' },
+        ],
+        bring: ['Placeholder: laptop with TouchDesigner installed', 'Placeholder: headphones'],
+        hostProvides: ['Placeholder: projector or large screen', 'Placeholder: tables and power for every participant', 'Placeholder: reliable Wi-Fi'],
+        images: [
+            { placeholder: true, caption: 'Placeholder: photo from a past session' },
+            { placeholder: true, caption: 'Placeholder: participant work' },
+            { placeholder: true, caption: 'Placeholder: setup or room' },
+        ],
     },
     {
         slug: 'digital-bridges',
@@ -61,6 +157,27 @@ export const workshops = [
         groupSize: '8–20',
         oneLiner: 'Peer-to-peer networks for collaborative art, using Tailscale and OSC to share live data between machines and cities.',
         ranAt: 'InterAccess, Toronto · Railway Warehouse, Hsinchu (TW) · 2025',
+        description: [
+            'Placeholder: the full description from the ticketing page.',
+            'Placeholder: a second paragraph on the approach and what makes it hands-on.',
+        ],
+        outcomes: [
+            'Placeholder: a concrete thing participants leave with.',
+            'Placeholder: a skill they can use right away.',
+            'Placeholder: where they can take it next.',
+        ],
+        audience: 'Placeholder: who this is for.',
+        prerequisites: 'Placeholder: what participants should know beforehand.',
+        formats: [
+            { label: 'Workshop', length: '3 h', note: 'Placeholder: how this format runs.' },
+        ],
+        bring: ['Placeholder: laptop with TouchDesigner installed', 'Placeholder: headphones'],
+        hostProvides: ['Placeholder: projector or large screen', 'Placeholder: tables and power for every participant', 'Placeholder: reliable Wi-Fi'],
+        images: [
+            { placeholder: true, caption: 'Placeholder: photo from a past session' },
+            { placeholder: true, caption: 'Placeholder: participant work' },
+            { placeholder: true, caption: 'Placeholder: setup or room' },
+        ],
     },
     {
         slug: 'we-have-ai-at-home',
@@ -72,6 +189,27 @@ export const workshops = [
         groupSize: '8–20',
         oneLiner: 'Build a creative AI toolkit that runs locally on your own machine, with no cloud subscription.',
         ranAt: 'InterAccess, The Bridge · 2025',
+        description: [
+            'Placeholder: the full description from the ticketing page.',
+            'Placeholder: a second paragraph on the approach and what makes it hands-on.',
+        ],
+        outcomes: [
+            'Placeholder: a concrete thing participants leave with.',
+            'Placeholder: a skill they can use right away.',
+            'Placeholder: where they can take it next.',
+        ],
+        audience: 'Placeholder: who this is for.',
+        prerequisites: 'Placeholder: what participants should know beforehand.',
+        formats: [
+            { label: 'Workshop', length: '3 h', note: 'Placeholder: how this format runs.' },
+        ],
+        bring: ['Placeholder: laptop with TouchDesigner installed', 'Placeholder: headphones'],
+        hostProvides: ['Placeholder: projector or large screen', 'Placeholder: tables and power for every participant', 'Placeholder: reliable Wi-Fi'],
+        images: [
+            { placeholder: true, caption: 'Placeholder: photo from a past session' },
+            { placeholder: true, caption: 'Placeholder: participant work' },
+            { placeholder: true, caption: 'Placeholder: setup or room' },
+        ],
     },
     {
         slug: 'synthetic-worlds',
@@ -83,6 +221,32 @@ export const workshops = [
         groupSize: '6–20',
         oneLiner: 'Generative AI workflows for images and video, prompting for worldbuilding, spotting AI-made content and weighing its ethics. Ends in a narrative worldbuilding collection.',
         ranAt: 'soft_launch · May 2026',
+        description: [
+            'Placeholder: the full description from the ticketing page.',
+            'Placeholder: a second paragraph on the approach and what makes it hands-on.',
+        ],
+        outcomes: [
+            'Placeholder: a concrete thing participants leave with.',
+            'Placeholder: a skill they can use right away.',
+            'Placeholder: where they can take it next.',
+        ],
+        audience: 'Placeholder: who this is for.',
+        prerequisites: 'Placeholder: what participants should know beforehand.',
+        formats: [
+            { label: 'Course', length: 'Multi-session', note: 'Placeholder: how this format runs.' },
+        ],
+        outline: [
+            { title: 'Session 1', detail: 'Placeholder: what this session covers.' },
+            { title: 'Session 2', detail: 'Placeholder: what this session covers.' },
+            { title: 'Session 3', detail: 'Placeholder: what this session covers.' },
+        ],
+        bring: ['Placeholder: laptop with TouchDesigner installed', 'Placeholder: headphones'],
+        hostProvides: ['Placeholder: projector or large screen', 'Placeholder: tables and power for every participant', 'Placeholder: reliable Wi-Fi'],
+        images: [
+            { placeholder: true, caption: 'Placeholder: photo from a past session' },
+            { placeholder: true, caption: 'Placeholder: participant work' },
+            { placeholder: true, caption: 'Placeholder: setup or room' },
+        ],
     },
     {
         slug: 'internet-canvas',
@@ -94,6 +258,32 @@ export const workshops = [
         groupSize: '6–20',
         oneLiner: 'Net art with the browser as canvas: HTML, CSS and JavaScript, p5.js, Three.js and MediaPipe, publishing on GitHub, all grounded in net art history.',
         ranAt: 'soft_launch · March 2026',
+        description: [
+            'Placeholder: the full description from the ticketing page.',
+            'Placeholder: a second paragraph on the approach and what makes it hands-on.',
+        ],
+        outcomes: [
+            'Placeholder: a concrete thing participants leave with.',
+            'Placeholder: a skill they can use right away.',
+            'Placeholder: where they can take it next.',
+        ],
+        audience: 'Placeholder: who this is for.',
+        prerequisites: 'Placeholder: what participants should know beforehand.',
+        formats: [
+            { label: 'Course', length: 'Multi-session', note: 'Placeholder: how this format runs.' },
+        ],
+        outline: [
+            { title: 'Session 1', detail: 'Placeholder: what this session covers.' },
+            { title: 'Session 2', detail: 'Placeholder: what this session covers.' },
+            { title: 'Session 3', detail: 'Placeholder: what this session covers.' },
+        ],
+        bring: ['Placeholder: laptop with TouchDesigner installed', 'Placeholder: headphones'],
+        hostProvides: ['Placeholder: projector or large screen', 'Placeholder: tables and power for every participant', 'Placeholder: reliable Wi-Fi'],
+        images: [
+            { placeholder: true, caption: 'Placeholder: photo from a past session' },
+            { placeholder: true, caption: 'Placeholder: participant work' },
+            { placeholder: true, caption: 'Placeholder: setup or room' },
+        ],
     },
 ];
 

@@ -16,6 +16,8 @@ const findLink = (id, items = links) => {
     return null;
 };
 
+const openWorkshop = (slug) => window.appRouter.navigate(`/workshops/${slug}`, { instant: true });
+
 const sectionHead = (title, label) => html`
     <div class="ws-sec-h"><h2>${title}</h2><span>${label}</span></div>
 `;
@@ -52,7 +54,9 @@ const card = (w) => {
     const t = topics.find((x) => x.id === w.topic);
     const subject = encodeURIComponent(`Workshop enquiry: ${w.title}`);
     return html`
-        <div class="ws-card" data-topic=${w.topic}>
+        <div class="ws-card" data-topic=${w.topic} role="link" tabindex="0" aria-label="${w.title}: more details"
+            @click=${(e) => { if (!e.target.closest('a')) openWorkshop(w.slug); }}
+            @keydown=${(e) => { if (e.key === 'Enter' && !e.target.closest('a')) openWorkshop(w.slug); }}>
             <div class="ws-card-top">
                 <span class="ws-topic"><i style="background:${rgb(t.color)}"></i>${t.label.toUpperCase()}</span>
                 ${levelDots(w.level)}

@@ -39,6 +39,7 @@ const routes = [
     new Route("about-resume", "/about/resume", (props) => aboutView({ ...props, resume: true })),
     new Route("about", "/about", aboutView),
     new Route("workshops-speaking", "/workshops/speaking", (props) => workshopsView({ ...props, speaking: true })),
+    new Route("workshop-detail", "/workshops/:workshop", workshopsView),
     new Route("workshops", "/workshops", workshopsView),
     new Route("oops", "/oops", oopsView),
     new Route("home", "/", homeView),

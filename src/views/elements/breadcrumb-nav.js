@@ -154,6 +154,16 @@ function getBreadcrumbSegments(currentPath) {
         ];
     }
 
+    const workshopMatch = cleanPath.match(/^\/workshops\/([^/]+)$/);
+    if (workshopMatch) {
+        return [
+            { name: '~', path: null },
+            { name: 'home', path: '/' },
+            { name: 'workshops', path: '/workshops' },
+            { name: workshopMatch[1], path: cleanPath }
+        ];
+    }
+
     if (cleanPath === '/interactive') {
         return [
             { name: '~', path: null },

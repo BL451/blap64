@@ -36,6 +36,13 @@ export function sessionLinks(sessions, workshops, today) {
     });
 }
 
+export function workshopNeighbors(workshops, slug) {
+    const i = workshops.findIndex((w) => w.slug === slug);
+    if (i < 0) return [null, null];
+    const n = workshops.length;
+    return [workshops[(i - 1 + n) % n], workshops[(i + 1) % n]];
+}
+
 export function validateTeaching({ topics, workshops, sessions }) {
     const errors = [];
     const topicIds = new Set(topics.map((t) => t.id));
@@ -45,6 +52,16 @@ export function validateTeaching({ topics, workshops, sessions }) {
         slugs.add(w.slug);
         if (!topicIds.has(w.topic)) errors.push(`workshop ${w.slug}: unknown topic ${w.topic}`);
         if (![1, 2, 3].includes(w.level)) errors.push(`workshop ${w.slug}: level ${w.level} is not 1–3`);
+        if (w.slug === 'speaking') errors.push('workshop slug speaking is reserved');
+        for (const key of ['description', 'outcomes', 'formats', 'outline', 'bring', 'hostProvides', 'images']) {
+            if (w[key] !== undefined && !Array.isArray(w[key])) errors.push(`workshop ${w.slug}: ${key} must be a list`);
+        }
+        (Array.isArray(w.images) ? w.images : []).forEach((img, i) => {
+            if (!img.src && !img.placeholder) errors.push(`workshop ${w.slug}: image ${i + 1} needs src or placeholder`);
+        });
+        (Array.isArray(w.formats) ? w.formats : []).forEach((f, i) => {
+            if (!f.label) errors.push(`workshop ${w.slug}: format ${i + 1} needs a label`);
+        });
     }
     for (const s of sessions) {
         if (!s.slug) errors.push(`session without a slug (${s.workshop} on ${s.date})`);

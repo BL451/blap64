@@ -1,6 +1,7 @@
 import { render } from "lit";
 import { updateBreadcrumb } from "../views/elements/breadcrumb-nav.js";
 import { resolveLegacyPath } from "./legacy-paths.js";
+import { workshops } from "../views/Workshops/teaching-data.js";
 
 function updateMetaTags(path) {
     const routes = {
@@ -82,7 +83,13 @@ function updateMetaTags(path) {
         }
     };
 
-    const routeInfo = routes[path] || (path.startsWith('/interactive/works/') && routes['/interactive/works']) || routes['/'];
+    const workshopMatch = path.match(/^\/workshops\/([^/]+)$/);
+    const workshop = workshopMatch && workshops.find((w) => w.slug === workshopMatch[1]);
+    const routeInfo = routes[path]
+        || (workshop && { ...routes['/workshops'], title: `${workshop.title} - Workshops - Benjamin Lappalainen`, description: workshop.oneLiner })
+        || (path.startsWith('/interactive/works/') && routes['/interactive/works'])
+        || (path.startsWith('/workshops/') && routes['/workshops'])
+        || routes['/'];
     
     document.title = routeInfo.title;
     

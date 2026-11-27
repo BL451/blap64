@@ -2,6 +2,7 @@ import { html } from "lit-html";
 import { keyed } from "lit-html/directives/keyed.js";
 import { workshopsView } from "./workshops-view.js";
 import { speakingView } from "./speaking-view.js";
+import "./workshop-detail.js";
 
 const go = (path) => () => window.appRouter.navigate(path, { instant: true });
 
@@ -24,6 +25,7 @@ export default (props) => {
                 </div>
                 <div class="ws-main">${view.main}</div>
             </div>
+            ${!speaking && props && props.workshop ? html`<workshop-detail .slug=${props.workshop}></workshop-detail>` : ''}
         </div>
     `);
 };

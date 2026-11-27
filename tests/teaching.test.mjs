@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { todayISO, upcomingSessions, topicsInUse, sessionLinks, validateTeaching } from '../src/views/Workshops/teaching.js';
+import { todayISO, upcomingSessions, topicsInUse, sessionLinks, validateTeaching, workshopNeighbors } from '../src/views/Workshops/teaching.js';
 import * as data from '../src/views/Workshops/teaching-data.js';
 
 test('upcomingSessions keeps today and later, sorted', () => {
@@ -51,4 +51,23 @@ test('validateTeaching requires a venue for in-person sessions and a slug', () =
 test('sessionLinks tolerates a missing venue', () => {
   const w = [{ slug: 'a', title: 'A' }];
   assert.equal(sessionLinks([{ slug: 's', workshop: 'a', date: '2027-01-05', register: 'https://x' }], w, '2027-01-01')[0].description, 'JAN 5');
+});
+test('workshopNeighbors wraps around the catalogue', () => {
+  const w = [{ slug: 'a' }, { slug: 'b' }, { slug: 'c' }];
+  assert.deepEqual(workshopNeighbors(w, 'a').map(x => x.slug), ['c', 'b']);
+  assert.deepEqual(workshopNeighbors(w, 'c').map(x => x.slug), ['b', 'a']);
+  assert.deepEqual(workshopNeighbors(w, 'zz'), [null, null]);
+});
+test('validateTeaching checks detail fields', () => {
+  const msgs = validateTeaching({ topics: [{ id: 'td' }], sessions: [], workshops: [
+    { slug: 'speaking', topic: 'td', level: 1 },
+    { slug: 'b', topic: 'td', level: 1, outcomes: 'not a list', images: [{ caption: 'x' }], formats: [{ length: '3 h' }] }
+  ] }).join('\n');
+  for (const m of ['workshop slug speaking is reserved', 'workshop b: outcomes must be a list', 'workshop b: image 1 needs src or placeholder', 'workshop b: format 1 needs a label']) assert.match(msgs, new RegExp(m));
+});
+test('every real workshop has detail content to show', () => {
+  for (const w of data.workshops) {
+    assert.ok(Array.isArray(w.description) && w.description.length, w.slug + ' description');
+    assert.ok(Array.isArray(w.outcomes) && w.outcomes.length, w.slug + ' outcomes');
+  }
 });
