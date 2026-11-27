@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { todayISO, upcomingSessions, topicsInUse, sessionLinks, validateTeaching } from '../src/views/Workshops/teaching.js';
+import * as data from '../src/views/Workshops/teaching-data.js';
+
+test('upcomingSessions keeps today and later, sorted', () => {
+  const s = [{ slug: 'b', date: '2027-02-01' }, { slug: 'old', date: '2027-01-09' }, { slug: 'a', date: '2027-01-10' }];
+  assert.deepEqual(upcomingSessions(s, '2027-01-10').map(x => x.slug), ['a', 'b']);
+});
+test('topicsInUse drops topics with no workshops', () => {
+  const t = [{ id: 'td' }, { id: 'cv' }, { id: 'ai' }];
+  assert.deepEqual(topicsInUse(t, [{ topic: 'ai' }, { topic: 'td' }]).map(x => x.id), ['td', 'ai']);
+});
+test('sessionLinks formats entries and skips past sessions', () => {
+  const w = [{ slug: 'td101', title: 'TouchDesigner 101' }];
+  const s = [
+    { slug: 's1', workshop: 'td101', date: '2027-01-17', online: true, venue: '', register: 'https://buy.stripe.com/x' },
+    { slug: 's2', workshop: 'td101', date: '2027-03-05', online: false, venue: 'InterAccess', register: 'https://lu.ma/y' },
+    { slug: 's0', workshop: 'td101', date: '2026-01-01', online: true, venue: '', register: 'https://z' }
+  ];
+  assert.deepEqual(sessionLinks(s, w, '2027-01-01'), [
+    { id: 's1', title: 'TOUCHDESIGNER 101', url: 'https://buy.stripe.com/x', icon: 'WKSP', description: 'JAN 17 · ONLINE' },
+    { id: 's2', title: 'TOUCHDESIGNER 101', url: 'https://lu.ma/y', icon: 'WKSP', description: 'MAR 5 · INTERACCESS' }
+  ]);
+  assert.deepEqual(sessionLinks([], w, '2027-01-01'), []);
+});
+test('validateTeaching flags bad references', () => {
+  const bad = {
+    topics: [{ id: 'td' }],
+    workshops: [{ slug: 'a', topic: 'zz', level: 4 }, { slug: 'a', topic: 'td', level: 1 }],
+    track: ['a', 'missing'],
+    sessions: [{ slug: 's', workshop: 'nope', date: '2027-1-5', register: 'http://x' }]
+  };
+  const msgs = validateTeaching(bad).join('\n');
+  for (const m of ['duplicate workshop slug a', 'unknown topic zz', 'level 4', 'track: unknown workshop missing', 'session s: unknown workshop nope', 'session s: bad date', 'session s: register must be https']) assert.match(msgs, new RegExp(m));
+});
+test('real teaching data validates', () => {
+  assert.deepEqual(validateTeaching(data), []);
+  assert.equal(data.workshops.length, 8);
+  assert.ok(!data.workshops.some(w => /fermentation/i.test(w.title)));
+});
+test('todayISO uses local date', () => {
+  assert.equal(todayISO(new Date(2027, 0, 5, 23, 30)), '2027-01-05');
+});

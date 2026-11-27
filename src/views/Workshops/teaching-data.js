@@ -1,0 +1,130 @@
+export const topics = [
+    { id: 'td', label: 'TouchDesigner', color: [74, 144, 230] },
+    { id: 'cv', label: 'Computer Vision', color: [80, 220, 200] },
+    { id: 'net', label: 'Networks', color: [250, 160, 0] },
+    { id: 'ai', label: 'Machine Learning', color: [186, 120, 235] },
+    { id: 'code', label: 'Creative Coding', color: [235, 235, 235] },
+];
+
+export const workshops = [
+    {
+        slug: 'td101',
+        title: 'TouchDesigner 101',
+        topic: 'td',
+        level: 1,
+        length: 'Weekend',
+        format: 'In person · Online',
+        groupSize: '6–20',
+        oneLiner: 'A hands-on weekend introduction: build from scratch with CHOPs, TOPs, POPs and COMPs, audio-reactive visuals and MediaPipe body tracking, and leave with a working prototype.',
+        ranAt: 'soft_launch · July 2026',
+    },
+    {
+        slug: 'reactive-space',
+        title: 'Reactive Space',
+        topic: 'td',
+        level: 2,
+        length: 'Multi-session',
+        format: 'In person',
+        groupSize: '6–15',
+        oneLiner: 'Build audio-visual installations in TouchDesigner with audio reactivity, computer-vision body tracking and projection mapping, ending in a documented installation.',
+        ranAt: 'soft_launch × InterAccess · April 2026',
+    },
+    {
+        slug: 'sensor-to-screen',
+        title: 'Sensor to Screen',
+        topic: 'td',
+        level: 2,
+        length: '3 h',
+        format: 'Online · In person',
+        groupSize: '6–25',
+        oneLiner: 'Bring phones, microcontrollers and sensors into TouchDesigner over OSC and map them onto visuals.',
+        ranAt: 'Independent, online · 2026',
+    },
+    {
+        slug: 'views-from-the-machine',
+        title: 'Views from the Machine',
+        topic: 'cv',
+        level: 1,
+        length: '3 h',
+        format: 'In person',
+        groupSize: '8–20',
+        oneLiner: 'How machines perceive bodies: pose, hand and face tracking with MediaPipe, and what they miss.',
+        ranAt: 'UKAI Projects, Remote Gallery · 2026 · PROGRAM09, New Stadium · 2025',
+    },
+    {
+        slug: 'digital-bridges',
+        title: 'Digital Bridges',
+        topic: 'net',
+        level: 2,
+        length: '3 h',
+        format: 'In person',
+        groupSize: '8–20',
+        oneLiner: 'Peer-to-peer networks for collaborative art, using Tailscale and OSC to share live data between machines and cities.',
+        ranAt: 'InterAccess, Toronto · Railway Warehouse, Hsinchu (TW) · 2025',
+    },
+    {
+        slug: 'we-have-ai-at-home',
+        title: 'We Have AI At Home',
+        topic: 'ai',
+        level: 1,
+        length: '3 h',
+        format: 'In person',
+        groupSize: '8–20',
+        oneLiner: 'Build a creative AI toolkit that runs locally on your own machine, with no cloud subscription.',
+        ranAt: 'InterAccess, The Bridge · 2025',
+    },
+    {
+        slug: 'synthetic-worlds',
+        title: 'Synthetic Worlds',
+        topic: 'ai',
+        level: 1,
+        length: 'Multi-session',
+        format: 'In person',
+        groupSize: '6–20',
+        oneLiner: 'Generative AI workflows for images and video, prompting for worldbuilding, spotting AI-made content and weighing its ethics. Ends in a narrative worldbuilding collection.',
+        ranAt: 'soft_launch · May 2026',
+    },
+    {
+        slug: 'internet-canvas',
+        title: 'Internet Canvas',
+        topic: 'code',
+        level: 1,
+        length: 'Multi-session',
+        format: 'In person',
+        groupSize: '6–20',
+        oneLiner: 'Net art with the browser as canvas: HTML, CSS and JavaScript, p5.js, Three.js and MediaPipe, publishing on GitHub, all grounded in net art history.',
+        ranAt: 'soft_launch · March 2026',
+    },
+];
+
+export const track = ['td101', 'reactive-space', 'sensor-to-screen'];
+
+export const sessions = [];
+
+export const history = [
+    { year: '2026', title: 'Sensor to Screen', org: 'Independent', place: 'Online' },
+    { year: '2026', title: 'TouchDesigner 101, Reactive Space, Internet Canvas, Synthetic Worlds', org: 'soft_launch (Program Lead)', place: 'New Stadium & InterAccess, Toronto' },
+    { year: '2026', title: 'Cultural Fermentation & Other Messy Practices of Illegibility', org: 'OCAD University', place: 'Onsite Gallery, Toronto' },
+    { year: '2026', title: 'Views from the Machine', org: 'UKAI Projects', place: 'Remote Gallery, Toronto' },
+    { year: '2025', title: 'Digital Bridges', org: 'UKAI Projects', place: 'InterAccess, Toronto' },
+    { year: '2025', title: 'Digital Bridges', org: 'UKAI Projects × Accton Arts Foundation', place: 'Railway Warehouse, Hsinchu, Taiwan' },
+    { year: '2025', title: 'We Have AI At Home', org: 'UKAI Projects', place: 'InterAccess & The Bridge, Toronto' },
+    { year: '2025', title: 'PROGRAM09: MediaPipe', org: 'PROGRAM', place: 'New Stadium, Toronto' },
+    { year: '2025', title: '1:1 Code Art Mentorship', org: 'Independent', place: 'Online' },
+    { year: '2017', title: 'Camp Instructor, Da Vinci Engineering Enrichment Program', org: 'University of Toronto', place: 'Minden' },
+    { year: '2014–16', title: 'Astrophotography workshops & lectures', org: 'Royal Astronomical Society of Canada', place: 'Toronto, Richmond Hill, The Blue Mountains' },
+];
+
+export const talks = {
+    topics: [
+        { title: 'Breaking points', blurb: 'Misusing computer vision and machine learning to show what they see, what they miss, and what that says about us.' },
+        { title: 'Tiny infrastructures', blurb: 'Small, artist-owned networks and tools as an alternative to platforms: who builds them, and what they make possible.' },
+        { title: 'Learning through play', blurb: 'Why moving your body through a system teaches it faster than a manual, from installations to classrooms.' },
+    ],
+    formats: ['Artist talk', 'Panel', 'Guest lecture', 'Keynote', 'Facilitated conversation'],
+    history: [
+        { year: '2026', title: 'CTRL+SHIFT Vol. 11 — Canvas & Code', role: 'Speaker', place: 'FITC, Canvas & Code Gallery, Toronto' },
+        { year: '2026', title: 'Wayfinding: Art', role: 'Panelist, with Michelle Jia, moderated by Brian Sholis', place: '1RG, Toronto' },
+        { year: '2026', title: 'The Art of Building Tiny Infrastructures', role: 'Presentation & facilitated conversation', place: 'UKAI Projects, online' },
+    ],
+};
