@@ -118,7 +118,7 @@ When creating navigation elements, match existing patterns:
 - **Pillar lenses**: toggles that dim everything outside the chosen pillar, plus an ALL toggle that clears the filter. At 1200px and wider, the intro blurb and the lenses sit in a column on the right and the tree is centred in the space to its left; below that they stack above the tree
 - **Project card**: `src/views/elements/project-card.js` is the shared card (gallery, lightbox, spec panel, prev/next in lineage order: each root, then down its descendants). Left/Right arrow keys switch cards (or lightbox items when one is expanded); Escape closes. The host sketch owns routing
 - **Tests**: `npm test` runs the Node tests for layout, graph queries, validation, and legacy paths
-- **Hub**: WORKS, TD REEL (coming soon), WORKSHOPS (coming soon). Web Experiences is off the hub and sitemap but `#/interactive/web` still works for old links
+- **Hub**: WORKS, TD REEL (coming soon). WORKSHOPS moved to top level at `#/workshops` (homepage hexagon door; `#/interactive/workshops` is rewritten there by `legacy-paths.js`). Web Experiences is off the hub and sitemap but `#/interactive/web` still works for old links
 
 ## Build & Deployment
 
@@ -227,9 +227,9 @@ python3 optimize_photos.py  # Process new images from import folders
 - **Animation Timing**: Smooth fade transitions with appropriate easing, scan line effects at 0.05 speed multiplier for subtle movement
 
 ### Modal Overlay System & Mobile Integration
-- **Help Button Hiding**: Help button is hidden on both desktop and mobile when any modal overlay is active (infoCards, lightboxes, help popup) to prevent UI conflicts and maintain focus on overlay content
+- **Links Button Hiding**: The bottom-right links button (`#links-container`, a dot-matrix chain icon from `dot-icon.js` that replaced the old site-guide help button) is hidden on both desktop and mobile when any modal overlay is active (infoCards, lightboxes) and dimmed while the contact popup is open
 - **Breadcrumb Navigation**: Hidden only on mobile when infoCards are open (to save screen space), visible on desktop
-- **Global Flag Pattern**: Use `window.helpPopupOpen` and `window.contactPopupOpen` flags for cross-component communication when p5.js bypasses CSS pointer-events. All p5.js interaction checks should include both flags: `if (window.helpPopupOpen || window.contactPopupOpen) return;`
+- **Global Flag Pattern**: Use the `window.contactPopupOpen` flag for cross-component communication when p5.js bypasses CSS pointer-events. Existing checks also read `window.helpPopupOpen`, which is no longer set since the help popup was removed
 - **iOS Theme Color Integration**: Dynamically update `meta[name="theme-color"]` to `#000000` when overlays open, restore to `#171717` when closed. Immediate changes work better than delayed transitions due to iOS's native fade effect
 - **Rendering Order**: HUD decorations and titles must render before overlay backgrounds to be properly dimmed by semi-transparent overlays
 - **Unified Animation Timing**: All modal overlays use 300ms transition duration for consistent user experience
@@ -245,8 +245,8 @@ python3 optimize_photos.py  # Process new images from import folders
   - `<script>window.location.href = "https://blap64.xyz/#/[ROUTE]";</script>` as JavaScript fallback
   - CSS styling: `body { background-color: #171717; color: #fff; font-family: sans-serif; margin: 0; padding: 20px; }`
   - Manual fallback link for users with JavaScript disabled
-- **Current Implementation**: Redirect pages exist for `/links`, `/links/learn`, `/links/learn/workshops`, `/links/workshops` (legacy, points to `/links/learn/workshops`), `/about`, `/about/resume`, `/interactive`, `/interactive/works`, `/interactive/web`, `/interactive/live` (points to `/interactive/works`), and `/photo`
-- **Deployment**: Redirect directories are automatically copied to `dist/` during build process via updated `predeploy` script (`cp -r links about interactive photo dist/`)
+- **Current Implementation**: Redirect pages exist for `/links`, `/links/learn`, `/links/learn/workshops`, `/links/workshops` (legacy, points to `/links/learn/workshops`), `/about`, `/about/resume`, `/interactive`, `/interactive/works`, `/interactive/web`, `/interactive/live` (points to `/interactive/works`), `/interactive/workshops` (points to `/workshops`), `/workshops`, `/workshops/speaking`, and `/photo`
+- **Deployment**: Redirect directories are automatically copied to `dist/` during build process via updated `predeploy` script (`cp -r links about interactive photo contact workshops dist/`)
 - **Development Note**: Redirects only work after deployment or when serving built `dist/` folder - not during `npm run dev`
 - **New Route Protocol**: When adding new routes to the SPA, ALWAYS create corresponding redirect pages using the established template pattern
 
