@@ -1632,6 +1632,40 @@ body.contact-active .contact-popup {
     border-color: var(--ws-accent);
 }
 
+.ws-topics {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.ws-topics li {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid #2c2c2c;
+}
+
+.ws-topics li:first-child {
+    padding-top: 0;
+}
+
+.ws-no {
+    font-family: "BPdotsSquareVF";
+    font-size: 13px;
+    color: var(--ws-accent);
+    padding-top: 3px;
+}
+
+.ws-topics p {
+    margin-top: 4px;
+    max-width: 720px;
+}
+
+.ws-invite {
+    margin-top: 44px;
+}
+
 @media (max-width: 768px) {
     .ws-inner {
         padding: 70px 16px 110px;

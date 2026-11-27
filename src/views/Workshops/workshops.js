@@ -1,5 +1,6 @@
 import { html } from "lit-html";
 import { workshopsView } from "./workshops-view.js";
+import { speakingView } from "./speaking-view.js";
 
 const go = (path) => () => window.appRouter.navigate(path, { instant: true });
 
@@ -13,7 +14,7 @@ export default (props) => {
                     <button class="cv-toggle-button ${speaking ? '' : 'active'}" @click=${go('/workshops')}>WORKSHOPS</button>
                     <button class="cv-toggle-button ${speaking ? 'active' : ''}" @click=${go('/workshops/speaking')}>SPEAKING</button>
                 </div>
-                ${speaking ? html`<div></div>` : workshopsView()}
+                ${speaking ? speakingView() : workshopsView()}
             </div>
         </div>
     `;
