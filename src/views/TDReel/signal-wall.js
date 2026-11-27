@@ -1,4 +1,5 @@
 import { LitElement, html, nothing } from "lit";
+import { keyed } from "lit/directives/keyed.js";
 import { widthCheck } from "../../utils";
 import { clips, tags, mediaBase } from "./reel-data.js";
 import { media } from "./reel-media.js";
@@ -7,6 +8,8 @@ import { dealRows, rowCountFor, wrapOffset, pickPlaying, filterByTag, stepIndex,
 const SPEEDS = [16, -24, 12, -20];
 const RATIO = { portrait: 9 / 16, landscape: 16 / 9, square: 1 };
 const PLAY_INTERVAL = 250;
+
+const FULL_TIMEOUT = 3000;
 
 const previewOf = (c) => (media[c.preview] || {}).preview;
 const posterOf = (c) => (media[c.poster] || {}).poster;
@@ -31,6 +34,8 @@ export class SignalWall extends LitElement {
         this.onResize = () => { this.size = { w: window.innerWidth, h: window.innerHeight }; };
         this.onVisibility = () => { if (document.hidden) this.pauseAll(); };
         this.tick = this.tick.bind(this);
+        this.onKey = this.onKey.bind(this);
+        this.fullTimer = 0;
     }
 
     createRenderRoot() {
@@ -139,10 +144,132 @@ export class SignalWall extends LitElement {
     }
 
     renderOverlay() {
-        return nothing;
+        if (!this.viewer) return nothing;
+        const { list, index } = this.viewer;
+        const c = list[index];
+        return this.renderViewer(c, list, index);
+    }
+
+    renderViewer(c, list, index) {
+        const queue = Array.from({ length: Math.min(5, list.length - 1) }, (_, i) => stepIndex(index, i + 1, list.length));
+        const tagLabel = (id) => (tags.find((t) => t.id === id) || { label: id }).label.toUpperCase();
+        return html`
+            <div class="reel-viewer" role="dialog" aria-label=${c.title} @click=${(e) => { if (e.target === e.currentTarget) this.closeViewer(); }}>
+                <aside class="rv-info">
+                    <span class="rv-count">${index + 1} / ${list.length}</span>
+                    <h2>${c.title}</h2>
+                    <span class="rv-date">${c.date}</span>
+                    ${c.description ? html`<p>${c.description}</p>` : nothing}
+                    <div class="rv-tags">${c.tags.map((t) => html`<span>${tagLabel(t)}</span>`)}</div>
+                    ${c.tools ? html`<span class="rv-tools">${c.tools}</span>` : nothing}
+                    <div class="rv-links">
+                        ${c.instagram ? html`<a href=${c.instagram} target="_blank" rel="noopener">INSTAGRAM ↗</a>` : nothing}
+                        ${c.work ? html`<a href="#/interactive/works/${c.work}">PROJECT →</a>` : nothing}
+                    </div>
+                </aside>
+                ${keyed(c.slug, this.renderStage(c))}
+                <aside class="rv-queue">
+                    <span class="rv-count">UP NEXT</span>
+                    ${queue.map((i) => html`
+                        <button class="rv-next" @click=${() => this.jump(i)}>
+                            <img src=${posterOf(list[i])} alt="">
+                            <span><b>${list[i].title}</b>${list[i].date}</span>
+                        </button>
+                    `)}
+                </aside>
+                <button class="rv-close" aria-label="Close" @click=${() => this.closeViewer()}>×</button>
+            </div>
+        `;
+    }
+
+    renderStage(c) {
+        const full = fullClipUrl(c);
+        return html`
+            <div class="rv-stage">
+                <div class="rv-frame" style="aspect-ratio:${RATIO[c.aspect]}">
+                    <video class="rv-video rv-preview" .muted=${false} playsinline loop autoplay poster=${posterOf(c)} src=${previewOf(c)}
+                        @timeupdate=${(e) => this.progress(e)}></video>
+                    ${full ? html`<video class="rv-video rv-full" .muted=${true} playsinline loop preload="auto" src=${full}
+                        @playing=${(e) => this.swapFull(e)}></video>` : nothing}
+                    <span class="rv-loading" hidden>LOADING FULL CLIP</span>
+                    <div class="rv-progress"><i></i></div>
+                </div>
+            </div>
+        `;
+    }
+
+    progress(e) {
+        const v = e.currentTarget;
+        const bar = v.closest('.rv-frame').querySelector('.rv-progress i');
+        if (bar && v.duration) bar.style.width = `${(v.currentTime / v.duration) * 100}%`;
+    }
+
+    startStage() {
+        clearTimeout(this.fullTimer);
+        const frame = this.querySelector('.rv-frame');
+        if (!frame) return;
+        const preview = frame.querySelector('.rv-preview');
+        const full = frame.querySelector('.rv-full');
+        if (preview && preview.paused && !frame.dataset.swapped) preview.play().catch(() => {});
+        if (full && !frame.dataset.started) {
+            frame.dataset.started = '1';
+            full.play().catch(() => {});
+            this.fullTimer = setTimeout(() => {
+                const label = frame.querySelector('.rv-loading');
+                if (label && !frame.dataset.swapped) label.hidden = false;
+            }, FULL_TIMEOUT);
+        }
+    }
+
+    swapFull(e) {
+        const full = e.currentTarget;
+        const frame = full.closest('.rv-frame');
+        if (!frame || frame.dataset.swapped) return;
+        frame.dataset.swapped = '1';
+        clearTimeout(this.fullTimer);
+        const preview = frame.querySelector('.rv-preview');
+        if (preview) {
+            preview.pause();
+            preview.hidden = true;
+        }
+        full.currentTime = 0;
+        full.muted = false;
+        full.classList.add('on');
+        full.addEventListener('timeupdate', (ev) => this.progress(ev));
+        const label = frame.querySelector('.rv-loading');
+        if (label) label.hidden = true;
+    }
+
+    jump(i) {
+        if (!this.viewer) return;
+        this.viewer = { list: this.viewer.list, index: i };
+    }
+
+    onKey(e) {
+        if (!this.viewer) return;
+        if (e.key === 'Escape') this.closeViewer();
+        else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') this.step(1);
+        else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') this.step(-1);
+        else return;
+        e.preventDefault();
+    }
+
+    setOverlay(on) {
+        document.body.style.overscrollBehavior = on ? 'none' : '';
+        if (this.mobile) {
+            const breadcrumb = document.getElementById('breadcrumb-container');
+            if (breadcrumb) breadcrumb.style.display = on ? 'none' : 'block';
+        }
+        for (const id of ['links-container', 'contact-container']) {
+            const el = document.getElementById(id);
+            if (el) el.style.display = on ? 'none' : 'block';
+        }
+        const theme = document.querySelector('meta[name="theme-color"]');
+        if (theme) theme.content = on ? '#000000' : '#171717';
     }
 
     updated() {
+        if (this.viewer) this.startStage();
         const tracks = [...this.querySelectorAll('.reel-track')];
         if (this.pendingKey !== this.layoutKey || this.rowState.length !== tracks.length) {
             this.layoutKey = this.pendingKey;
@@ -202,7 +329,9 @@ export class SignalWall extends LitElement {
         const tile = e.target.closest('.reel-tile');
         s.drag = { x: e.clientX, y: e.clientY, start: s.offset, last: e.clientX, lastT: performance.now(), moved: 0, slug: tile && tile.dataset.slug, id: e.pointerId };
         s.vel = 0;
-        if (!this.reduced) e.currentTarget.setPointerCapture(e.pointerId);
+        if (!this.reduced) {
+            try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+        }
     }
 
     onMove(e, r) {
@@ -262,12 +391,21 @@ export class SignalWall extends LitElement {
 
     openViewer(list, index) {
         this.pauseAll();
+        if (!this.viewer) {
+            this.setOverlay(true);
+            window.addEventListener('keydown', this.onKey);
+        }
         this.viewer = { list, index };
     }
 
     closeViewer() {
         if (!this.viewer) return;
+        clearTimeout(this.fullTimer);
+        this.querySelectorAll('.reel-viewer video').forEach((v) => v.pause());
+        window.removeEventListener('keydown', this.onKey);
+        this.setOverlay(false);
         this.viewer = null;
+        setTimeout(() => this.updatePlayback(), 0);
     }
 
     step(delta) {
