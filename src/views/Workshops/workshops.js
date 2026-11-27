@@ -1,4 +1,5 @@
 import { html } from "lit-html";
+import { keyed } from "lit-html/directives/keyed.js";
 import { workshopsView } from "./workshops-view.js";
 import { speakingView } from "./speaking-view.js";
 
@@ -6,7 +7,7 @@ const go = (path) => () => window.appRouter.navigate(path, { instant: true });
 
 export default (props) => {
     const speaking = !!(props && props.speaking);
-    return html`
+    return keyed(speaking, html`
         <div class="ws-page ${speaking ? 'speaking' : ''}">
             <div class="ws-inner">
                 <h1 class="ws-title">${speaking ? 'SPEAKING' : 'WORKSHOPS'}</h1>
@@ -17,5 +18,5 @@ export default (props) => {
                 ${speaking ? speakingView() : workshopsView()}
             </div>
         </div>
-    `;
+    `);
 };

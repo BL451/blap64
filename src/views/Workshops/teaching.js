@@ -25,13 +25,13 @@ export function sessionLinks(sessions, workshops, today) {
     return upcomingSessions(sessions, today).map((s) => {
         const w = workshops.find((x) => x.slug === s.workshop);
         const { month, day } = sessionDateParts(s.date);
-        const where = s.online ? 'ONLINE' : s.venue.toUpperCase();
+        const where = s.online ? 'ONLINE' : (s.venue || '').toUpperCase();
         return {
             id: s.slug,
             title: (w ? w.title : s.workshop).toUpperCase(),
             url: s.register,
             icon: 'WKSP',
-            description: `${month} ${day} · ${where}`,
+            description: where ? `${month} ${day} · ${where}` : `${month} ${day}`,
         };
     });
 }
@@ -50,6 +50,8 @@ export function validateTeaching({ topics, workshops, track, sessions }) {
         if (!slugs.has(slug)) errors.push(`track: unknown workshop ${slug}`);
     }
     for (const s of sessions) {
+        if (!s.slug) errors.push(`session without a slug (${s.workshop} on ${s.date})`);
+        if (!s.online && !s.venue) errors.push(`session ${s.slug}: needs a venue or online: true`);
         if (!slugs.has(s.workshop)) errors.push(`session ${s.slug}: unknown workshop ${s.workshop}`);
         if (!DATE_RE.test(s.date || '')) errors.push(`session ${s.slug}: bad date ${s.date}`);
         if (!/^https:\/\//.test(s.register || '')) errors.push(`session ${s.slug}: register must be https`);

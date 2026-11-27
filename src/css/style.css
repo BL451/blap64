@@ -1291,7 +1291,7 @@ body.contact-active .contact-popup {
     margin: 0;
 }
 
-.ws-lead {
+.ws-page .ws-lead {
     color: #fafafa;
     font-size: 17px;
     max-width: 760px;
@@ -1404,7 +1404,7 @@ body.contact-active .contact-popup {
     margin-top: 4px;
 }
 
-.ws-empty {
+.ws-page .ws-empty {
     color: #a5abb1;
 }
 
@@ -1680,7 +1680,7 @@ body.contact-active .contact-popup {
         justify-content: center;
     }
 
-    .ws-lead {
+    .ws-page .ws-lead {
         font-size: 15px;
     }
 

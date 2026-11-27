@@ -42,3 +42,13 @@ test('real teaching data validates', () => {
 test('todayISO uses local date', () => {
   assert.equal(todayISO(new Date(2027, 0, 5, 23, 30)), '2027-01-05');
 });
+test('validateTeaching requires a venue for in-person sessions and a slug', () => {
+  const base = { topics: [{ id: 'td' }], workshops: [{ slug: 'a', topic: 'td', level: 1 }], track: [] };
+  const msgs = validateTeaching({ ...base, sessions: [{ slug: 's', workshop: 'a', date: '2027-01-05', register: 'https://x' }, { workshop: 'a', date: '2027-01-05', online: true, register: 'https://x' }] }).join('\n');
+  assert.match(msgs, /session s: needs a venue or online: true/);
+  assert.match(msgs, /session without a slug/);
+});
+test('sessionLinks tolerates a missing venue', () => {
+  const w = [{ slug: 'a', title: 'A' }];
+  assert.equal(sessionLinks([{ slug: 's', workshop: 'a', date: '2027-01-05', register: 'https://x' }], w, '2027-01-01')[0].description, 'JAN 5');
+});
