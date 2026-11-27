@@ -59,6 +59,12 @@ function updateMetaTags(path) {
             description: 'Creative technology and TouchDesigner workshops led by Benjamin Lappalainen.',
             canonical: 'https://blap64.com/links/learn/workshops'
         },
+        '/interactive/td-reel': {
+            title: 'TD Reel - Benjamin Lappalainen',
+            description: 'Realtime visuals made in TouchDesigner by Benjamin Lappalainen.',
+            canonical: 'https://blap64.com/interactive/td-reel',
+            robots: 'noindex, nofollow'
+        },
         '/workshops': {
             title: 'Workshops - Benjamin Lappalainen',
             description: 'Creative technology, TouchDesigner, and machine learning workshops by Benjamin Lappalainen, available to hire for art centres, schools, and studios.',
@@ -100,6 +106,14 @@ function updateMetaTags(path) {
     
     const canonical = document.querySelector('link[rel="canonical"]');
     if (canonical) canonical.href = routeInfo.canonical;
+
+    let robots = document.querySelector('meta[name="robots"]');
+    if (!robots) {
+        robots = document.createElement('meta');
+        robots.name = 'robots';
+        document.head.appendChild(robots);
+    }
+    robots.content = routeInfo.robots || 'index, follow';
 }
 
 export default class Router {

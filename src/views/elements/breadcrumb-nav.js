@@ -101,6 +101,15 @@ function getBreadcrumbSegments(currentPath) {
         ];
     }
 
+    if (cleanPath === '/interactive/td-reel') {
+        return [
+            { name: '~', path: null },
+            { name: 'home', path: '/' },
+            { name: 'interactive', path: '/interactive' },
+            { name: 'td-reel', path: '/interactive/td-reel' }
+        ];
+    }
+
     if (cleanPath === '/interactive/web') {
         return [
             { name: '~', path: null },

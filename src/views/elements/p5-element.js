@@ -6,6 +6,7 @@ import { webexperiencesSketch } from "../WebExperiences/sketch.js";
 import { linksSketch } from "../Links/sketch.js";
 import { worksSketch } from "../Works/sketch.js";
 import { photoSketch } from "../Photo/sketch.js";
+import { reelSketch } from "../TDReel/sketch.js";
 
 export class p5Element extends LitElement {
     static styles = css`
@@ -125,6 +126,8 @@ export class p5Element extends LitElement {
                 this.p5Instance = worksSketch(this.containerDiv, this.options);
             } else if (this.sketch === "photo") {
                 this.p5Instance = photoSketch(this.containerDiv, this.options);
+            } else if (this.sketch === "reel") {
+                this.p5Instance = reelSketch(this.containerDiv);
             } else {
                 this.p5Instance = oopsSketch(this.containerDiv);
             }

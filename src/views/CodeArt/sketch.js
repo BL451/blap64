@@ -100,6 +100,11 @@ export const sketch = function (p) {
  							window.appRouter.navigate('/interactive/works');
   						}, ANIMATION_DELAY);
 						break;
+					case 1:
+					    setTimeout(() => {
+ 							window.appRouter.navigate('/interactive/td-reel');
+  						}, ANIMATION_DELAY);
+						break;
 				}
 			}
                 return;
@@ -114,7 +119,7 @@ export const sketch = function (p) {
         ui.push(new UITriangleButton(p, cx - r, cy, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "WORKS", s_font));
         ui[0].setTextOffset(0, 0.7*r);
 
-        ui.push(new UITriangleButton(p, cx + r, cy, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "TD REEL\n(COMING SOON)", s_font, [230], [220, 160, 0]));
+        ui.push(new UITriangleButton(p, cx + r, cy, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "TD REEL", s_font));
         ui[1].setTextOffset(0, 0.7*r);
     }
 

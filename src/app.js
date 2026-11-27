@@ -15,6 +15,7 @@ import worksView from "./views/Works/works.js";
 import photoView from "./views/Photo/photo.js";
 import oopsView from "./views/Oops/oops.js";
 import workshopsView from "./views/Workshops/workshops.js";
+import tdreelView from "./views/TDReel/tdreel.js";
 
 // Intercept #/contact before router initializes so it doesn't hit the 404 page
 const _preInitHash = window.location.hash.substr(1);
@@ -27,6 +28,7 @@ if (_openContactOnLoad) {
 const routes = [
     new Route("works-project", "/interactive/works/:project", worksView),
     new Route("works", "/interactive/works", worksView),
+    new Route("tdreel", "/interactive/td-reel", tdreelView),
     new Route("codeart", "/interactive", codeartView),
     new Route("webexperiences", "/interactive/web", webexperiencesView),
     new Route("links-subgroup", "/links/:parent/:group", linksView),
