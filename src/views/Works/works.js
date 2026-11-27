@@ -1,5 +1,6 @@
 import { html } from "lit";
+import "./works-tree.js";
 
 export default (props) => html`
-    <p5-element id="bg" sketch="works" .options=${props || {}}></p5-element>
+    <works-tree .project=${(props && props.project) || ''}></works-tree>
 `;
