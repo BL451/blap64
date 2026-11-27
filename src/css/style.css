@@ -1259,6 +1259,10 @@ body.contact-active .contact-popup {
     column-gap: 72px;
 }
 
+.ws-side {
+    display: contents;
+}
+
 .ws-intro {
     grid-area: intro;
 }
@@ -1274,20 +1278,38 @@ body.contact-active .contact-popup {
 }
 
 @media (min-width: 1200px) {
+    .ws-page {
+        overflow: hidden;
+    }
+
     .ws-inner {
+        height: 100%;
+        padding: 0 56px;
         grid-template-columns: minmax(340px, 400px) minmax(0, 1fr);
-        grid-template-areas: "intro main" "aside main";
-        grid-template-rows: auto 1fr;
+        grid-template-areas: "side main";
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .ws-side {
+        display: block;
+        grid-area: side;
+    }
+
+    .ws-side,
+    .ws-main {
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: none;
+        padding: 48px 0 120px;
+    }
+
+    .ws-side::-webkit-scrollbar,
+    .ws-main::-webkit-scrollbar {
+        display: none;
     }
 
     .ws-main > .ws-sec:first-child {
         margin-top: 0;
-    }
-
-    .ws-aside {
-        position: sticky;
-        top: 0;
-        align-self: start;
     }
 
     .ws-aside .ws-sec:first-child {
@@ -1363,7 +1385,7 @@ body.contact-active .contact-popup {
 .ws-sec-h span,
 .ws-formats span,
 .ws-chip,
-.ws-spec,
+.ws-spec dt,
 .ws-topic,
 .ws-date span,
 .ws-hist dt,
@@ -1541,9 +1563,33 @@ body.contact-active .contact-popup {
 }
 
 .ws-spec {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px 14px;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    margin: 2px 0 0;
+    border: 1px solid #2c2c2c;
+}
+
+.ws-spec div {
+    padding: 8px 10px;
+    min-width: 0;
+}
+
+.ws-spec div + div {
+    border-left: 1px solid #2c2c2c;
+}
+
+.ws-spec dt {
+    font-size: 11px;
+    color: #7d838a;
+    margin-bottom: 4px;
+}
+
+.ws-spec dd {
+    margin: 0;
+    font-family: "ZxGamut";
+    font-size: 14px;
+    line-height: 1.3;
+    color: #f0f0f0;
 }
 
 .ws-past {
@@ -1724,7 +1770,7 @@ body.contact-active .contact-popup {
     .ws-sec-h span,
     .ws-formats span,
     .ws-chip,
-    .ws-spec,
+    .ws-spec dt,
     .ws-topic,
     .ws-date span,
     .ws-hist dt,

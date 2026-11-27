@@ -123,7 +123,7 @@ When creating navigation elements, match existing patterns:
 ## Workshops & Speaking
 
 - **Routes**: `#/workshops` (workshops view) and `#/workshops/speaking` (speaking view, amber accent), switched with About-style toggle buttons. Homepage hexagon door leads here (third button; ABOUT is last)
-- **Layout**: each view returns `{ intro, aside, main }`. At 1200 px and wider the page is two columns (intro and a sticky aside on the left, main on the right); below that it stacks intro, main, aside
+- **Layout**: each view returns `{ intro, aside, main }`. At 1200 px and wider the page is two columns that scroll independently (`.ws-side` holds intro and aside, `.ws-main` the rest; the page itself doesn't scroll); below that `.ws-side` is `display: contents` and the page stacks intro, main, aside in one scroll
 - **Data**: `src/views/Workshops/teaching-data.js` holds `topics`, `workshops` (the hireable catalogue), `sessions`, `history`, and `talks` (`topics`, `formats`, `history`). Helpers in `teaching.js`; `npm test` validates the real data (slugs, topics, levels, session dates and links)
 - **Adding a session**: add an entry to `sessions` with `workshop` (a catalogue slug), `date` (`YYYY-MM-DD`), `time`, `venue` or `online: true`, `price`, `seats`, and an `https` `register` link (a Stripe Payment Link or similar). Past sessions drop off automatically
 - **Links page**: Links → Learn → Workshops is generated from the same data (upcoming sessions, then an ALL WORKSHOPS link)

@@ -59,9 +59,13 @@ const card = (w) => {
             </div>
             <div class="ws-name">${w.title}</div>
             <p>${w.oneLiner}</p>
-            <div class="ws-spec"><span>${w.length.toUpperCase()}</span><span>${w.format.toUpperCase()}</span><span>${w.groupSize} PEOPLE</span></div>
+            <dl class="ws-spec">
+                <div><dt>LENGTH</dt><dd>${w.length}</dd></div>
+                <div><dt>FORMAT</dt><dd>${w.format}</dd></div>
+                <div><dt>GROUP</dt><dd>${w.groupSize} people</dd></div>
+            </dl>
             <div class="ws-past">Taught at ${w.ranAt}</div>
-            <a class="ws-ask" href="mailto:${EMAIL}?subject=${subject}">ASK ABOUT THIS WORKSHOP →</a>
+            <a class="ws-ask" href="mailto:${EMAIL}?subject=${subject}">INQUIRE →</a>
         </div>
     `;
 };
