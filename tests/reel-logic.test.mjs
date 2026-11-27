@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, filterByTag, stepIndex, fullUrl, validateReel } from '../src/views/TDReel/reel-logic.js';
+import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl, validateReel } from '../src/views/TDReel/reel-logic.js';
 import * as data from '../src/views/TDReel/reel-data.js';
 
 test('dealRows deals round-robin', () => {
@@ -32,11 +32,6 @@ test('pickPlaying keeps visible tiles nearest the centre, capped', () => {
 test('pickPlaying skips tiles below or above the view', () => {
   const items = [{id:'in',left:0,right:100,top:0,bottom:100},{id:'below',left:0,right:100,top:560,bottom:660}];
   assert.deepEqual(pickPlaying(items, {left:0,right:375,top:0,bottom:548}, 4), ['in']);
-});
-test('filterByTag', () => {
-  const c = [{slug:'x',tags:['pops']},{slug:'y',tags:['feedback']}];
-  assert.deepEqual(filterByTag(c,'pops').map(x=>x.slug), ['x']);
-  assert.equal(filterByTag(c,'all').length, 2);
 });
 test('stepIndex wraps', () => {
   assert.equal(stepIndex(0,-1,5), 4); assert.equal(stepIndex(4,1,5), 0); assert.equal(stepIndex(2,1,5), 3);

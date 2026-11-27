@@ -118,20 +118,21 @@ When creating navigation elements, match existing patterns:
 - **Pillar lenses**: toggles that dim everything outside the chosen pillar, plus an ALL toggle that clears the filter. At 1200px and wider, the intro blurb and the lenses sit in a column on the right and the tree is centred in the space to its left; below that they stack above the tree
 - **Project card**: `src/views/elements/project-card.js` is the shared card (gallery, lightbox, spec panel, prev/next in lineage order: each root, then down its descendants). Left/Right arrow keys switch cards (or lightbox items when one is expanded); Escape closes. The host sketch owns routing
 - **Tests**: `npm test` runs the Node tests for layout, graph queries, validation, and legacy paths
-- **Hub**: WORKS, TD REEL. WORKSHOPS moved to top level at `#/workshops` (homepage hexagon door; `#/interactive/workshops` is rewritten there by `legacy-paths.js`). Web Experiences is off the hub and sitemap but `#/interactive/web` still works for old links
+- **Hub**: WORKS (top, triangle pointing up) and TOUCHDESIGNER REEL (bottom, triangle pointing down). WORKSHOPS moved to top level at `#/workshops` (homepage hexagon door; `#/interactive/workshops` is rewritten there by `legacy-paths.js`). Web Experiences is off the hub and sitemap but `#/interactive/web` still works for old links
 
 ## Workshops & Speaking
 
-- **Routes**: `#/workshops` (workshops view) and `#/workshops/speaking` (speaking view, amber accent), switched with About-style toggle buttons. Homepage hexagon door leads here
-- **Data**: `src/views/Workshops/teaching-data.js` holds `topics`, `workshops` (the hireable catalogue), `track`, `sessions`, `history`, and `talks` (`topics`, `formats`, `history`). Helpers in `teaching.js`; `npm test` validates the real data (slugs, topics, levels, session dates and links)
+- **Routes**: `#/workshops` (workshops view) and `#/workshops/speaking` (speaking view, amber accent), switched with About-style toggle buttons. Homepage hexagon door leads here (third button; ABOUT is last)
+- **Layout**: each view returns `{ intro, aside, main }`. At 1200 px and wider the page is two columns (intro and a sticky aside on the left, main on the right); below that it stacks intro, main, aside
+- **Data**: `src/views/Workshops/teaching-data.js` holds `topics`, `workshops` (the hireable catalogue), `sessions`, `history`, and `talks` (`topics`, `formats`, `history`). Helpers in `teaching.js`; `npm test` validates the real data (slugs, topics, levels, session dates and links)
 - **Adding a session**: add an entry to `sessions` with `workshop` (a catalogue slug), `date` (`YYYY-MM-DD`), `time`, `venue` or `online: true`, `price`, `seats`, and an `https` `register` link (a Stripe Payment Link or similar). Past sessions drop off automatically
 - **Links page**: Links → Learn → Workshops is generated from the same data (upcoming sessions, then an ALL WORKSHOPS link)
 - **Later**: built-in registration (Stripe + Cloudflare Workers + Resend) is planned in `docs/superpowers/specs/2026-11-27-workshop-registration-plan.md`
 
-## TD Reel (Signal Wall)
+## TouchDesigner Reel (Signal Wall)
 
-- **Route**: `#/interactive/td-reel`. Router meta sets `robots: noindex, nofollow`; it is left out of the sitemap on purpose
-- **Wall**: `src/views/TDReel/signal-wall.js` is a light-DOM Lit element. Four rows drift at `[16, -24, 12, -20]` px/s; hover stops a row, drag scrubs it; tag chips filter. Only visible tiles play, capped at 10 (desktop) / 4 (mobile). Reduced motion turns rows into native horizontal scrollers. Desktop clicks open a viewer (details / clip / up next; arrow keys, Esc); mobile opens a vertical feed (drag up/down, close bottom right). Overlays hide the corner buttons and restore them on close and on teardown
+- **Route**: `#/interactive/td-reel` (titled TOUCHDESIGNER REEL). Router meta sets `robots: noindex, nofollow`; it is left out of the sitemap on purpose
+- **Wall**: `src/views/TDReel/signal-wall.js` is a light-DOM Lit element. Four rows drift at `[16, -24, 12, -20]` px/s; hover stops a row, drag scrubs it. The rows are centred vertically. Tags stay in the data but are not shown or filterable for now. Only visible tiles play, capped at 10 (desktop) / 4 (mobile). Reduced motion turns rows into native horizontal scrollers. Desktop clicks open a viewer (details / clip / up next; arrow keys, Esc); mobile opens a vertical feed (drag up/down, close bottom right). Overlays hide the corner buttons and restore them on close and on teardown
 - **Data**: `reel-data.js` holds `mediaBase`, `tags` and `clips` (newest first; `preview`/`poster` are keys). `reel-media.js` maps keys to Parcel `url:` imports (kept separate so Node tests can load the data). Logic is in `reel-logic.js`; `npm test` validates the real data
 - **Adding clips**: drop videos in `src/assets/reel/import/`, run `python3 src/assets/reel/optimize_reel.py`. It writes `previews/` (≤5 s, silent, ~360–640 px) and `posters/` (WebP) into the repo, writes upload-ready full clips to `full/` (gitignored), moves originals to `originals/` (gitignored), and prints the lines to paste into `reel-media.js` and `reel-data.js`. Fill in title, date, description, tags and Instagram link
 - **Full clips**: served from `mediaBase + full`. With `mediaBase` empty the viewer plays the preview. If a full clip isn't playing within 3 s the preview keeps playing with a LOADING FULL CLIP label

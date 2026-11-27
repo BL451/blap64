@@ -42,10 +42,6 @@ export function pickPlaying(items, view, cap) {
         .map((it) => it.id);
 }
 
-export function filterByTag(clips, tag) {
-    return tag === 'all' ? clips : clips.filter((c) => c.tags.includes(tag));
-}
-
 export function stepIndex(i, delta, n) {
     return ((i + delta) % n + n) % n;
 }

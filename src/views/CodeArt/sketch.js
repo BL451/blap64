@@ -16,7 +16,7 @@ export const sketch = function (p) {
         p.createCanvas(s.width, s.height);
         short = p.min(s.width, s.height);
         cx = 0.5 * p.width;
-        cy = mobile ? 0.5 * p.height : 0.6 * p.height;
+        cy = 0.5 * p.height;
         r = 0.2 * short;
         layoutUI();
         p.background(23);
@@ -75,7 +75,7 @@ export const sketch = function (p) {
         p.resizeCanvas(s.width, s.height);
         short = p.min(s.width, s.height);
         cx = 0.5*p.width;
-        cy = 0.6 * p.height;
+        cy = 0.5 * p.height;
         r = 0.2 * short;
         layoutUI();
     };
@@ -116,11 +116,11 @@ export const sketch = function (p) {
         ui.length = 0;
         const s_font = mobile ? 18 : Math.max(0.022*p.width, 32);
 
-        ui.push(new UITriangleButton(p, cx - r, cy, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "WORKS", s_font));
-        ui[0].setTextOffset(0, 0.7*r);
+        ui.push(new UITriangleButton(p, cx, cy - r, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "WORKS", s_font));
+        ui[0].setTextOffset(0, -0.9*r);
 
-        ui.push(new UITriangleButton(p, cx + r, cy, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "TD REEL", s_font));
-        ui[1].setTextOffset(0, 0.7*r);
+        ui.push(new UITriangleButton(p, cx, cy + r, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, 0.5*p.PI, "TOUCHDESIGNER\nREEL", s_font));
+        ui[1].setTextOffset(0, 0.9*r);
     }
 
     function renderDecor(){

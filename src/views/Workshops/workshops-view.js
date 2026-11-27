@@ -1,5 +1,5 @@
 import { html } from "lit-html";
-import { topics, workshops, track, sessions, history } from "./teaching-data.js";
+import { topics, workshops, sessions, history } from "./teaching-data.js";
 import { todayISO, upcomingSessions, topicsInUse, sessionDateParts } from "./teaching.js";
 import { links } from "../Links/link-data.js";
 
@@ -68,11 +68,33 @@ const card = (w) => {
 
 export const workshopsView = () => {
     const upcoming = upcomingSessions(sessions, todayISO());
-    const trackTitles = track.map((slug) => workshops.find((w) => w.slug === slug).title.toUpperCase());
     const resources = ['tube', 'patreon', 'discord'].map((id) => findLink(id)).filter(Boolean);
-    return html`
+    return {
+        intro: html`
         <p class="ws-lead">I teach artists, students and technologists to build realtime systems with TouchDesigner, sensors, computer vision, networks and AI. Sessions are hands-on and playful, because moving your body through a system is the fastest way to understand it.</p>
+        `,
+        aside: html`
+        <section class="ws-sec ws-side-sec">
+            <div class="ws-hire">
+                <div>
+                    <h3>NEED SOMETHING ELSE?</h3>
+                    <p>Custom curricula, intensives for schools and studios, and 1:1 mentorship. Toronto-based, happy to travel or teach online.</p>
+                </div>
+                <div class="ws-acts">
+                    <a class="ws-btn" href="https://zcal.co/blap64" target="_blank" rel="noopener">BOOK A CALL ↗</a>
+                    <a class="ws-mail" href="mailto:${EMAIL}?subject=${encodeURIComponent('Workshop enquiry')}">${EMAIL}</a>
+                </div>
+            </div>
+        </section>
 
+        <section class="ws-sec">
+            ${sectionHead('LEARN ON YOUR OWN', 'FREE & MEMBER RESOURCES')}
+            <div class="ws-res">
+                ${resources.map((r) => html`<a href=${r.url} target="_blank" rel="noopener">${r.title}<span>${r.description}</span></a>`)}
+            </div>
+        </section>
+        `,
+        main: html`
         <section class="ws-sec">
             ${sectionHead('NEXT SESSIONS', 'SELF-HOSTED · OPEN TO ANYONE')}
             ${upcoming.length
@@ -89,18 +111,7 @@ export const workshopsView = () => {
                     <button class="ws-chip" data-topic=${t.id} @click=${filterCatalogue}><i style="background:${rgb(t.color)}"></i>${t.label.toUpperCase()}</button>
                 `)}
             </div>
-            <div class="ws-track">TOUCHDESIGNER TRACK ${trackTitles.map((t, i) => html`${i ? html`<i>→</i>` : ''}<b>${t}</b>`)}</div>
             <div class="ws-grid">${workshops.map(card)}</div>
-            <div class="ws-hire">
-                <div>
-                    <h3>NEED SOMETHING ELSE?</h3>
-                    <p>Custom curricula, intensives for schools and studios, and 1:1 mentorship. Toronto-based, happy to travel or teach online.</p>
-                </div>
-                <div class="ws-acts">
-                    <a class="ws-btn" href="https://zcal.co/blap64" target="_blank" rel="noopener">BOOK A CALL ↗</a>
-                    <a class="ws-mail" href="mailto:${EMAIL}?subject=${encodeURIComponent('Workshop enquiry')}">${EMAIL}</a>
-                </div>
-            </div>
         </section>
 
         <section class="ws-sec">
@@ -114,12 +125,6 @@ export const workshopsView = () => {
                 ${history.map((h) => html`<dt>${h.year}</dt><dd><b>${h.title}</b> <span>· ${h.org} · ${h.place}</span></dd>`)}
             </dl>
         </section>
-
-        <section class="ws-sec">
-            ${sectionHead('LEARN ON YOUR OWN', 'FREE & MEMBER RESOURCES')}
-            <div class="ws-res">
-                ${resources.map((r) => html`<a href=${r.url} target="_blank" rel="noopener">${r.title}<span>${r.description}</span></a>`)}
-            </div>
-        </section>
-    `;
+        `,
+    };
 };

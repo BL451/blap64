@@ -97,8 +97,6 @@ export const workshops = [
     },
 ];
 
-export const track = ['td101', 'reactive-space', 'sensor-to-screen'];
-
 export const sessions = [];
 
 export const history = [

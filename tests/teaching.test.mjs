@@ -28,14 +28,14 @@ test('validateTeaching flags bad references', () => {
   const bad = {
     topics: [{ id: 'td' }],
     workshops: [{ slug: 'a', topic: 'zz', level: 4 }, { slug: 'a', topic: 'td', level: 1 }],
-    track: ['a', 'missing'],
     sessions: [{ slug: 's', workshop: 'nope', date: '2027-1-5', register: 'http://x' }]
   };
   const msgs = validateTeaching(bad).join('\n');
-  for (const m of ['duplicate workshop slug a', 'unknown topic zz', 'level 4', 'track: unknown workshop missing', 'session s: unknown workshop nope', 'session s: bad date', 'session s: register must be https']) assert.match(msgs, new RegExp(m));
+  for (const m of ['duplicate workshop slug a', 'unknown topic zz', 'level 4', 'session s: unknown workshop nope', 'session s: bad date', 'session s: register must be https']) assert.match(msgs, new RegExp(m));
 });
 test('real teaching data validates', () => {
   assert.deepEqual(validateTeaching(data), []);
+  assert.equal(data.track, undefined);
   assert.equal(data.workshops.length, 8);
   assert.ok(!data.workshops.some(w => /fermentation/i.test(w.title)));
 });
@@ -43,7 +43,7 @@ test('todayISO uses local date', () => {
   assert.equal(todayISO(new Date(2027, 0, 5, 23, 30)), '2027-01-05');
 });
 test('validateTeaching requires a venue for in-person sessions and a slug', () => {
-  const base = { topics: [{ id: 'td' }], workshops: [{ slug: 'a', topic: 'td', level: 1 }], track: [] };
+  const base = { topics: [{ id: 'td' }], workshops: [{ slug: 'a', topic: 'td', level: 1 }] };
   const msgs = validateTeaching({ ...base, sessions: [{ slug: 's', workshop: 'a', date: '2027-01-05', register: 'https://x' }, { workshop: 'a', date: '2027-01-05', online: true, register: 'https://x' }] }).join('\n');
   assert.match(msgs, /session s: needs a venue or online: true/);
   assert.match(msgs, /session without a slug/);

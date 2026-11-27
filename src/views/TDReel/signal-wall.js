@@ -1,9 +1,9 @@
 import { LitElement, html, nothing } from "lit";
 import { keyed } from "lit/directives/keyed.js";
 import { widthCheck } from "../../utils";
-import { clips, tags, mediaBase } from "./reel-data.js";
+import { clips, mediaBase } from "./reel-data.js";
 import { media } from "./reel-media.js";
-import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, filterByTag, stepIndex, fullUrl } from "./reel-logic.js";
+import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl } from "./reel-logic.js";
 
 const SPEEDS = [16, -24, 12, -20];
 const RATIO = { portrait: 9 / 16, landscape: 16 / 9, square: 1 };
@@ -16,14 +16,12 @@ const posterOf = (c) => (media[c.poster] || {}).poster;
 
 export class SignalWall extends LitElement {
     static properties = {
-        tag: { state: true },
         viewer: { state: true },
         size: { state: true },
     };
 
     constructor() {
         super();
-        this.tag = 'all';
         this.viewer = null;
         this.size = { w: window.innerWidth, h: window.innerHeight };
         this.rowState = [];
@@ -69,15 +67,15 @@ export class SignalWall extends LitElement {
     }
 
     get filtered() {
-        return filterByTag(clips, this.tag);
+        return clips;
     }
 
     layout() {
         const { w, h } = this.size;
         const mobile = this.mobile;
         const gap = mobile ? 8 : 12;
-        const headH = mobile ? 132 : 112;
-        const available = h - headH - 70;
+        const headH = mobile ? 96 : 104;
+        const available = h - 2 * headH;
         const list = this.filtered;
         const minH = mobile ? 110 : 120;
         const clamp = (v) => Math.max(minH, Math.min(mobile ? 180 : 260, v));
@@ -91,28 +89,21 @@ export class SignalWall extends LitElement {
         const { gap, rows, rowH, loop } = this.layout();
         this.loop = loop && !this.reduced;
         const dealt = dealRows(list, rows);
-        const inUse = tags.filter((t) => clips.some((c) => c.tags.includes(t.id)));
         const copiesFor = (row) => {
             if (!this.loop) return 1;
             const span = row.reduce((s, c) => s + rowH * RATIO[c.aspect] + gap, 0);
             return span > 0 ? Math.max(2, Math.ceil(this.size.w / span) + 1) : 1;
         };
-        this.pendingKey = `${this.tag}|${rows}|${Math.round(rowH)}|${this.size.w}|${this.loop}`;
+        this.pendingKey = `${rows}|${Math.round(rowH)}|${this.size.w}|${this.loop}`;
         return html`
             <div class="reel ${this.reduced ? 'reel-still' : ''} ${!this.loop && !this.reduced ? 'reel-static' : ''}">
                 <header class="reel-head">
                     <div class="reel-title">
-                        <h1>TD REEL</h1>
+                        <h1>TOUCHDESIGNER REEL</h1>
                         <span>${list.length} CLIPS · NEWEST FIRST</span>
                     </div>
-                    <div class="reel-chips">
-                        <button class="ws-chip ${this.tag === 'all' ? 'on' : ''}" aria-pressed=${this.tag === 'all'} @click=${() => this.setTag('all')}>ALL</button>
-                        ${inUse.map((t) => html`
-                            <button class="ws-chip ${this.tag === t.id ? 'on' : ''}" aria-pressed=${this.tag === t.id} @click=${() => this.setTag(t.id)}>${t.label.toUpperCase()}</button>
-                        `)}
-                    </div>
                 </header>
-                <div class="reel-rows" style="--row-h:${rowH}px; --gap:${gap}px">
+                <div class="reel-rows" style="--row-h:${rowH}px; --gap:${gap}px; --head-h:${this.mobile ? 96 : 104}px">
                     ${dealt.map((row, r) => html`
                         <div class="reel-row" data-row=${r}
                             @pointerdown=${(e) => this.onDown(e, r)}
@@ -150,7 +141,6 @@ export class SignalWall extends LitElement {
     }
 
     renderFeed(c, list, index) {
-        const tagLabel = (id) => (tags.find((t) => t.id === id) || { label: id }).label.toUpperCase();
         return html`
             <div class="reel-feed" role="dialog" aria-label=${c.title}
                 @pointerdown=${(e) => this.feedDown(e)}
@@ -163,7 +153,6 @@ export class SignalWall extends LitElement {
                         <span class="rv-count">${index + 1} / ${list.length} · ${c.date}</span>
                         <h2>${c.title}</h2>
                         ${c.description ? html`<p>${c.description}</p>` : nothing}
-                        <div class="rv-tags">${c.tags.map((t) => html`<span>${tagLabel(t)}</span>`)}</div>
                     </div>
                 </div>
                 <button class="rf-close" aria-label="Close" @pointerdown=${(e) => e.stopPropagation()} @click=${() => this.closeViewer()}>×</button>
@@ -215,7 +204,6 @@ export class SignalWall extends LitElement {
 
     renderViewer(c, list, index) {
         const queue = Array.from({ length: Math.min(5, list.length - 1) }, (_, i) => stepIndex(index, i + 1, list.length));
-        const tagLabel = (id) => (tags.find((t) => t.id === id) || { label: id }).label.toUpperCase();
         return html`
             <div class="reel-viewer" role="dialog" aria-label=${c.title} @click=${(e) => { if (e.target === e.currentTarget) this.closeViewer(); }}>
                 <aside class="rv-info">
@@ -223,7 +211,6 @@ export class SignalWall extends LitElement {
                     <h2>${c.title}</h2>
                     <span class="rv-date">${c.date}</span>
                     ${c.description ? html`<p>${c.description}</p>` : nothing}
-                    <div class="rv-tags">${c.tags.map((t) => html`<span>${tagLabel(t)}</span>`)}</div>
                     ${c.tools ? html`<span class="rv-tools">${c.tools}</span>` : nothing}
                     <div class="rv-links">
                         ${c.instagram ? html`<a href=${c.instagram} target="_blank" rel="noopener">INSTAGRAM ↗</a>` : nothing}
@@ -403,11 +390,6 @@ export class SignalWall extends LitElement {
             this.rowState.forEach((s) => this.apply(s));
             this.updatePlayback();
         }
-    }
-
-    setTag(id) {
-        if (this.tag === id) return;
-        this.tag = id;
     }
 
     apply(s) {

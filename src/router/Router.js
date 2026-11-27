@@ -60,7 +60,7 @@ function updateMetaTags(path) {
             canonical: 'https://blap64.com/links/learn/workshops'
         },
         '/interactive/td-reel': {
-            title: 'TD Reel - Benjamin Lappalainen',
+            title: 'TouchDesigner Reel - Benjamin Lappalainen',
             description: 'Realtime visuals made in TouchDesigner by Benjamin Lappalainen.',
             canonical: 'https://blap64.com/interactive/td-reel',
             robots: 'noindex, nofollow'

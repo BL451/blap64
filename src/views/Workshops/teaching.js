@@ -36,7 +36,7 @@ export function sessionLinks(sessions, workshops, today) {
     });
 }
 
-export function validateTeaching({ topics, workshops, track, sessions }) {
+export function validateTeaching({ topics, workshops, sessions }) {
     const errors = [];
     const topicIds = new Set(topics.map((t) => t.id));
     const slugs = new Set();
@@ -45,9 +45,6 @@ export function validateTeaching({ topics, workshops, track, sessions }) {
         slugs.add(w.slug);
         if (!topicIds.has(w.topic)) errors.push(`workshop ${w.slug}: unknown topic ${w.topic}`);
         if (![1, 2, 3].includes(w.level)) errors.push(`workshop ${w.slug}: level ${w.level} is not 1–3`);
-    }
-    for (const slug of track) {
-        if (!slugs.has(slug)) errors.push(`track: unknown workshop ${slug}`);
     }
     for (const s of sessions) {
         if (!s.slug) errors.push(`session without a slug (${s.workshop} on ${s.date})`);

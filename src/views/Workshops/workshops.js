@@ -7,15 +7,20 @@ const go = (path) => () => window.appRouter.navigate(path, { instant: true });
 
 export default (props) => {
     const speaking = !!(props && props.speaking);
+    const view = speaking ? speakingView() : workshopsView();
     return keyed(speaking, html`
         <div class="ws-page ${speaking ? 'speaking' : ''}">
             <div class="ws-inner">
-                <h1 class="ws-title">${speaking ? 'SPEAKING' : 'WORKSHOPS'}</h1>
-                <div class="cv-toggle ws-toggle">
-                    <button class="cv-toggle-button ${speaking ? '' : 'active'}" @click=${go('/workshops')}>WORKSHOPS</button>
-                    <button class="cv-toggle-button ${speaking ? 'active' : ''}" @click=${go('/workshops/speaking')}>SPEAKING</button>
+                <div class="ws-intro">
+                    <h1 class="ws-title">${speaking ? 'SPEAKING' : 'WORKSHOPS'}</h1>
+                    <div class="cv-toggle ws-toggle">
+                        <button class="cv-toggle-button ${speaking ? '' : 'active'}" @click=${go('/workshops')}>WORKSHOPS</button>
+                        <button class="cv-toggle-button ${speaking ? 'active' : ''}" @click=${go('/workshops/speaking')}>SPEAKING</button>
+                    </div>
+                    ${view.intro}
                 </div>
-                ${speaking ? speakingView() : workshopsView()}
+                <div class="ws-aside">${view.aside}</div>
+                <div class="ws-main">${view.main}</div>
             </div>
         </div>
     `);
