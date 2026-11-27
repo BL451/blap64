@@ -280,7 +280,7 @@ export function createProjectCard(p, { pillars = [], onClose = () => {}, onNavig
             const breadcrumb = document.getElementById("breadcrumb-container");
             if (breadcrumb) breadcrumb.style.display = on ? 'none' : 'block';
         }
-        for (const id of ["help-container", "contact-container"]) {
+        for (const id of ["links-container", "contact-container"]) {
             const el = document.getElementById(id);
             if (el) el.style.display = on ? 'none' : 'block';
         }

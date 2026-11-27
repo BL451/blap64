@@ -396,11 +396,11 @@ export const sketch = function (p, options = {}) {
 			}
 		}
 
-		// Hide help and contact buttons on both mobile and desktop when infoCard opens
-		const helpContainer = document.getElementById("help-container");
+		// Hide links and contact buttons on both mobile and desktop when infoCard opens
+		const linksContainer = document.getElementById("links-container");
 		const contactContainer = document.getElementById("contact-container");
-		if (helpContainer) {
-			helpContainer.style.display = 'none';
+		if (linksContainer) {
+			linksContainer.style.display = 'none';
 		}
 		if (contactContainer) {
 			contactContainer.style.display = 'none';
@@ -485,11 +485,11 @@ export const sketch = function (p, options = {}) {
 			}
 		}
 
-		// Show help and contact buttons on both mobile and desktop when infoCard closes
-		const helpContainer = document.getElementById("help-container");
+		// Show links and contact buttons on both mobile and desktop when infoCard closes
+		const linksContainer = document.getElementById("links-container");
 		const contactContainer = document.getElementById("contact-container");
-		if (helpContainer) {
-				helpContainer.style.display = 'block';
+		if (linksContainer) {
+				linksContainer.style.display = 'block';
 		}
 		if (contactContainer) {
 				contactContainer.style.display = 'block';

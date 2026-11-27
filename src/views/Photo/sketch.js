@@ -823,11 +823,11 @@ export const sketch = function (p, options = {}) {
         // Add class to body for CSS targeting
         document.body.classList.add('lightbox-active');
 
-        // Hide help and contact buttons when lightbox opens
-        const helpContainer = document.getElementById("help-container");
+        // Hide links and contact buttons when lightbox opens
+        const linksContainer = document.getElementById("links-container");
         const contactContainer = document.getElementById("contact-container");
-        if (helpContainer) {
-            helpContainer.style.display = 'none';
+        if (linksContainer) {
+            linksContainer.style.display = 'none';
         }
         if (contactContainer) {
             contactContainer.style.display = 'none';
@@ -856,11 +856,11 @@ export const sketch = function (p, options = {}) {
         // Remove class from body
         document.body.classList.remove('lightbox-active');
 
-        // Show help and contact buttons when lightbox closes
-        const helpContainer = document.getElementById("help-container");
+        // Show links and contact buttons when lightbox closes
+        const linksContainer = document.getElementById("links-container");
         const contactContainer = document.getElementById("contact-container");
-        if (helpContainer) {
-            helpContainer.style.display = 'block';
+        if (linksContainer) {
+            linksContainer.style.display = 'block';
         }
         if (contactContainer) {
             contactContainer.style.display = 'block';

@@ -3,7 +3,7 @@ import Route from "./router/Route.js";
 import { mobileCheck } from "./utils.js";
 import { render } from "lit";
 import { createBreadcrumbNav } from "./views/elements/breadcrumb-nav.js";
-import { createHelpButton } from "./views/elements/help-button.js";
+import { createLinksButton } from "./views/elements/links-button.js";
 import { createContactButton, openContactPopup } from "./views/elements/contact-button.js";
 
 import homeView from "./views/Home/home.js";
@@ -62,10 +62,9 @@ if (contactContainer) {
     render(createContactButton(), contactContainer);
 }
 
-// Initialize help button
-const helpContainer = document.getElementById("help-container");
-if (helpContainer) {
-    render(createHelpButton(), helpContainer);
+const linksContainer = document.getElementById("links-container");
+if (linksContainer) {
+    render(createLinksButton(), linksContainer);
 }
 
 // Listen for custom navigation events from p5 sketches
