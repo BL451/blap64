@@ -1385,3 +1385,22 @@ body.contact-active .contact-popup {
         display: flex;
     }
 }
+
+.workshops-stub {
+    min-height: 100vh;
+    padding: 0 16px;
+    box-sizing: border-box;
+}
+
+.workshops-stub p {
+    color: rgba(230, 230, 230, 0.7);
+    font-family: "BPdotsSquareVF";
+    font-size: 16px;
+}
+
+.workshops-stub p a {
+    color: #4a90e6;
+    display: inline;
+    font-size: inherit;
+    padding: 0;
+}

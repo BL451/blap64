@@ -128,6 +128,23 @@ function getBreadcrumbSegments(currentPath) {
         ];
     }
 
+    if (cleanPath === '/workshops') {
+        return [
+            { name: '~', path: null },
+            { name: 'home', path: '/' },
+            { name: 'workshops', path: '/workshops' }
+        ];
+    }
+
+    if (cleanPath === '/workshops/speaking') {
+        return [
+            { name: '~', path: null },
+            { name: 'home', path: '/' },
+            { name: 'workshops', path: '/workshops' },
+            { name: 'speaking', path: '/workshops/speaking' }
+        ];
+    }
+
     if (cleanPath === '/interactive') {
         return [
             { name: '~', path: null },

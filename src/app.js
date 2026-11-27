@@ -14,6 +14,7 @@ import aboutView from "./views/About/about.js";
 import worksView from "./views/Works/works.js";
 import photoView from "./views/Photo/photo.js";
 import oopsView from "./views/Oops/oops.js";
+import workshopsView from "./views/Workshops/workshops.js";
 
 // Intercept #/contact before router initializes so it doesn't hit the 404 page
 const _preInitHash = window.location.hash.substr(1);
@@ -35,6 +36,8 @@ const routes = [
     new Route("photo", "/photo", photoView),
     new Route("about-resume", "/about/resume", (props) => aboutView({ ...props, resume: true })),
     new Route("about", "/about", aboutView),
+    new Route("workshops-speaking", "/workshops/speaking", (props) => workshopsView({ ...props, speaking: true })),
+    new Route("workshops", "/workshops", workshopsView),
     new Route("oops", "/oops", oopsView),
     new Route("home", "/", homeView),
 ];

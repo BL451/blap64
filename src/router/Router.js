@@ -59,6 +59,16 @@ function updateMetaTags(path) {
             description: 'Creative technology and TouchDesigner workshops led by Benjamin Lappalainen.',
             canonical: 'https://blap64.com/links/learn/workshops'
         },
+        '/workshops': {
+            title: 'Workshops - Benjamin Lappalainen',
+            description: 'Creative technology, TouchDesigner, and machine learning workshops by Benjamin Lappalainen, available to hire for art centres, schools, and studios.',
+            canonical: 'https://blap64.com/workshops'
+        },
+        '/workshops/speaking': {
+            title: 'Speaking - Benjamin Lappalainen',
+            description: 'Talks, panels, and guest lectures by Benjamin Lappalainen on creative technology, machine perception, and artist-run infrastructure.',
+            canonical: 'https://blap64.com/workshops/speaking'
+        },
         '/oops': {
             title: 'Page Not Found - Benjamin Lappalainen',
             description: 'The page you were looking for could not be found.',

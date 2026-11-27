@@ -9,3 +9,9 @@ test('rewrites live index and project paths', () => {
 test('leaves everything else alone', () => {
   for (const p of ['/interactive', '/interactive/works', '/interactive/web', '/interactive/lively', '/']) assert.equal(resolveLegacyPath(p), null);
 });
+test('rewrites old interactive workshops path', () => {
+  assert.equal(resolveLegacyPath('/interactive/workshops'), '/workshops');
+});
+test('leaves workshops routes alone', () => {
+  for (const p of ['/workshops', '/workshops/speaking', '/interactive/workshops/x']) assert.equal(resolveLegacyPath(p), null);
+});
