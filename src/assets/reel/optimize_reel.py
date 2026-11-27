@@ -40,12 +40,36 @@ def aspect_of(width, height):
     return "portrait" if height > width else "landscape"
 
 
+FULL_SCALE = "scale='if(gt(iw,ih),-2,min(1080,trunc(iw/2)*2))':'if(gt(iw,ih),min(1080,trunc(ih/2)*2),-2)'"
+
+
+def free_path(folder, name):
+    target = folder / name
+    stem, suffix = Path(name).stem, Path(name).suffix
+    n = 1
+    while target.exists():
+        target = folder / f"{stem}-{n}{suffix}"
+        n += 1
+    return target
+
+
+def identifier(slug, used):
+    base = re.sub(r"[^a-zA-Z0-9]", "_", slug)
+    if not re.match(r"[a-zA-Z_]", base):
+        base = f"clip_{base}"
+    name, n = base, 2
+    while name in used:
+        name = f"{base}_{n}"
+        n += 1
+    used.add(name)
+    return name
+
+
 def preview_scale(aspect):
     return "scale=-2:640" if aspect == "portrait" else "scale=-2:360"
 
 
-def process(src):
-    slug = slugify(src.stem)
+def process(src, slug):
     width, height = probe_size(src)
     aspect = aspect_of(width, height)
     preview = PREVIEWS / f"{slug}.mp4"
@@ -60,11 +84,11 @@ def process(src):
         run("-ss", "0.5", "-i", str(preview), "-frames:v", "1", str(frame))
         Image.open(frame).convert("RGB").save(poster, quality=80)
 
-    run("-i", str(src), "-vf", "scale=-2:'min(1080,ih)'", "-c:v", "libx264", "-preset", "slow", "-crf", "23",
+    run("-i", str(src), "-vf", FULL_SCALE, "-c:v", "libx264", "-preset", "slow", "-crf", "23",
         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(full))
 
-    shutil.move(str(src), ORIGINALS / src.name)
-    return slug, aspect, preview.stat().st_size
+    shutil.move(str(src), free_path(ORIGINALS, src.name))
+    return aspect, preview.stat().st_size
 
 
 def main():
@@ -76,10 +100,22 @@ def main():
         return 0
 
     media_lines, data_entries = [], []
+    seen, used = set(), set()
     for src in sources:
-        slug, aspect, size = process(src)
-        name = re.sub(r"-(\w)", lambda m: m.group(1).upper(), slug)
-        name = name if re.match(r"[a-zA-Z_]", name) else f"clip{name}"
+        slug = slugify(src.stem)
+        if not slug:
+            print(f"skipped {src.name}: no usable characters for a slug; rename it")
+            continue
+        if slug in seen or (PREVIEWS / f"{slug}.mp4").exists():
+            print(f"skipped {src.name}: slug '{slug}' is already used; rename it")
+            continue
+        seen.add(slug)
+        try:
+            aspect, size = process(src, slug)
+        except subprocess.CalledProcessError as err:
+            print(f"failed {src.name}: ffmpeg exited with {err.returncode}; left in import/")
+            continue
+        name = identifier(slug, used)
         print(f"{slug}: {aspect}, preview {size // 1024} KB" + ("  (over 500 KB)" if size > 500 * 1024 else ""))
         media_lines.append(f"import {name}Preview from 'url:../../assets/reel/previews/{slug}.mp4';")
         media_lines.append(f"import {name}Poster from 'url:../../assets/reel/posters/{slug}.webp';")

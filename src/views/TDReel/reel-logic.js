@@ -7,9 +7,20 @@ export function dealRows(clips, rows) {
     return out;
 }
 
-export function rowCountFor(count, viewportWidth, tileWidth, gap, maxRows = 4) {
-    for (let r = maxRows; r >= 1; r--) {
-        if (Math.ceil(count / r) * (tileWidth + gap) >= viewportWidth) return r;
+export function planRows(ratios, viewportWidth, rowHeightFor, gap, maxRows = 4) {
+    const widest = ratios.length ? Math.max(...ratios) : 0;
+    for (let r = Math.max(1, maxRows); r >= 1; r--) {
+        const rowH = rowHeightFor(r);
+        const spans = dealRows(ratios, r).map((row) => row.reduce((sum, ratio) => sum + ratio * rowH + gap, 0));
+        const shortest = Math.min(...spans);
+        if (ratios.length && shortest >= viewportWidth + widest * rowH + gap) return { rows: r, rowH, loop: true };
+    }
+    return { rows: 1, rowH: rowHeightFor(1), loop: false };
+}
+
+export function maxRowsForHeight(available, minRowH, gap, maxRows = 4) {
+    for (let r = maxRows; r > 1; r--) {
+        if (r * minRowH + (r - 1) * gap <= available) return r;
     }
     return 1;
 }
@@ -24,6 +35,7 @@ export function pickPlaying(items, view, cap) {
     const centre = (view.left + view.right) / 2;
     return items
         .filter((it) => it.right > view.left && it.left < view.right)
+        .filter((it) => view.top === undefined || it.top === undefined || (it.bottom > view.top && it.top < view.bottom))
         .map((it) => ({ id: it.id, d: Math.abs((it.left + it.right) / 2 - centre) }))
         .sort((a, b) => a.d - b.d)
         .slice(0, cap)

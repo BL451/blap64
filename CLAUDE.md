@@ -139,6 +139,7 @@ When creating navigation elements, match existing patterns:
 - **Placeholders**: `src/assets/reel/placeholder/` and the `Signal NN` entries are generated stand-ins. Delete them once real clips exist
 - **Testing note**: Playwright's bundled Chromium can't decode H.264; check real playback in a normal browser
 
+## Build & Deployment
 
 ### Development Commands
 ```bash

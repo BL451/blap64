@@ -3,7 +3,7 @@ import { keyed } from "lit/directives/keyed.js";
 import { widthCheck } from "../../utils";
 import { clips, tags, mediaBase } from "./reel-data.js";
 import { media } from "./reel-media.js";
-import { dealRows, rowCountFor, wrapOffset, pickPlaying, filterByTag, stepIndex, fullUrl } from "./reel-logic.js";
+import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, filterByTag, stepIndex, fullUrl } from "./reel-logic.js";
 
 const SPEEDS = [16, -24, 12, -20];
 const RATIO = { portrait: 9 / 16, landscape: 16 / 9, square: 1 };
@@ -56,7 +56,7 @@ export class SignalWall extends LitElement {
         document.removeEventListener('visibilitychange', this.onVisibility);
         cancelAnimationFrame(this.raf);
         clearInterval(this.playTimer);
-        this.closeViewer();
+        this.closeViewer(true);
         this.querySelectorAll('video').forEach((v) => {
             v.pause();
             v.removeAttribute('src');
@@ -79,28 +79,27 @@ export class SignalWall extends LitElement {
         const headH = mobile ? 132 : 112;
         const available = h - headH - 70;
         const list = this.filtered;
-        const clamp = (v) => Math.max(mobile ? 110 : 120, Math.min(mobile ? 180 : 260, v));
-        const avgRatio = list.length ? list.reduce((s, c) => s + RATIO[c.aspect], 0) / list.length : RATIO.portrait;
-        let rows = 4;
-        let rowH = clamp((available - gap * (rows - 1)) / rows);
-        rows = rowCountFor(list.length, w, rowH * avgRatio, gap);
-        rowH = clamp((available - gap * (rows - 1)) / rows);
-        return { gap, rows, rowH };
+        const minH = mobile ? 110 : 120;
+        const clamp = (v) => Math.max(minH, Math.min(mobile ? 180 : 260, v));
+        const maxRows = maxRowsForHeight(available, minH, gap);
+        const plan = planRows(list.map((c) => RATIO[c.aspect]), w, (r) => clamp((available - gap * (r - 1)) / r), gap, maxRows);
+        return { gap, ...plan };
     }
 
     render() {
         const list = this.filtered;
-        const { gap, rows, rowH } = this.layout();
+        const { gap, rows, rowH, loop } = this.layout();
+        this.loop = loop && !this.reduced;
         const dealt = dealRows(list, rows);
         const inUse = tags.filter((t) => clips.some((c) => c.tags.includes(t.id)));
         const copiesFor = (row) => {
-            if (this.reduced) return 1;
+            if (!this.loop) return 1;
             const span = row.reduce((s, c) => s + rowH * RATIO[c.aspect] + gap, 0);
             return span > 0 ? Math.max(2, Math.ceil(this.size.w / span) + 1) : 1;
         };
-        this.pendingKey = `${this.tag}|${rows}|${Math.round(rowH)}|${this.size.w}`;
+        this.pendingKey = `${this.tag}|${rows}|${Math.round(rowH)}|${this.size.w}|${this.loop}`;
         return html`
-            <div class="reel ${this.reduced ? 'reel-still' : ''}">
+            <div class="reel ${this.reduced ? 'reel-still' : ''} ${!this.loop && !this.reduced ? 'reel-static' : ''}">
                 <header class="reel-head">
                     <div class="reel-title">
                         <h1>TD REEL</h1>
@@ -256,6 +255,7 @@ export class SignalWall extends LitElement {
                     ${full ? html`<video class="rv-video rv-full" .muted=${true} playsinline loop preload="auto" src=${full}
                         @playing=${(e) => this.swapFull(e)}></video>` : nothing}
                     <span class="rv-loading" hidden>LOADING FULL CLIP</span>
+                    <button class="rv-sound" hidden @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => this.enableSound(e)}>TAP FOR SOUND</button>
                     <div class="rv-progress"><i></i></div>
                 </div>
             </div>
@@ -269,12 +269,15 @@ export class SignalWall extends LitElement {
     }
 
     startStage() {
-        clearTimeout(this.fullTimer);
         const frame = this.querySelector('.rv-frame');
         if (!frame) return;
+        if (frame !== this.stageFrame) {
+            clearTimeout(this.fullTimer);
+            this.stageFrame = frame;
+        }
         const preview = frame.querySelector('.rv-preview');
         const full = frame.querySelector('.rv-full');
-        if (preview && preview.paused && !frame.dataset.swapped) preview.play().catch(() => {});
+        if (preview && preview.paused && !frame.dataset.swapped) preview.play().catch((err) => this.soundFallback(preview, frame, err));
         if (full && !frame.dataset.started) {
             frame.dataset.started = '1';
             full.play().catch(() => {});
@@ -292,20 +295,62 @@ export class SignalWall extends LitElement {
         frame.dataset.swapped = '1';
         clearTimeout(this.fullTimer);
         const preview = frame.querySelector('.rv-preview');
-        if (preview) {
-            preview.pause();
-            preview.hidden = true;
+        if (preview && preview.currentTime) full.currentTime = preview.currentTime;
+        const finish = () => {
+            if (!full.isConnected) return;
+            if (preview) {
+                preview.pause();
+                preview.hidden = true;
+            }
+            full.classList.add('on');
+            full.addEventListener('timeupdate', (ev) => this.progress(ev));
+            const label = frame.querySelector('.rv-loading');
+            if (label) label.hidden = true;
+        };
+        if (preview && preview.muted) {
+            finish();
+            this.showSound(frame);
+            return;
         }
-        full.currentTime = 0;
         full.muted = false;
-        full.classList.add('on');
-        full.addEventListener('timeupdate', (ev) => this.progress(ev));
-        const label = frame.querySelector('.rv-loading');
-        if (label) label.hidden = true;
+        full.play()
+            .then(() => {
+                if (full.paused) throw new Error('paused');
+                finish();
+            })
+            .catch(() => {
+                full.muted = true;
+                full.play().catch(() => {});
+                finish();
+                this.showSound(frame);
+            });
+    }
+
+    soundFallback(video, frame, err) {
+        if (!err || err.name !== 'NotAllowedError' || video.muted) return;
+        video.muted = true;
+        video.play().catch(() => {});
+        this.showSound(frame);
+    }
+
+    showSound(frame) {
+        const button = frame.querySelector('.rv-sound');
+        if (button) button.hidden = false;
+    }
+
+    enableSound(e) {
+        e.stopPropagation();
+        const button = e.currentTarget;
+        const frame = button.closest('.rv-frame');
+        const v = frame.querySelector(frame.dataset.swapped ? '.rv-full' : '.rv-preview');
+        if (!v) return;
+        v.muted = false;
+        v.play().catch(() => {});
+        button.hidden = true;
     }
 
     jump(i) {
-        if (!this.viewer) return;
+        if (!this.viewer || this.closing) return;
         this.viewer = { list: this.viewer.list, index: i };
     }
 
@@ -320,9 +365,14 @@ export class SignalWall extends LitElement {
 
     setOverlay(on) {
         document.body.style.overscrollBehavior = on ? 'none' : '';
-        if (this.mobile) {
-            const breadcrumb = document.getElementById('breadcrumb-container');
-            if (breadcrumb) breadcrumb.style.display = on ? 'none' : 'block';
+        const breadcrumb = document.getElementById('breadcrumb-container');
+        if (on && this.mobile && breadcrumb) {
+            breadcrumb.style.display = 'none';
+            this.hidBreadcrumb = true;
+        }
+        if (!on && this.hidBreadcrumb && breadcrumb) {
+            breadcrumb.style.display = 'block';
+            this.hidBreadcrumb = false;
         }
         for (const id of ['links-container', 'contact-container']) {
             const el = document.getElementById(id);
@@ -343,7 +393,7 @@ export class SignalWall extends LitElement {
                     track,
                     span: track.scrollWidth / copies,
                     offset: 0,
-                    speed: SPEEDS[r % SPEEDS.length],
+                    speed: this.loop ? SPEEDS[r % SPEEDS.length] : 0,
                     ease: 1,
                     hover: false,
                     drag: null,
@@ -361,13 +411,13 @@ export class SignalWall extends LitElement {
     }
 
     apply(s) {
-        if (!this.reduced) s.track.style.transform = `translate3d(${s.offset}px, 0, 0)`;
+        s.track.style.transform = this.loop ? `translate3d(${s.offset}px, 0, 0)` : '';
     }
 
     tick(time) {
         const dt = this.lastTime ? Math.min(0.1, (time - this.lastTime) / 1000) : 0;
         this.lastTime = time;
-        if (!document.hidden && !this.viewer) {
+        if (!document.hidden && !this.viewer && this.loop) {
             for (const s of this.rowState) {
                 const target = s.hover || s.drag ? 0 : 1;
                 s.ease += (target - s.ease) * Math.min(1, dt * 7);
@@ -393,7 +443,7 @@ export class SignalWall extends LitElement {
         const tile = e.target.closest('.reel-tile');
         s.drag = { x: e.clientX, y: e.clientY, start: s.offset, last: e.clientX, lastT: performance.now(), moved: 0, slug: tile && tile.dataset.slug, id: e.pointerId };
         s.vel = 0;
-        if (!this.reduced) {
+        if (this.loop) {
             try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
         }
     }
@@ -403,7 +453,7 @@ export class SignalWall extends LitElement {
         if (!s || !s.drag || s.drag.id !== e.pointerId) return;
         const dx = e.clientX - s.drag.x;
         s.drag.moved = Math.max(s.drag.moved, Math.abs(dx), Math.abs(e.clientY - s.drag.y));
-        if (this.reduced) return;
+        if (!this.loop) return;
         const now = performance.now();
         const frameMs = 1000 / 60;
         s.vel = ((e.clientX - s.drag.last) / Math.max(1, now - s.drag.lastT)) * frameMs;
@@ -433,9 +483,9 @@ export class SignalWall extends LitElement {
         const w = window.innerWidth;
         const items = tiles.map((t, i) => {
             const rect = t.getBoundingClientRect();
-            return { id: i, left: rect.left, right: rect.right };
+            return { id: i, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
         });
-        const chosen = new Set(pickPlaying(items, { left: 0, right: w }, this.mobile ? 4 : 10));
+        const chosen = new Set(pickPlaying(items, { left: 0, right: w, top: 0, bottom: window.innerHeight }, this.mobile ? 4 : 10));
         tiles.forEach((t, i) => {
             const v = t.querySelector('video');
             if (chosen.has(i)) {
@@ -462,18 +512,30 @@ export class SignalWall extends LitElement {
         this.viewer = { list, index };
     }
 
-    closeViewer() {
-        if (!this.viewer) return;
+    closeViewer(immediate = false) {
+        if (!this.viewer || (this.closing && !immediate)) return;
         clearTimeout(this.fullTimer);
-        this.querySelectorAll('.reel-viewer video').forEach((v) => v.pause());
+        this.querySelectorAll('.reel-viewer video, .reel-feed video').forEach((v) => v.pause());
         window.removeEventListener('keydown', this.onKey);
-        this.setOverlay(false);
-        this.viewer = null;
-        setTimeout(() => this.updatePlayback(), 0);
+        const finish = () => {
+            clearTimeout(this.closeTimer);
+            this.closing = false;
+            this.setOverlay(false);
+            this.viewer = null;
+            if (this.isConnected) setTimeout(() => this.updatePlayback(), 0);
+        };
+        if (immediate) {
+            finish();
+            return;
+        }
+        this.closing = true;
+        const overlay = this.querySelector('.reel-viewer, .reel-feed');
+        if (overlay) overlay.classList.add('closing');
+        this.closeTimer = setTimeout(finish, 300);
     }
 
     step(delta) {
-        if (!this.viewer) return;
+        if (!this.viewer || this.closing) return;
         const { list, index } = this.viewer;
         this.viewer = { list, index: stepIndex(index, delta, list.length) };
     }

@@ -2233,3 +2233,45 @@ signal-wall {
     font-size: 22px;
     line-height: 1;
 }
+
+@keyframes reel-fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+.reel-viewer,
+.reel-feed {
+    animation: reel-fade-in 0.3s ease;
+    transition: opacity 0.3s ease;
+}
+
+.reel-viewer.closing,
+.reel-feed.closing {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.reel-static .reel-row {
+    cursor: default;
+}
+
+.reel-static .reel-track {
+    margin: 0 auto;
+}
+
+.rv-sound {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    padding: 10px 14px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid #4a90e2;
+    color: #4a90e2;
+    font-family: "BPdotsSquareVF";
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+}
