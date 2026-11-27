@@ -8,6 +8,14 @@ const dotIcon = (rows) => html`<svg class="cv-icon" viewBox="0 0 5 5" aria-hidde
 const downArrow = dotIcon(["..#..", "..#..", "#.#.#", ".###.", "..#.."]);
 const externalArrow = dotIcon(["..###", "...##", "..#.#", ".#...", "#...."]);
 
+const toggleEgg = (e) => {
+    const button = e.currentTarget;
+    const note = button.nextElementSibling;
+    const open = note.hidden;
+    note.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+};
+
 const ext = (href, text) => html`<a href="${href}" target="_blank" rel="noopener">${text}</a>`;
 
 const cvToggle = (showResume) => html`
@@ -249,6 +257,13 @@ export default (props) => html`
                 The choice of how people physically engage with my work is just as intentional. I believe that learning through play is a fun and effective yet underutilized avenue for teaching. Using the movement of the physical body to understand how a system behaves creates a sense of tangible investigation regardless of participant background, bringing an innate degree of understanding which transcends language and technical jargon.
                 <br><br>
             </p>
+            <button class="about-egg" aria-expanded="false" @click=${toggleEgg}>64</button>
+            <div class="about-egg-note" hidden>
+                <h3>Why "blap64"</h3>
+                <p class="main-paragraph">Benjamin Lappalainen -> B. Lappalainen -> BLAP. Years ago when I first made an Instagram account for my photography, I decided on @blapphoto as a username. 'blap' stuck ever since, and some of my friends have adopted it as a nickname for me.<br><br>As for '64':<br>We are in the era of 64-bit computers (generally, computers with size 2^64 integer and addressing registers).<br><br>64 is 8^2. 8 in Cantonese (and other Chinese-speaking cultures) is considered a lucky number because it bears homophonic similarity to the word for 'wealth' or 'prosperity'.<br><br>64 is 2^6. I was 26 when I made the decision to choose a different path through life, which has since led me to some extraordinary people, places, ideas, and opportunities.</p>
+                <h3>About this site</h3>
+                <p class="main-paragraph">The dynamic pages on this site are constructed using a creative coding library called <a href="https://p5js.org" target="_blank">p5.js</a>. I'm a big advocate for this library and teach people how to make art with it, as well as teach programming using it as a starting point. Otherwise, the site was built in HTML, CSS, and vanilla JavaScript. <a href="https://parceljs.org/">Parcel</a> is the bundler, and the site is deployed to <a href="https://pages.github.com/">GitHub Pages</a> so that my only expense is the domain.</p>
+            </div>
         </div>
         <div class="about-cv">
             ${cvToggle(props && props.resume)}
