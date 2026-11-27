@@ -2148,3 +2148,88 @@ signal-wall {
     border-color: #4a90e2;
     color: #4a90e2;
 }
+
+.reel-feed {
+    position: fixed;
+    inset: 0;
+    z-index: 9000;
+    background: #000;
+    overflow: hidden;
+    touch-action: none;
+}
+
+.rf-slide {
+    position: absolute;
+    inset: 0;
+}
+
+.reel-feed .rv-stage {
+    height: 100%;
+}
+
+.reel-feed .rv-frame {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    aspect-ratio: auto !important;
+}
+
+.reel-feed .rv-frame::before,
+.reel-feed .rv-frame::after {
+    display: none;
+}
+
+.reel-feed .rv-progress {
+    z-index: 3;
+}
+
+.rf-info {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 2;
+    padding: 60px 72px 22px 18px;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.rf-info h2 {
+    width: auto;
+    font-size: 20px;
+    margin: 0;
+    padding: 0;
+}
+
+.rf-info p {
+    margin: 0;
+    font-family: "ZxGamut";
+    font-size: 14px;
+    line-height: 1.45;
+    color: #d6d6d6;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.rf-info.open p {
+    -webkit-line-clamp: unset;
+    display: block;
+}
+
+.rf-close {
+    position: absolute;
+    right: 14px;
+    bottom: 18px;
+    z-index: 4;
+    width: 44px;
+    height: 44px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid #555;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+}

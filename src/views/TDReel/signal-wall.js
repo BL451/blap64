@@ -147,7 +147,71 @@ export class SignalWall extends LitElement {
         if (!this.viewer) return nothing;
         const { list, index } = this.viewer;
         const c = list[index];
-        return this.renderViewer(c, list, index);
+        return this.mobile ? this.renderFeed(c, list, index) : this.renderViewer(c, list, index);
+    }
+
+    renderFeed(c, list, index) {
+        const tagLabel = (id) => (tags.find((t) => t.id === id) || { label: id }).label.toUpperCase();
+        return html`
+            <div class="reel-feed" role="dialog" aria-label=${c.title}
+                @pointerdown=${(e) => this.feedDown(e)}
+                @pointermove=${(e) => this.feedMove(e)}
+                @pointerup=${(e) => this.feedUp(e)}
+                @pointercancel=${(e) => this.feedUp(e, true)}>
+                <div class="rf-slide">
+                    ${keyed(c.slug, this.renderStage(c))}
+                    <div class="rf-info" @click=${(e) => e.currentTarget.classList.toggle('open')}>
+                        <span class="rv-count">${index + 1} / ${list.length} · ${c.date}</span>
+                        <h2>${c.title}</h2>
+                        ${c.description ? html`<p>${c.description}</p>` : nothing}
+                        <div class="rv-tags">${c.tags.map((t) => html`<span>${tagLabel(t)}</span>`)}</div>
+                    </div>
+                </div>
+                <button class="rf-close" aria-label="Close" @pointerdown=${(e) => e.stopPropagation()} @click=${() => this.closeViewer()}>×</button>
+            </div>
+        `;
+    }
+
+    feedDown(e) {
+        if (e.button !== 0) return;
+        this.feedDrag = { y: e.clientY, last: e.clientY, lastT: performance.now(), v: 0, id: e.pointerId };
+        const slide = this.querySelector('.rf-slide');
+        if (slide) slide.style.transition = 'none';
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+
+    feedMove(e) {
+        const d = this.feedDrag;
+        if (!d || d.id !== e.pointerId) return;
+        const now = performance.now();
+        d.v = (e.clientY - d.last) / Math.max(1, now - d.lastT);
+        d.last = e.clientY;
+        d.lastT = now;
+        const slide = this.querySelector('.rf-slide');
+        if (slide) slide.style.transform = `translate3d(0, ${e.clientY - d.y}px, 0)`;
+    }
+
+    feedUp(e, cancelled = false) {
+        const d = this.feedDrag;
+        if (!d || d.id !== e.pointerId) return;
+        this.feedDrag = null;
+        const dy = e.clientY - d.y;
+        const slide = this.querySelector('.rf-slide');
+        if (!slide) return;
+        const go = !cancelled && (Math.abs(dy) > 80 || Math.abs(d.v) > 0.5);
+        slide.style.transition = 'transform 0.25s ease';
+        if (!go) {
+            slide.style.transform = 'translate3d(0, 0, 0)';
+            return;
+        }
+        const dir = dy < 0 ? 1 : -1;
+        slide.style.transform = `translate3d(0, ${dir > 0 ? '-100%' : '100%'}, 0)`;
+        setTimeout(() => {
+            if (!this.viewer) return;
+            this.step(dir);
+            slide.style.transition = 'none';
+            slide.style.transform = 'translate3d(0, 0, 0)';
+        }, 250);
     }
 
     renderViewer(c, list, index) {
