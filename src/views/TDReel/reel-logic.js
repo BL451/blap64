@@ -9,7 +9,7 @@ export function dealRows(clips, rows) {
 
 export function rowCountFor(count, viewportWidth, tileWidth, gap, maxRows = 4) {
     for (let r = maxRows; r >= 1; r--) {
-        if (Math.ceil(count / r) * (tileWidth + gap) >= 1.5 * viewportWidth) return r;
+        if (Math.ceil(count / r) * (tileWidth + gap) >= viewportWidth) return r;
     }
     return 1;
 }
