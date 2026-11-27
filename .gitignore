@@ -153,3 +153,7 @@ newsletter/tools/node_modules/
 newsletter/subscribe-worker/node_modules/
 docs/superpowers/
 .superpowers/
+
+src/assets/reel/import/
+src/assets/reel/full/
+src/assets/reel/originals/

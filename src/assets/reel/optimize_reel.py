@@ -1,0 +1,114 @@
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from PIL import Image
+
+ROOT = Path(__file__).resolve().parent
+IMPORT = ROOT / "import"
+PREVIEWS = ROOT / "previews"
+POSTERS = ROOT / "posters"
+FULL = ROOT / "full"
+ORIGINALS = ROOT / "originals"
+VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
+
+
+def run(*args):
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", *args], check=True)
+
+
+def probe_size(path):
+    out = subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height", "-of", "json", str(path)],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    stream = json.loads(out)["streams"][0]
+    return stream["width"], stream["height"]
+
+
+def slugify(name):
+    return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+
+
+def aspect_of(width, height):
+    if abs(width - height) / max(width, height) < 0.05:
+        return "square"
+    return "portrait" if height > width else "landscape"
+
+
+def preview_scale(aspect):
+    return "scale=-2:640" if aspect == "portrait" else "scale=-2:360"
+
+
+def process(src):
+    slug = slugify(src.stem)
+    width, height = probe_size(src)
+    aspect = aspect_of(width, height)
+    preview = PREVIEWS / f"{slug}.mp4"
+    poster = POSTERS / f"{slug}.webp"
+    full = FULL / f"{slug}.mp4"
+
+    run("-i", str(src), "-t", "5", "-an", "-vf", f"{preview_scale(aspect)},fps=24",
+        "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(preview))
+
+    with tempfile.TemporaryDirectory() as tmp:
+        frame = Path(tmp) / "frame.png"
+        run("-ss", "0.5", "-i", str(preview), "-frames:v", "1", str(frame))
+        Image.open(frame).convert("RGB").save(poster, quality=80)
+
+    run("-i", str(src), "-vf", "scale=-2:'min(1080,ih)'", "-c:v", "libx264", "-preset", "slow", "-crf", "23",
+        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(full))
+
+    shutil.move(str(src), ORIGINALS / src.name)
+    return slug, aspect, preview.stat().st_size
+
+
+def main():
+    for folder in (IMPORT, PREVIEWS, POSTERS, FULL, ORIGINALS):
+        folder.mkdir(exist_ok=True)
+    sources = sorted(p for p in IMPORT.iterdir() if p.suffix.lower() in VIDEO_EXT)
+    if not sources:
+        print(f"No videos in {IMPORT}")
+        return 0
+
+    media_lines, data_entries = [], []
+    for src in sources:
+        slug, aspect, size = process(src)
+        name = re.sub(r"-(\w)", lambda m: m.group(1).upper(), slug)
+        name = name if re.match(r"[a-zA-Z_]", name) else f"clip{name}"
+        print(f"{slug}: {aspect}, preview {size // 1024} KB" + ("  (over 500 KB)" if size > 500 * 1024 else ""))
+        media_lines.append(f"import {name}Preview from 'url:../../assets/reel/previews/{slug}.mp4';")
+        media_lines.append(f"import {name}Poster from 'url:../../assets/reel/posters/{slug}.webp';")
+        media_lines.append(f"    '{slug}': {{ preview: {name}Preview, poster: {name}Poster }},")
+        data_entries.append(
+            "    {\n"
+            f"        slug: '{slug}',\n"
+            f"        title: '',\n"
+            f"        date: 'YYYY-MM-DD',\n"
+            f"        description: '',\n"
+            f"        tags: [],\n"
+            f"        aspect: '{aspect}',\n"
+            f"        preview: '{slug}',\n"
+            f"        poster: '{slug}',\n"
+            f"        full: '{slug}.mp4',\n"
+            f"        instagram: '',\n"
+            f"        tools: 'TouchDesigner',\n"
+            "    },"
+        )
+
+    print("\nreel-media.js imports:\n")
+    print("\n".join(l for l in media_lines if l.startswith("import")))
+    print("\nreel-media.js entries:\n")
+    print("\n".join(l for l in media_lines if not l.startswith("import")))
+    print("\nreel-data.js entries (newest first):\n")
+    print("\n".join(data_entries))
+    print(f"\nUpload the files in {FULL} to the media host.")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
