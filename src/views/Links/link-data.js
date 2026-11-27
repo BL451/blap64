@@ -1,3 +1,6 @@
+import { sessions, workshops } from "../Workshops/teaching-data.js";
+import { sessionLinks, todayISO } from "../Workshops/teaching.js";
+
 // Links data for the sci-fi styled links page
 export const links = [
 	{
@@ -18,7 +21,10 @@ export const links = [
                 title: "WORKSHOPS",
                 icon: "WKSP",
                 description: "Live sessions",
-                links: []
+                links: [
+                    ...sessionLinks(sessions, workshops, todayISO()),
+                    { id: "all-workshops", title: "ALL WORKSHOPS", url: "#/workshops", icon: "CTLG", description: "Catalogue & hiring" },
+                ]
             },
             {
                 id: "tube",

@@ -120,6 +120,14 @@ When creating navigation elements, match existing patterns:
 - **Tests**: `npm test` runs the Node tests for layout, graph queries, validation, and legacy paths
 - **Hub**: WORKS, TD REEL (coming soon). WORKSHOPS moved to top level at `#/workshops` (homepage hexagon door; `#/interactive/workshops` is rewritten there by `legacy-paths.js`). Web Experiences is off the hub and sitemap but `#/interactive/web` still works for old links
 
+## Workshops & Speaking
+
+- **Routes**: `#/workshops` (workshops view) and `#/workshops/speaking` (speaking view, amber accent), switched with About-style toggle buttons. Homepage hexagon door leads here
+- **Data**: `src/views/Workshops/teaching-data.js` holds `topics`, `workshops` (the hireable catalogue), `track`, `sessions`, `history`, and `talks` (`topics`, `formats`, `history`). Helpers in `teaching.js`; `npm test` validates the real data (slugs, topics, levels, session dates and links)
+- **Adding a session**: add an entry to `sessions` with `workshop` (a catalogue slug), `date` (`YYYY-MM-DD`), `time`, `venue` or `online: true`, `price`, `seats`, and an `https` `register` link (a Stripe Payment Link or similar). Past sessions drop off automatically
+- **Links page**: Links → Learn → Workshops is generated from the same data (upcoming sessions, then an ALL WORKSHOPS link)
+- **Later**: built-in registration (Stripe + Cloudflare Workers + Resend) is planned in `docs/superpowers/specs/2026-11-27-workshop-registration-plan.md`
+
 ## Build & Deployment
 
 ### Development Commands
