@@ -81,6 +81,16 @@ export const sketch = function (p, options = {}) {
             document.removeEventListener('touchmove', touchMoveHandler);
         }
 
+        if (document.body.classList.contains('lightbox-active')) {
+            document.body.classList.remove('lightbox-active');
+            for (const id of ['links-container', 'contact-container']) {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'block';
+            }
+            const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+            if (themeColorMeta) themeColorMeta.content = '#171717';
+        }
+
         // Clean up global reference
         if (window.photoSketchInstance === p) {
             window.photoSketchInstance = null;

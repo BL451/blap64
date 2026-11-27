@@ -700,6 +700,11 @@ export const sketch = function (p, options = {}) {
 			themeColorMeta.content = '#171717';
 		}
 
+		for (const id of ['links-container', 'contact-container']) {
+			const el = document.getElementById(id);
+			if (el) el.style.display = 'block';
+		}
+
 		// Re-enable browser scroll behavior and swipe navigation
 		document.body.style.overscrollBehavior = '';
 		document.body.style.overflow = '';

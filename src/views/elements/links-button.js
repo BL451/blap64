@@ -2,6 +2,7 @@ import { html } from "lit-html";
 import { dotIconSvg, CHAIN_PATTERN } from "./dot-icon.js";
 
 function goToLinks(event) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
     event.preventDefault();
     if (window.appRouter) window.appRouter.navigate('/links');
 }
