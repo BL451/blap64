@@ -33,7 +33,7 @@ export const sketch = function (p, options = {}) {
 		ui.push(new UICornerBoxButton(p, 0.25*p.width, 0.7*p.height, 0.26*short, 0.26*short, 0.01*p.width, 0.01*p.width, "INTERACTIVE\nMEDIA", s_font));
 		ui.push(new UIArcButton(p, 0.5*p.width, 0.7*p.height, 0.3*short, 0.3*short, 0.01*p.width, 0.01*p.width, "PHOTO", s_font));
 		ui.push(new UITriangleButton(p, 0.75*p.width, 0.35*p.height, 0.2*short, 0.2*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "ABOUT", s_font));
-		ui.push(new UIHexButton(p, 0.75*p.width, 0.7*p.height, 0.3*short, 0.3*short, 0.01*p.width, 0.01*p.width, "LINKS", s_font));
+		ui.push(new UIHexButton(p, 0.75*p.width, 0.7*p.height, 0.3*short, 0.3*short, 0.01*p.width, 0.01*p.width, "WORKSHOPS", s_font));
 		// BLOG button (disabled - newsletter hidden from homepage)
 		// ui.push(new UILinesButton(p, 0.82*p.width, 0.78*p.height, 0.22*short, 0.16*short, 0.01*p.width, 0.01*p.width, "BLOG", s_font));
 
@@ -330,9 +330,9 @@ export const sketch = function (p, options = {}) {
     							window.appRouter.navigate('/about');
     						}, ANIMATION_DELAY);
 							break;
-                        case 3: // Fourth button - LINKS
+                        case 3: // Fourth button - WORKSHOPS
                             setTimeout(() => {
-                                window.appRouter.navigate('/links');
+                                window.appRouter.navigate('/workshops');
                             }, ANIMATION_DELAY);
                             break;
                         // case 4: // Fifth button - BLOG (disabled - newsletter hidden from homepage)
@@ -391,7 +391,7 @@ export const sketch = function (p, options = {}) {
         ui.push(new UICornerBoxButton(p, 0.25*p.width, 0.7*p.height, 0.26*short, 0.26*short, 0.01*p.width, 0.01*p.width, "INTERACTIVE\nMEDIA", s_font));
 		ui.push(new UIArcButton(p, 0.5*p.width, 0.7*p.height, 0.3*short, 0.3*short, 0.01*p.width, 0.01*p.width, "PHOTO", s_font));
 		ui.push(new UITriangleButton(p, 0.75*p.width, 0.35*p.height, 0.2*short, 0.2*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "ABOUT", s_font));
-		ui.push(new UIHexButton(p, 0.75*p.width, 0.7*p.height, 0.3*short, 0.3*short, 0.01*p.width, 0.01*p.width, "LINKS", s_font));
+		ui.push(new UIHexButton(p, 0.75*p.width, 0.7*p.height, 0.3*short, 0.3*short, 0.01*p.width, 0.01*p.width, "WORKSHOPS", s_font));
 		// BLOG button (disabled - newsletter hidden from homepage)
 		// ui.push(new UILinesButton(p, 0.82*p.width, 0.78*p.height, 0.22*short, 0.16*short, 0.01*p.width, 0.01*p.width, "BLOG", s_font));
 
