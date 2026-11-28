@@ -1304,7 +1304,8 @@ body.contact-active .contact-popup {
         min-height: 0;
         overflow-y: auto;
         scrollbar-width: none;
-        padding: 48px 0 120px;
+        padding: 48px 8px 120px;
+        margin: 0 -8px;
     }
 
     .ws-side::-webkit-scrollbar,

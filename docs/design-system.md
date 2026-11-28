@@ -128,7 +128,7 @@ Brackets are the site's signature. Two forms, each with one meaning:
 | **Four corners** | A *thing*: panel, node, frame, filter button | `.hud-frame` (2 px light border + 4 corners 18 px, 6 px outside); `.hud-corners` (corners only; add `.accent` for blue); nodes and lenses use the same gradient technique with an 8 px or 6 px length |
 | **Two diagonal corners** (top-left + bottom-right) | The *active choice* in a toggle group | `.cv-toggle-button.active` (About CV/Resume, Workshops/Speaking) |
 
-Brackets are drawn with background gradients or pseudo-elements, never images. A framed element must not have `overflow: hidden/auto` on the same box, or the outside corners get clipped. Put the scrolling inside a child (see `.wc-panel` > `.wc-content`).
+Brackets are drawn with background gradients or pseudo-elements, never images. A framed element must not have `overflow: hidden/auto` on the same box, or the outside corners get clipped. Put the scrolling inside a child (see `.wc-panel` > `.wc-content`). The same applies to a scrolling ancestor: a bracket that sits outside its element gets clipped at a scroll container's edge, so give the container an inner gutter offset by a matching negative margin (see `.ws-side`, `.ws-main`: `padding: 48px 8px 120px; margin: 0 -8px`).
 
 ### Buttons
 | Component | Class | Look |
