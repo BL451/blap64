@@ -92,7 +92,7 @@ export class WorksTree extends LitElement {
 
     dimClass(lit, set, key) {
         if (!lit || lit[set].has(key)) return '';
-        return lit.soft ? 'soft' : 'dim';
+        return lit.soft ? 'wt-soft' : 'wt-dim';
     }
 
     open(slug) {
@@ -138,6 +138,7 @@ export class WorksTree extends LitElement {
 
     renderLenses(vertical) {
         const active = this.hoverLens || this.lens;
+        const chosen = this.lens;
         const entries = [{ id: ALL, pillar: null, name: 'ALL' }, ...pillars.map((pl) => ({ id: pl.id, pillar: pl, name: pl.name }))];
         return html`
             <div class="wt-lenses ${vertical ? 'vertical' : ''}" role="group" aria-label="Filter by pillar">
@@ -147,7 +148,7 @@ export class WorksTree extends LitElement {
                     return html`
                         <button class="wt-lens ${on ? 'on' : ''} ${active && active !== ALL && !on ? 'off' : ''}"
                             style="--lc:${rgb(color)}; --lc-bg:${rgb(color, e.pillar ? 0.18 : 0.09)}"
-                            aria-pressed=${on}
+                            aria-pressed=${e.pillar ? chosen === e.id : !chosen}
                             @click=${() => this.setLens(e.id)}
                             @mouseenter=${() => { if (!this.mobile) this.hoverLens = e.id; }}
                             @mouseleave=${() => { this.hoverLens = null; }}>
@@ -182,6 +183,17 @@ export class WorksTree extends LitElement {
             areaWidth,
             viewHeight: side ? viewHeight : Math.max(viewHeight - 200, 300),
         });
+        this.sideLeft = null;
+        if (side) {
+            const pad = 66;
+            const sideX = this.size.w - 70 - side.w;
+            if (sideX - (pad + placed.left + placed.totalW) > 150) {
+                const newLeft = Math.max(pad, (this.size.w - (placed.totalW + 150 + side.w)) / 2);
+                const shift = newLeft - (pad + placed.left);
+                for (const n of placed.nodes.values()) n.x += shift;
+                this.sideLeft = newLeft + placed.totalW + 150 - 28;
+            }
+        }
         const M = NODE.desktop;
         const edges = this.layout.edges.map((e) => {
             const a = placed.nodes.get(e.from);
@@ -213,7 +225,7 @@ export class WorksTree extends LitElement {
                     const measured = measureTitle(w);
                     const size = measured > titleW ? Math.max(M.name * 0.8, (M.name * titleW) / measured) : M.name;
                     return html`
-                        <button class="wt-node ${w.locked ? 'locked' : ''} ${this.hoverSlug === slug ? 'hover' : ''} ${this.dimClass(lit, 'nodes', slug)}"
+                        <button class="wt-node ${w.locked ? 'locked' : ''} ${this.hoverSlug === slug ? 'hover' : ''} ${this.dimClass(lit, 'nodes', slug)}" data-slug=${slug}
                             style="left:${n.x}px; top:${n.y}px; width:${n.w}px; height:${n.h}px; --name-size:${size}px"
                             ?disabled=${w.locked}
                             aria-label=${w.locked ? 'Locked work in development' : `${w.name}, open project`}
@@ -263,7 +275,7 @@ export class WorksTree extends LitElement {
                             return html`
                                 <div class="wt-row ${lines.length ? 'child' : 'root'} ${hwOnly ? 'hw' : ''} ${this.dimClass(lit, 'nodes', m.slug)}" style="--depth:${m.depth}">
                                     ${g.family && i < g.members.length - 1 ? html`<span class="wt-spine"></span>` : nothing}
-                                    <button class="wt-node ${w.locked ? 'locked' : ''}" ?disabled=${w.locked}
+                                    <button class="wt-node ${w.locked ? 'locked' : ''}" data-slug=${m.slug} ?disabled=${w.locked}
                                         aria-label=${w.locked ? 'Locked work in development' : `${w.name}, open project`}
                                         @click=${() => this.open(m.slug)}>
                                         ${this.nodeContent(w, M, extra)}
@@ -275,6 +287,21 @@ export class WorksTree extends LitElement {
                 `)}
             </div>
         `;
+    }
+
+    updated() {
+        const box = this.querySelector('.wt-preview');
+        const scroller = this.querySelector('.wt-scroll');
+        if (!box || !scroller) return;
+        box.style.marginTop = '0px';
+        const b = box.getBoundingClientRect();
+        const c = scroller.getBoundingClientRect();
+        const top = Math.max(c.top + 4, 0);
+        const bottom = Math.min(c.bottom, window.innerHeight) - 8;
+        let shift = 0;
+        if (b.top < top) shift = top - b.top;
+        else if (b.bottom > bottom) shift = bottom - b.bottom;
+        if (shift) box.style.marginTop = `${shift}px`;
     }
 
     render() {
@@ -296,7 +323,7 @@ export class WorksTree extends LitElement {
                     ${mobile ? this.renderMobileList(lit) : this.renderDesktopTree(lit)}
                 </div>
                 ${side ? html`
-                    <aside class="wt-side">
+                    <aside class="wt-side" style=${this.sideLeft !== null ? `left:${this.sideLeft}px; right:auto` : ''}>
                         ${intro ? html`<p class="wt-intro">${intro}</p>` : nothing}
                         <span class="wt-filter-label">FILTER BY PILLAR</span>
                         ${this.renderLenses(true)}

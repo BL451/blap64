@@ -2,6 +2,7 @@ import { LitElement, html, nothing } from "lit";
 import { widthCheck } from "../../utils";
 import { topics, workshops } from "./teaching-data.js";
 import { workshopNeighbors } from "./teaching.js";
+import { focusFirst, trapTab } from "../elements/dialog-focus.js";
 
 const EMAIL = 'null@blap64.com';
 const FADE_MS = 300;
@@ -32,6 +33,7 @@ export class WorkshopDetail extends LitElement {
 
     connectedCallback() {
         super.connectedCallback();
+        this.returnFocus = document.activeElement;
         this.setOverlay(true);
         window.addEventListener('keydown', this.onKey);
     }
@@ -41,6 +43,15 @@ export class WorkshopDetail extends LitElement {
         clearTimeout(this.closeTimer);
         window.removeEventListener('keydown', this.onKey);
         this.setOverlay(false);
+        if (this.returnFocus && this.returnFocus.isConnected) this.returnFocus.focus({ preventScroll: true });
+    }
+
+    firstUpdated() {
+        focusFirst(this.querySelector('.wd-panel'), '.wd-close');
+    }
+
+    willUpdate(changed) {
+        if (changed.has('slug') && changed.get('slug') !== undefined) this.lightbox = null;
     }
 
     get workshop() {
@@ -67,7 +78,7 @@ export class WorkshopDetail extends LitElement {
 
     go(slug) {
         this.lightbox = null;
-        window.appRouter.navigate(`/workshops/${slug}`, { instant: true });
+        window.appRouter.navigate(`/workshops/${slug}`, { instant: true, replace: true });
     }
 
     close() {
@@ -83,6 +94,10 @@ export class WorkshopDetail extends LitElement {
 
     onKey(e) {
         if (this.closing || window.contactPopupOpen) return;
+        if (e.key === 'Tab') {
+            trapTab(e, this.querySelector(this.lightbox !== null ? '.wd-lightbox' : '.wd-backdrop'));
+            return;
+        }
         const w = this.workshop;
         if (!w) return;
         if (e.key === 'Escape') {

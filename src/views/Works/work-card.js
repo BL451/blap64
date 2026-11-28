@@ -3,6 +3,7 @@ import { widthCheck, getMediaPath, isVideoFile, isDesktopOnly } from "../../util
 import { findWork, getTreeOrder, getNeighbor, getParents, getChildren } from "./works-graph.js";
 import { works, pillars } from "./works-data.js";
 import { pillarMark } from "./pillar-mark.js";
+import { focusFirst, trapTab } from "../elements/dialog-focus.js";
 
 const FADE_MS = 300;
 const WORKS_PATH = '/interactive/works';
@@ -21,6 +22,18 @@ export class WorkCard extends LitElement {
         this.slug = '';
         this.lightbox = null;
         this.onKey = this.onKey.bind(this);
+        this.observed = new WeakSet();
+        this.observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                const v = entry.target;
+                if (entry.isIntersecting) {
+                    v.preload = 'auto';
+                    v.play().catch(() => {});
+                } else {
+                    v.pause();
+                }
+            }
+        }, { threshold: 0.5 });
     }
 
     createRenderRoot() {
@@ -29,6 +42,7 @@ export class WorkCard extends LitElement {
 
     connectedCallback() {
         super.connectedCallback();
+        this.returnFocus = document.activeElement;
         this.setOverlay(true);
         window.addEventListener('keydown', this.onKey);
     }
@@ -37,8 +51,20 @@ export class WorkCard extends LitElement {
         super.disconnectedCallback();
         clearTimeout(this.closeTimer);
         window.removeEventListener('keydown', this.onKey);
+        this.observer.disconnect();
         this.querySelectorAll('video').forEach((v) => v.pause());
         this.setOverlay(false);
+        const node = document.querySelector(`.wt-node[data-slug="${this.slug}"]`);
+        const target = node || (this.returnFocus && this.returnFocus.isConnected ? this.returnFocus : null);
+        if (target) target.focus({ preventScroll: true });
+    }
+
+    firstUpdated() {
+        focusFirst(this.querySelector('.wc-backdrop'), '.wc-close, .wc-nav-close');
+    }
+
+    willUpdate(changed) {
+        if (changed.has('slug') && changed.get('slug') !== undefined) this.lightbox = null;
     }
 
     get work() {
@@ -66,7 +92,7 @@ export class WorkCard extends LitElement {
 
     go(slug) {
         this.lightbox = null;
-        window.appRouter.navigate(`${WORKS_PATH}/${slug}`, { instant: true });
+        window.appRouter.navigate(`${WORKS_PATH}/${slug}`, { instant: true, replace: true });
     }
 
     close() {
@@ -82,6 +108,10 @@ export class WorkCard extends LitElement {
 
     onKey(e) {
         if (this.closing || window.contactPopupOpen) return;
+        if (e.key === 'Tab') {
+            trapTab(e, this.querySelector(this.lightbox !== null ? '.wc-lightbox' : '.wc-backdrop'));
+            return;
+        }
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
         const t = e.target;
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'VIDEO' || t.isContentEditable)) return;
@@ -102,6 +132,16 @@ export class WorkCard extends LitElement {
     }
 
     updated(changed) {
+        this.querySelectorAll('.wc-gallery video').forEach((v) => {
+            if (!this.observed.has(v)) {
+                this.observed.add(v);
+                this.observer.observe(v);
+            }
+        });
+        if (changed.has('lightbox')) {
+            if (this.lightbox !== null && changed.get('lightbox') === null) focusFirst(this.querySelector('.wc-lightbox'), '.wd-close');
+            if (this.lightbox === null && changed.get('lightbox') !== null && changed.get('lightbox') !== undefined) focusFirst(this.querySelector('.wc-backdrop'), '.wc-close, .wc-nav-close');
+        }
         if (changed.has('slug') && changed.get('slug') !== undefined) {
             const panel = this.querySelector('.wc-panel');
             if (panel) panel.scrollTop = 0;
@@ -116,7 +156,7 @@ export class WorkCard extends LitElement {
         if (isVideoFile(path)) {
             if (isDesktopOnly()) {
                 return html`<button class="wc-media" aria-label="Open video ${i + 1}" @click=${open}>
-                    <video .muted=${true} autoplay loop playsinline preload="metadata" src=${path}></video>
+                    <video .muted=${true} loop playsinline preload="none" src=${path}></video>
                 </button>`;
             }
             const thumb = w.thumbnails && w.thumbnails[item];
@@ -136,7 +176,7 @@ export class WorkCard extends LitElement {
         const path = getMediaPath(item);
         const step = (dir) => { this.lightbox = (this.lightbox + dir + media.length) % media.length; };
         return html`
-            <div class="wd-lightbox wc-lightbox" @click=${(e) => { if (e.target === e.currentTarget) this.lightbox = null; }}>
+            <div class="wd-lightbox wc-lightbox" role="dialog" aria-modal="true" aria-label="${w.name} media ${this.lightbox + 1} of ${media.length}" @click=${(e) => { if (e.target === e.currentTarget) this.lightbox = null; }}>
                 ${isVideoFile(path)
                     ? html`<video controls autoplay playsinline src=${path}></video>`
                     : html`<img src=${path} alt="${w.name} ${this.lightbox + 1}">`}

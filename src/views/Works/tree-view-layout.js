@@ -42,7 +42,7 @@ export function placeDesktop(L, works, { measureTitle, pillarCount, areaWidth, v
         const cy = offsetY + (n.row + 0.5) * rowSpacing;
         nodes.set(slug, { x, y: cy - h / 2, w: width, h });
     }
-    return { nodes, rowSpacing, width: Math.max(areaWidth, left + totalW), height: Math.max(totalH, viewHeight) };
+    return { nodes, rowSpacing, left, totalW, width: Math.max(areaWidth, left + totalW), height: Math.max(totalH, viewHeight) };
 }
 
 export function mobileList(L) {

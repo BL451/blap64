@@ -72,27 +72,6 @@ export const calculateMediaDimensions = (aspectRatio, maxWidth, maxHeight) => {
     return { width: mediaWidth, height: mediaHeight };
 };
 
-export const calculateCropDimensions = (mediaWidth, mediaHeight, boxWidth, boxHeight) => {
-    const aspectRatio = mediaWidth / mediaHeight;
-    const boxAspectRatio = boxWidth / boxHeight;
-    let sourceX = 0;
-    let sourceY = 0;
-    let sourceWidth = mediaWidth;
-    let sourceHeight = mediaHeight;
-
-    if (aspectRatio > boxAspectRatio) {
-        // Media is wider - crop sides
-        sourceWidth = mediaHeight * boxAspectRatio;
-        sourceX = (mediaWidth - sourceWidth) / 2;
-    } else {
-        // Media is taller - crop top/bottom
-        sourceHeight = mediaWidth / boxAspectRatio;
-        sourceY = (mediaHeight - sourceHeight) / 2;
-    }
-
-    return { sourceX, sourceY, sourceWidth, sourceHeight };
-};
-
 export const getViewportSize = () => {
     let vw = Math.max(
         document.documentElement.clientWidth || 0,

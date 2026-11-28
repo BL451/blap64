@@ -179,16 +179,6 @@ export default class Router {
             return;
         }
 
-        if (this.inPlace && this.inPlace(path)) {
-            this.path = path;
-            if (window.location.hash !== '#' + path) {
-                window.location.hash = '#' + path;
-            }
-            updateBreadcrumb(path);
-            updateMetaTags(path);
-            return;
-        }
-
         // Check for skipAnimations URL parameter
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.get('skipAnimations') === 'true' && !options.hasOwnProperty('skipAnimations')) {
@@ -206,6 +196,7 @@ export default class Router {
     if (!route) {
         // Find the 404 route and render it directly
         const notFoundRoute = this.routes.find(r => r.path === "/oops");
+        this.currentRoute = null;
         if (notFoundRoute) {
             this.is_navigating = true;
             document.getElementById("app").style.opacity = 0;
@@ -219,6 +210,10 @@ export default class Router {
         }
         return;
     } else {
+        if (this.currentRoute && this.currentRoute.view === route.view) {
+            options.instant = true;
+        }
+        this.currentRoute = route;
         this.is_navigating = true;
         // Fade out the main view
         if (!options.instant) {
@@ -236,7 +231,8 @@ export default class Router {
             // Update URL to match clean path
             const cleanPath = path.startsWith('/') ? path : '/' + path;
             if (window.location.hash !== '#' + cleanPath) {
-                window.location.hash = '#' + cleanPath;
+                if (options.replace) window.history.replaceState(null, '', '#' + cleanPath);
+                else window.location.hash = '#' + cleanPath;
             }
             // Add navigation options to route props
             const routeProps = route.props || {};

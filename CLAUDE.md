@@ -111,7 +111,6 @@ When creating navigation elements, match existing patterns:
 - **Progressive Enhancement**: Ensure graceful degradation
 
 ## Works Tree (Interactive)
-
 - **Plain HTML, no canvas**: `works-tree.js` (light-DOM Lit element) renders the tree, lenses, hover preview and mobile list as real HTML. Connectors are an SVG layer in the same coordinates as the absolutely positioned nodes. Corner brackets are CSS gradients (`.wt-lens`, `.wt-node::before`). Text is selectable, findable and screen-reader readable
 
 - **Route**: `#/interactive/works` (tree) and `#/interactive/works/:slug` (card). Legacy `#/interactive/live[/slug]` links are rewritten by `src/router/legacy-paths.js` using `history.replaceState`

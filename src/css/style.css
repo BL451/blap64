@@ -2918,7 +2918,6 @@ works-tree {
     gap: 10px;
 }
 
-.hud-brackets,
 .wt-lens,
 .wt-node::before {
     --l: 6px;
@@ -3045,12 +3044,17 @@ works-tree {
     transition: opacity 0.4s ease;
 }
 
-.dim {
+.wt-dim {
     opacity: 0.2;
 }
 
-.soft {
+.wt-soft {
     opacity: 0.45;
+}
+
+.wt-node.locked.wt-dim,
+.wt-node.locked.wt-soft {
+    opacity: 0.12;
 }
 
 .wt-node {
@@ -3217,7 +3221,7 @@ works-tree {
 }
 
 .wt-family.family {
-    margin: 18px 0;
+    margin: 9px 0;
 }
 
 .wt-spine {
