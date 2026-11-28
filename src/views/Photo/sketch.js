@@ -1,4 +1,5 @@
 import { getViewportSize, smoothFollow, loadGoogleFontSet, widthCheck, updateCursor, daysSince } from "../../utils";
+import { drawHudFrame, drawHudTitle, drawHudStatus, hudTitleWidth } from "../elements/hud-frame.js";
 import { photoCollections, findCollectionBySlug, getCollectionIndexBySlug, getNextCollection, getPreviousCollection } from "./photo-collections";
 
 export const sketch = function (p, options = {}) {
@@ -259,8 +260,8 @@ export const sketch = function (p, options = {}) {
             renderCollectionsPage();
         }
 
-        // Always render HUD decorations
-        renderHUDDecorations();
+        const titleText = mode === 'collections' ? 'PHOTO' : (currentCollection ? currentCollection.name : 'GALLERY');
+        renderHUDDecorations(titleText);
 
         // Update lightbox animation
         if (lightboxAnimating) {
@@ -277,8 +278,6 @@ export const sketch = function (p, options = {}) {
             }
         }
 
-        // Always render title
-        const titleText = mode === 'collections' ? 'PHOTO' : (currentCollection ? currentCollection.name : 'GALLERY');
         renderTitle(titleText);
 
         // Render lightbox if open (on top of everything including title)
@@ -651,22 +650,7 @@ export const sketch = function (p, options = {}) {
     }
 
     function renderTitle(title) {
-        const titleY = mobile ? 20 : 30;
-        const titleSize = mobile ? 20 : 32;
-
-        p.fill(255, 200);
-        p.noStroke();
-        p.textAlign(p.CENTER, p.TOP);
-        p.textFont('BPdotsSquareVF', { fontVariationSettings: `wght 900` });
-        p.textSize(titleSize);
-        p.text(title, p.width / 2, titleY);
-
-        // Underline decoration
-        const textWidth = p.textWidth(title);
-        p.stroke(255, 120);
-        p.strokeWeight(1);
-        p.line(p.width/2 - textWidth/2 - 8, titleY + titleSize + 8,
-               p.width/2 + textWidth/2 + 8, titleY + titleSize + 8);
+        drawHudTitle(p, title, mobile);
     }
 
     function renderCornerBrackets(x, y, w, h, cornerSize, alpha) {
@@ -692,42 +676,9 @@ export const sketch = function (p, options = {}) {
         });
     }
 
-    function renderHUDDecorations() {
-        const margin = mobile ? 10 : 40;
-        const cornerSize = mobile ? 20 : 30;
-        const alpha = 100;
-
-        p.stroke(255, alpha);
-        p.strokeWeight(1);
-        p.strokeCap(p.SQUARE);
-        p.noFill();
-
-        // Screen corners
-        const corners = [
-            [margin, margin], // top-left
-            [p.width - margin, margin], // top-right
-            [p.width - margin, p.height - margin], // bottom-right
-            [margin, p.height - margin] // bottom-left
-        ];
-
-        corners.forEach(([x, y], index) => {
-            const xDir = index === 0 || index === 3 ? 1 : -1;
-            const yDir = index === 0 || index === 1 ? 1 : -1;
-
-            p.line(x, y, x + xDir * cornerSize, y);
-            p.line(x, y, x, y + yDir * cornerSize);
-        });
-
-        // Status text
-        p.fill(255, alpha * 0.6);
-        p.noStroke();
-        p.textAlign(p.LEFT, p.TOP);
-        p.textFont('BPdotsSquareVF', { fontVariationSettings: `wght 900` });
-        p.textSize(mobile ? 8 : 11);
-        const step = mobile ? 10 : 13;
-        p.text("SYS: ACTIVE", margin + 0.5*cornerSize, margin + 1*step);
-        p.text("SOL: " + sols.toString(), margin + 0.5*cornerSize, margin + 2*step);
-        p.text("MODE: PHOTO", margin + 0.5*cornerSize, margin + 3*step);
+    function renderHUDDecorations(title) {
+        drawHudFrame(p, mobile, { titleWidth: hudTitleWidth(p, title, mobile) });
+        if (!mobile) drawHudStatus(p, ['SYS: ACTIVE', 'SOL: ' + sols, 'MODE: PHOTO']);
     }
 
     function handleCollectionsClick() {

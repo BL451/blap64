@@ -1839,31 +1839,6 @@ signal-wall {
     -webkit-user-select: none;
 }
 
-.reel-head {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 104px;
-    box-sizing: border-box;
-    display: flex;
-    align-items: flex-end;
-    padding: 0 48px 16px;
-}
-
-.reel-title h1 {
-    width: auto;
-    font-size: 28px;
-    margin: 0 0 6px;
-}
-
-.reel-title span {
-    font-family: "BPdotsSquareVF";
-    font-size: 13px;
-    letter-spacing: 0.08em;
-    color: #8f959b;
-}
-
 .reel-rows {
     display: flex;
     flex-direction: column;
@@ -1972,17 +1947,6 @@ signal-wall {
 
 .reel-still .reel-row::-webkit-scrollbar {
     display: none;
-}
-
-@media (max-width: 768px) {
-    .reel-head {
-        height: 96px;
-        padding: 0 32px 12px;
-    }
-
-    .reel-title h1 {
-        font-size: 22px;
-    }
 }
 
 .reel-viewer {
@@ -2757,7 +2721,7 @@ works-tree {
     pointer-events: none;
 }
 
-.wt-head {
+.hud-head {
     position: absolute;
     top: 0;
     left: 0;
@@ -2765,18 +2729,33 @@ works-tree {
     height: 76px;
     display: flex;
     justify-content: center;
+    align-items: flex-start;
     pointer-events: none;
 }
 
-.wt-head h1 {
+.hud-title {
     width: auto;
     margin: 20px 0 0;
     padding: 0 20px 8px;
     font-size: 28px;
     font-weight: 900;
+    line-height: 1;
+    text-align: center;
     color: rgba(255, 255, 255, 0.8);
     border-bottom: 1px solid rgba(255, 255, 255, 0.47);
     height: fit-content;
+}
+
+@media (max-width: 768px) {
+    .hud-head {
+        height: 44px;
+    }
+
+    .hud-title {
+        margin-top: 5px;
+        font-size: 18px;
+        padding-bottom: 6px;
+    }
 }
 
 .wt-scroll {
@@ -3102,16 +3081,6 @@ works-tree {
     font-size: 13px;
     line-height: 17px;
     color: #e6e6e6;
-}
-
-.wt-m .wt-head {
-    height: 44px;
-}
-
-.wt-m .wt-head h1 {
-    margin-top: 5px;
-    font-size: 18px;
-    padding-bottom: 6px;
 }
 
 .wt-m .wt-scroll {

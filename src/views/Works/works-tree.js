@@ -5,6 +5,7 @@ import { getLensSets, validateWorks } from "./works-graph.js";
 import { placeDesktop, mobileList, lineageLines, marksWidth, NODE } from "./tree-view-layout.js";
 import { works, pillars, intro } from "./works-data.js";
 import { pillarMark } from "./pillar-mark.js";
+import { hudFrameLines } from "../elements/hud-frame.js";
 import "./work-card.js";
 
 const ALL = 'all';
@@ -108,20 +109,7 @@ export class WorksTree extends LitElement {
 
     renderHud() {
         const { w, h } = this.size;
-        const m = this.mobile ? 10 : 40;
-        const c = this.mobile ? 20 : 30;
-        const count = this.mobile ? 3 : 5;
-        const lines = [];
-        [[m, m, 1, 1], [w - m, m, -1, 1], [w - m, h - m, -1, -1], [m, h - m, 1, -1]].forEach(([x, y, xd, yd]) => {
-            lines.push([x, y, x + xd * c, y], [x, y, x, y + yd * c]);
-        });
-        for (let i = 1; i < count; i++) {
-            const x = m + c + ((w - 2 * m - 2 * c) * i) / count;
-            lines.push([x, m, x, m + 6], [x, h - m, x, h - m - 6]);
-            if (this.mobile) continue;
-            const y = m + c + ((h - 2 * m - 2 * c) * i) / count;
-            lines.push([m, y, m + 6, y], [w - m, y, w - m - 6, y]);
-        }
+        const lines = hudFrameLines(w, h, this.mobile);
         const listed = works.filter((x) => !x.unlisted);
         return html`
             <svg class="wt-hud" viewBox="0 0 ${w} ${h}" aria-hidden="true">
@@ -311,7 +299,7 @@ export class WorksTree extends LitElement {
         return html`
             <div class="wt ${mobile ? 'wt-m' : ''} ${side ? 'wt-with-side' : ''} ${lit ? 'wt-lit' : ''}" style="--side-w:${side ? side.w : 0}px">
                 ${this.renderHud()}
-                <header class="wt-head"><h1>WORKS</h1></header>
+                <header class="hud-head wt-head"><h1 class="hud-title">WORKS</h1></header>
                 <div class="wt-scroll">
                     ${side ? nothing : html`
                         <div class="wt-top">

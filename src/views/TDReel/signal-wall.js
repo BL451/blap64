@@ -97,12 +97,7 @@ export class SignalWall extends LitElement {
         this.pendingKey = `${rows}|${Math.round(rowH)}|${this.size.w}|${this.loop}`;
         return html`
             <div class="reel ${this.reduced ? 'reel-still' : ''} ${!this.loop && !this.reduced ? 'reel-static' : ''}">
-                <header class="reel-head">
-                    <div class="reel-title">
-                        <h1>TOUCHDESIGNER REEL</h1>
-                        <span>${list.length} CLIPS · NEWEST FIRST</span>
-                    </div>
-                </header>
+                <header class="hud-head reel-head"><h1 class="hud-title">TOUCHDESIGNER REEL</h1></header>
                 <div class="reel-rows" style="--row-h:${rowH}px; --gap:${gap}px; --head-h:${this.mobile ? 96 : 104}px">
                     ${dealt.map((row, r) => html`
                         <div class="reel-row" data-row=${r}

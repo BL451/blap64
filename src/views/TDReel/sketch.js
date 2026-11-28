@@ -1,4 +1,6 @@
 import { getViewportSize, widthCheck } from "../../utils";
+import { drawHudFrame, drawHudStatus } from "../elements/hud-frame.js";
+import { clips } from "./reel-data.js";
 
 export const sketch = function (p) {
     let mobile = false;
@@ -23,20 +25,9 @@ export const sketch = function (p) {
     };
 
     function drawBrackets() {
-        const inset = 20;
-        const len = mobile ? 14 : 22;
-        p.stroke(230, 140);
-        p.strokeWeight(1);
-        p.noFill();
-        const w = p.width, h = p.height;
-        p.line(inset, inset, inset + len, inset);
-        p.line(inset, inset, inset, inset + len);
-        p.line(w - inset, inset, w - inset - len, inset);
-        p.line(w - inset, inset, w - inset, inset + len);
-        p.line(inset, h - inset, inset + len, h - inset);
-        p.line(inset, h - inset, inset, h - inset - len);
-        p.line(w - inset, h - inset, w - inset - len, h - inset);
-        p.line(w - inset, h - inset, w - inset, h - inset - len);
+        const title = document.querySelector('.reel-head .hud-title');
+        drawHudFrame(p, mobile, { titleWidth: title ? title.offsetWidth : 0 });
+        if (!mobile) drawHudStatus(p, ['SYS: NOMINAL', `CLIPS: ${clips.length}`, 'MODE: REEL']);
     }
 
     function drawScanLine() {
