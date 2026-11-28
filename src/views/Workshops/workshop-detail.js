@@ -2,7 +2,7 @@ import { LitElement, html, nothing } from "lit";
 import { widthCheck } from "../../utils";
 import { topics, workshops } from "./teaching-data.js";
 import { workshopNeighbors } from "./teaching.js";
-import { focusFirst, trapTab } from "../elements/dialog-focus.js";
+import { trapTab } from "../elements/dialog-focus.js";
 
 const EMAIL = 'null@blap64.com';
 const FADE_MS = 300;
@@ -47,7 +47,8 @@ export class WorkshopDetail extends LitElement {
     }
 
     firstUpdated() {
-        focusFirst(this.querySelector('.wd-panel'), '.wd-close');
+        const panel = this.querySelector('.wd-panel');
+        if (panel) panel.focus({ preventScroll: true });
     }
 
     willUpdate(changed) {
@@ -135,7 +136,7 @@ export class WorkshopDetail extends LitElement {
         const shots = images.filter((i) => i.src);
         return html`
             <div class="wd-backdrop" @click=${(e) => { if (e.target === e.currentTarget) this.close(); }}>
-                <article class="wd-panel" role="dialog" aria-modal="true" aria-labelledby="wd-title">
+                <article class="wd-panel hud-frame" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="wd-title">
                     <header class="wd-head">
                         <div class="wd-meta">
                             <span class="ws-topic"><i style="background:${rgb(t.color)}"></i>${t.label.toUpperCase()}</span>
@@ -147,7 +148,7 @@ export class WorkshopDetail extends LitElement {
                             <button class="wd-step" @click=${() => this.go(prev.slug)}><b>←</b><span>${prev.title}</span></button>
                             <button class="wd-step wd-step-next" @click=${() => this.go(next.slug)}><span>${next.title}</span><b>→</b></button>
                         </nav>
-                        <button class="wd-close" aria-label="Close" @click=${() => this.close()}>×</button>
+                        <button class="x-btn wd-close" aria-label="Close" @click=${() => this.close()}></button>
                     </header>
 
                     ${images.length ? html`
@@ -204,7 +205,7 @@ export class WorkshopDetail extends LitElement {
                     <div class="wd-lightbox" @click=${(e) => { if (e.target === e.currentTarget) this.lightbox = null; }}>
                         <img src=${shots[this.lightbox].src} alt=${shots[this.lightbox].alt || ''}>
                         ${shots[this.lightbox].caption ? html`<span>${shots[this.lightbox].caption}</span>` : nothing}
-                        <button class="wd-close" aria-label="Close photo" @click=${() => { this.lightbox = null; }}>×</button>
+                        <button class="x-btn wd-close" aria-label="Close photo" @click=${() => { this.lightbox = null; }}></button>
                     </div>
                 ` : nothing}
             </div>

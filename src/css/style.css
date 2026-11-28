@@ -1,3 +1,22 @@
+:root {
+    --c-bg: #171717;
+    --c-surface: #1b1b1b;
+    --c-control: rgba(50, 50, 50, 0.85);
+    --c-text: #e6e6e6;
+    --c-text-strong: #fafafa;
+    --c-text-dim: #9aa0a6;
+    --c-line: #2c2c2c;
+    --c-line-strong: rgba(230, 230, 230, 0.6);
+    --c-accent: #4a90e2;
+    --c-accent-hover: #74a0e6;
+    --c-amber: #faa000;
+    --c-contact: #d2691e;
+    --c-contact-hover: #f5be07;
+    --fade-in: 0.15s;
+    --fade-out: 0.4s;
+    --overlay-fade: 0.3s;
+}
+
 /* I am the least experienced with organizing CSS styles so this file is currently a mess :) */
 
 @font-face {
@@ -890,24 +909,9 @@ body.lightbox-active .breadcrumb-nav {
 }
 
 .contact-popup-close {
-    background: none;
-    border: none;
-    font-size: 28px;
-    color: #b0b0b0;
-    cursor: pointer;
-    padding: 0;
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 4px;
-    transition: all 0.2s ease;
-}
-
-.contact-popup-close:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fafafa;
+    --x-size: 32px;
+    --x-hover: #f5be07;
+    flex-shrink: 0;
 }
 
 .contact-popup-content {
@@ -2055,31 +2059,6 @@ signal-wall {
     background: #000;
 }
 
-.rv-frame::before,
-.rv-frame::after {
-    content: '';
-    position: absolute;
-    width: 14px;
-    height: 14px;
-    border: 2px solid #4a90e2;
-    z-index: 2;
-    pointer-events: none;
-}
-
-.rv-frame::before {
-    top: -6px;
-    left: -6px;
-    border-right: none;
-    border-bottom: none;
-}
-
-.rv-frame::after {
-    bottom: -6px;
-    right: -6px;
-    border-left: none;
-    border-top: none;
-}
-
 .rv-video {
     position: absolute;
     inset: 0;
@@ -2164,19 +2143,6 @@ signal-wall {
     position: absolute;
     top: 20px;
     right: 24px;
-    width: 40px;
-    height: 40px;
-    background: none;
-    border: 1px solid #444;
-    color: #e6e6e6;
-    font-size: 22px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.rv-close:hover {
-    border-color: #4a90e2;
-    color: #4a90e2;
 }
 
 .reel-feed {
@@ -2204,8 +2170,7 @@ signal-wall {
     aspect-ratio: auto !important;
 }
 
-.reel-feed .rv-frame::before,
-.reel-feed .rv-frame::after {
+.reel-feed .rv-frame.hud-corners::after {
     display: none;
 }
 
@@ -2255,13 +2220,7 @@ signal-wall {
     right: 14px;
     bottom: 18px;
     z-index: 4;
-    width: 44px;
-    height: 44px;
-    background: rgba(0, 0, 0, 0.5);
-    border: 1px solid #555;
-    color: #fff;
-    font-size: 22px;
-    line-height: 1;
+    --x-size: 44px;
 }
 
 @keyframes reel-fade-in {
@@ -2347,30 +2306,6 @@ signal-wall {
     box-sizing: border-box;
 }
 
-.wd-panel::before,
-.wd-panel::after {
-    content: '';
-    position: absolute;
-    width: 16px;
-    height: 16px;
-    border: 2px solid #4a90e2;
-    pointer-events: none;
-}
-
-.wd-panel::before {
-    top: -6px;
-    left: -6px;
-    border-right: none;
-    border-bottom: none;
-}
-
-.wd-panel::after {
-    bottom: -6px;
-    right: -6px;
-    border-left: none;
-    border-top: none;
-}
-
 .wd-meta {
     display: flex;
     align-items: center;
@@ -2449,19 +2384,6 @@ signal-wall {
     position: absolute;
     top: 20px;
     right: 20px;
-    width: 40px;
-    height: 40px;
-    background: none;
-    border: 1px solid #444;
-    color: #e6e6e6;
-    font-size: 22px;
-    line-height: 1;
-    cursor: pointer;
-}
-
-.wd-close:hover {
-    border-color: #4a90e2;
-    color: #4a90e2;
 }
 
 .wd-gallery {
@@ -2727,8 +2649,11 @@ signal-wall {
         min-height: 100%;
     }
 
-    .wd-panel::before,
-    .wd-panel::after {
+    .wd-panel.hud-frame {
+        border: none;
+    }
+
+    .wd-panel.hud-frame::after {
         display: none;
     }
 
@@ -2751,10 +2676,8 @@ signal-wall {
         top: auto;
         bottom: 18px;
         right: 14px;
-        width: 44px;
-        height: 44px;
         z-index: 2;
-        background: rgba(0, 0, 0, 0.6);
+        --x-size: 44px;
     }
 
     .wd-shot {
@@ -3335,21 +3258,29 @@ works-tree {
 
 .wc-panel {
     position: relative;
+    display: flex;
+    flex-direction: column;
     width: min(1100px, 100%);
-    max-height: calc(100% - 70px);
-    overflow-y: auto;
-    scrollbar-width: none;
-    background: #171717;
-    border: 1px solid rgba(230, 230, 230, 0.35);
-    padding: 22px 28px 26px;
+    height: min(780px, calc(100vh - 130px));
+    background: var(--c-bg);
+    padding: 22px 28px 0;
     box-sizing: border-box;
 }
 
-.wc-panel::-webkit-scrollbar {
+.wc-content {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-bottom: 24px;
+}
+
+.wc-content::-webkit-scrollbar {
     display: none;
 }
 
 .wc-gallery {
+    flex-shrink: 0;
     display: flex;
     gap: 6px;
     overflow-x: auto;
@@ -3564,10 +3495,22 @@ works-tree {
 
     .wc-panel {
         width: 100%;
-        max-height: none;
+        height: auto;
         flex: 1;
+        min-height: 0;
+        overflow-y: auto;
         border: none;
         padding: 16px 16px 24px;
+    }
+
+    .wc-panel.hud-frame::after {
+        display: none;
+    }
+
+    .wc-content {
+        flex: none;
+        overflow: visible;
+        padding-bottom: 0;
     }
 
     .wc-gallery {
@@ -3620,6 +3563,114 @@ works-tree {
         display: block;
         position: absolute;
         right: 14px;
-        font-size: 18px;
+        --x-size: 35px;
+        --x-border: rgb(230, 230, 230);
+        border-width: 2px;
     }
+}
+
+:where(.x-btn) {
+    position: relative;
+}
+
+.x-btn {
+    --x-size: 40px;
+    --x-border: rgb(200, 200, 200);
+    --x-line: rgb(230, 230, 230);
+    --x-hover: var(--c-accent);
+    width: var(--x-size);
+    height: var(--x-size);
+    padding: 0;
+    background: var(--c-control);
+    border: 1px solid var(--x-border);
+    color: transparent;
+    font-size: 0;
+    cursor: pointer;
+    transition: border-color var(--fade-in) ease, background-color var(--fade-in) ease;
+}
+
+.x-btn::before,
+.x-btn::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 50%;
+    height: 2px;
+    background: var(--x-line);
+    transition: background-color var(--fade-in) ease;
+}
+
+.x-btn::before {
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.x-btn::after {
+    transform: translate(-50%, -50%) rotate(-45deg);
+}
+
+.x-btn:hover,
+.x-btn:focus-visible {
+    border-color: var(--x-hover);
+    background-color: rgba(70, 70, 70, 0.9);
+    outline: none;
+}
+
+.x-btn:hover::before,
+.x-btn:hover::after,
+.x-btn:focus-visible::before,
+.x-btn:focus-visible::after {
+    background: var(--x-hover);
+}
+
+.hud-frame,
+.hud-corners {
+    --frame-c: rgba(230, 230, 230, 0.6);
+    --frame-len: 18px;
+    --frame-gap: 6px;
+    position: relative;
+}
+
+.hud-frame {
+    border: 2px solid rgb(230, 230, 230);
+}
+
+.hud-frame::after,
+.hud-corners::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--frame-gap) - 2px);
+    pointer-events: none;
+    z-index: 2;
+    --t: 1.5px;
+    background-image:
+        linear-gradient(var(--frame-c), var(--frame-c)), linear-gradient(var(--frame-c), var(--frame-c)),
+        linear-gradient(var(--frame-c), var(--frame-c)), linear-gradient(var(--frame-c), var(--frame-c)),
+        linear-gradient(var(--frame-c), var(--frame-c)), linear-gradient(var(--frame-c), var(--frame-c)),
+        linear-gradient(var(--frame-c), var(--frame-c)), linear-gradient(var(--frame-c), var(--frame-c));
+    background-repeat: no-repeat;
+    background-size:
+        var(--frame-len) var(--t), var(--t) var(--frame-len),
+        var(--frame-len) var(--t), var(--t) var(--frame-len),
+        var(--frame-len) var(--t), var(--t) var(--frame-len),
+        var(--frame-len) var(--t), var(--t) var(--frame-len);
+    background-position:
+        top left, top left,
+        top right, top right,
+        bottom left, bottom left,
+        bottom right, bottom right;
+}
+
+.hud-corners::after {
+    inset: calc(-1 * var(--frame-gap));
+}
+
+.hud-corners.accent {
+    --frame-c: var(--c-accent);
+    --frame-len: 14px;
+}
+
+.wc-panel:focus,
+.wd-panel:focus {
+    outline: none;
 }

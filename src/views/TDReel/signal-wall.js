@@ -155,7 +155,7 @@ export class SignalWall extends LitElement {
                         ${c.description ? html`<p>${c.description}</p>` : nothing}
                     </div>
                 </div>
-                <button class="rf-close" aria-label="Close" @pointerdown=${(e) => e.stopPropagation()} @click=${() => this.closeViewer()}>×</button>
+                <button class="x-btn rf-close" aria-label="Close" @pointerdown=${(e) => e.stopPropagation()} @click=${() => this.closeViewer()}></button>
             </div>
         `;
     }
@@ -227,7 +227,7 @@ export class SignalWall extends LitElement {
                         </button>
                     `)}
                 </aside>
-                <button class="rv-close" aria-label="Close" @click=${() => this.closeViewer()}>×</button>
+                <button class="x-btn rv-close" aria-label="Close" @click=${() => this.closeViewer()}></button>
             </div>
         `;
     }
@@ -236,7 +236,7 @@ export class SignalWall extends LitElement {
         const full = fullClipUrl(c);
         return html`
             <div class="rv-stage">
-                <div class="rv-frame" style="aspect-ratio:${RATIO[c.aspect]}">
+                <div class="rv-frame hud-corners accent" style="aspect-ratio:${RATIO[c.aspect]}">
                     <video class="rv-video rv-preview" .muted=${false} playsinline loop autoplay poster=${posterOf(c)} src=${previewOf(c)}
                         @timeupdate=${(e) => this.progress(e)}></video>
                     ${full ? html`<video class="rv-video rv-full" .muted=${true} playsinline loop preload="auto" src=${full}

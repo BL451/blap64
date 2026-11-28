@@ -60,7 +60,8 @@ export class WorkCard extends LitElement {
     }
 
     firstUpdated() {
-        focusFirst(this.querySelector('.wc-backdrop'), '.wc-close, .wc-nav-close');
+        const panel = this.querySelector('.wc-panel');
+        if (panel) panel.focus({ preventScroll: true });
     }
 
     willUpdate(changed) {
@@ -140,11 +141,16 @@ export class WorkCard extends LitElement {
         });
         if (changed.has('lightbox')) {
             if (this.lightbox !== null && changed.get('lightbox') === null) focusFirst(this.querySelector('.wc-lightbox'), '.wd-close');
-            if (this.lightbox === null && changed.get('lightbox') !== null && changed.get('lightbox') !== undefined) focusFirst(this.querySelector('.wc-backdrop'), '.wc-close, .wc-nav-close');
+            if (this.lightbox === null && changed.get('lightbox') !== null && changed.get('lightbox') !== undefined) {
+                const panel = this.querySelector('.wc-panel');
+                if (panel) panel.focus({ preventScroll: true });
+            }
         }
         if (changed.has('slug') && changed.get('slug') !== undefined) {
             const panel = this.querySelector('.wc-panel');
             if (panel) panel.scrollTop = 0;
+            const content = this.querySelector('.wc-content');
+            if (content) content.scrollTop = 0;
             const gallery = this.querySelector('.wc-gallery');
             if (gallery) gallery.scrollLeft = 0;
         }
@@ -187,7 +193,7 @@ export class WorkCard extends LitElement {
                         <button class="wc-arrow" aria-label="Next" @click=${() => step(1)}>▶</button>
                     </div>
                 ` : nothing}
-                <button class="wd-close" aria-label="Close" @click=${() => { this.lightbox = null; }}>×</button>
+                <button class="x-btn wd-close" aria-label="Close" @click=${() => { this.lightbox = null; }}></button>
             </div>
         `;
     }
@@ -209,8 +215,9 @@ export class WorkCard extends LitElement {
         const media = w.images || [];
         return html`
             <div class="wc-backdrop" @click=${(e) => { if (e.target === e.currentTarget) this.close(); }}>
-                <article class="wc-panel" role="dialog" aria-modal="true" aria-labelledby="wc-title">
+                <article class="wc-panel hud-frame" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="wc-title">
                     ${media.length ? html`<div class="wc-gallery">${media.map((m, i) => this.renderMedia(w, m, i))}</div>` : nothing}
+                    <div class="wc-content">
                     <header class="wc-head">
                         <h2 id="wc-title">${w.name}</h2>
                         ${DELIVERY[w.delivery] ? html`<span class="wc-badge">${DELIVERY[w.delivery]}</span>` : nothing}
@@ -228,13 +235,14 @@ export class WorkCard extends LitElement {
                             `)}</dd>` : nothing}
                         </dl>
                     </div>
-                    <button class="wd-close wc-close" aria-label="Close" @click=${() => this.close()}>×</button>
+                    </div>
+                    <button class="x-btn wd-close wc-close" aria-label="Close" @click=${() => this.close()}></button>
                 </article>
                 <div class="wc-nav wc-card-nav">
                     <button class="wc-arrow" aria-label="Previous work" @click=${() => this.go(getNeighbor(works, w.slug, -1))}>◀</button>
                     ${index >= 0 ? html`<span class="wc-count">${index + 1} / ${treeOrder.length}</span>` : nothing}
                     <button class="wc-arrow" aria-label="Next work" @click=${() => this.go(getNeighbor(works, w.slug, 1))}>▶</button>
-                    <button class="wc-arrow wc-nav-close" aria-label="Close" @click=${() => this.close()}>×</button>
+                    <button class="x-btn wc-nav-close" aria-label="Close" @click=${() => this.close()}></button>
                 </div>
                 ${this.lightbox !== null ? this.renderLightbox(w) : nothing}
             </div>

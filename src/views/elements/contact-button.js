@@ -76,7 +76,7 @@ export const createContactButton = () => {
             <div id="contact-popup" class="contact-popup">
                 <div class="contact-popup-header">
                     <h2>CONTACT & SERVICES</h2>
-                    <button class="contact-popup-close" @click=${toggleContactPopup}>×</button>
+                    <button class="x-btn contact-popup-close" aria-label="Close" @click=${toggleContactPopup}></button>
                 </div>
                 <div class="contact-popup-content">
                     ${contactConfig.map(section => html`
