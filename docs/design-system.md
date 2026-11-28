@@ -138,6 +138,7 @@ Brackets are drawn with background gradients or pseudo-elements, never images. A
 | Close | `.x-btn` | Square (`--x-size`, default 40 px), `--c-control` fill, 1 px light border, X drawn with two 2 px CSS lines (always centred); hover turns border and X accent. Never use a "×" text glyph |
 | Arrow (prev/next) | `.wc-arrow` | 35 px square, `rgba(23,23,23,.78)` fill, 2 px light border, ◀ ▶ |
 | Toggle | `.cv-toggle-button` | Bordered, BPdots 16 px; active = accent text + two-corner brackets |
+| Format cell | `.ws-formats span` | Information, not a control: BPdots 700 15 px (13 mobile) caps, white text on `rgba(accent, .1)` fill, 3 px accent left edge, no border. Keep it visibly heavier than the chips that follow it |
 | Filter chip | `.ws-chip` | BPdots 13 px caps, 1 px border, optional 8 px colour square; `.on` = accent border, white text; must set `aria-pressed` |
 | Filter lens (Works) | `.wt-lens` | Four-corner brackets in the pillar colour when on |
 

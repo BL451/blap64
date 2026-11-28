@@ -1388,7 +1388,6 @@ body.contact-active .contact-popup {
 }
 
 .ws-sec-h span,
-.ws-formats span,
 .ws-chip,
 .ws-spec dt,
 .ws-topic,
@@ -1479,7 +1478,6 @@ body.contact-active .contact-popup {
     color: #a5abb1;
 }
 
-.ws-formats,
 .ws-chips {
     display: flex;
     flex-wrap: wrap;
@@ -1487,15 +1485,22 @@ body.contact-active .contact-popup {
     margin-bottom: 14px;
 }
 
-.ws-formats span {
-    border: 1px solid #3a3a3a;
-    padding: 7px 10px 6px;
-    color: #d6d6d6;
+.ws-formats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 26px;
 }
 
-.ws-page.speaking .ws-formats span {
-    border-color: rgba(250, 160, 0, 0.5);
-    color: #faa000;
+.ws-formats span {
+    font-family: "BPdotsSquareVF";
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.06em;
+    color: var(--c-text-strong);
+    background: rgba(var(--ws-accent-rgb), 0.1);
+    border-left: 3px solid var(--ws-accent);
+    padding: 11px 16px 10px 13px;
 }
 
 .ws-chip {
@@ -1772,8 +1777,17 @@ body.contact-active .contact-popup {
         font-size: 20px;
     }
 
+    .ws-formats {
+        gap: 8px;
+        margin-bottom: 20px;
+    }
+
+    .ws-formats span {
+        font-size: 13px;
+        padding: 9px 12px 8px 10px;
+    }
+
     .ws-sec-h span,
-    .ws-formats span,
     .ws-chip,
     .ws-spec dt,
     .ws-topic,
