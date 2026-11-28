@@ -212,43 +212,6 @@ export const workshops = [
         ],
     },
     {
-        slug: 'synthetic-worlds',
-        title: 'Synthetic Worlds',
-        topic: 'ai',
-        level: 1,
-        length: 'Multi-session',
-        format: 'In person',
-        groupSize: '6–20',
-        oneLiner: 'Generative AI workflows for images and video, prompting for worldbuilding, spotting AI-made content and weighing its ethics. Ends in a narrative worldbuilding collection.',
-        ranAt: 'soft_launch · May 2026',
-        description: [
-            'Placeholder: the full description from the ticketing page.',
-            'Placeholder: a second paragraph on the approach and what makes it hands-on.',
-        ],
-        outcomes: [
-            'Placeholder: a concrete thing participants leave with.',
-            'Placeholder: a skill they can use right away.',
-            'Placeholder: where they can take it next.',
-        ],
-        audience: 'Placeholder: who this is for.',
-        prerequisites: 'Placeholder: what participants should know beforehand.',
-        formats: [
-            { label: 'Course', length: 'Multi-session', note: 'Placeholder: how this format runs.' },
-        ],
-        outline: [
-            { title: 'Session 1', detail: 'Placeholder: what this session covers.' },
-            { title: 'Session 2', detail: 'Placeholder: what this session covers.' },
-            { title: 'Session 3', detail: 'Placeholder: what this session covers.' },
-        ],
-        bring: ['Placeholder: laptop with TouchDesigner installed', 'Placeholder: headphones'],
-        hostProvides: ['Placeholder: projector or large screen', 'Placeholder: tables and power for every participant', 'Placeholder: reliable Wi-Fi'],
-        images: [
-            { placeholder: true, caption: 'Placeholder: photo from a past session' },
-            { placeholder: true, caption: 'Placeholder: participant work' },
-            { placeholder: true, caption: 'Placeholder: setup or room' },
-        ],
-    },
-    {
         slug: 'internet-canvas',
         title: 'Internet Canvas',
         topic: 'code',

@@ -36,8 +36,8 @@ test('validateTeaching flags bad references', () => {
 test('real teaching data validates', () => {
   assert.deepEqual(validateTeaching(data), []);
   assert.equal(data.track, undefined);
-  assert.equal(data.workshops.length, 8);
-  assert.ok(!data.workshops.some(w => /fermentation/i.test(w.title)));
+  assert.equal(data.workshops.length, 7);
+  assert.ok(!data.workshops.some(w => /fermentation|synthetic worlds/i.test(w.title)));
 });
 test('todayISO uses local date', () => {
   assert.equal(todayISO(new Date(2027, 0, 5, 23, 30)), '2027-01-05');
