@@ -1,0 +1,271 @@
+# blap64 Design System
+
+The visual and interaction rules for blap64.com. Read this before building or changing any UI. When you add a new pattern, or change one listed here, update this file in the same commit.
+
+Shared CSS lives in `src/css/style.css`. Design tokens are at the top (`:root`), and shared primitives (`.x-btn`, `.hud-frame`, `.hud-corners`) are at the bottom.
+
+---
+
+## 1. Principles
+
+1. **HUD, not chrome.** The site reads as a technical heads-up display: thin lines, corner brackets, dotted display type, small status labels, dark ground. No gradients for decoration, no rounded corners, no drop shadows, no glassy blur except where it already exists.
+2. **Dark and quiet, with one accent at a time.** Content sits on `#171717`. Blue is the default accent. A section may switch to its own accent (amber for Speaking), but never mix accents inside one component.
+3. **Real text for content, canvas for play.**
+   - Pages people read, search or copy from use HTML/Lit: Works, Workshops, Speaking, About, the Reel's text, and all detail cards.
+   - p5.js is for pages that are genuinely visual or interactive (Home, the Interactive hub, Photo, Links, sketches) and for decorative backgrounds.
+   - Don't hand-build text layout, scrolling or hit-testing on a canvas when HTML can do it.
+4. **Consistency beats novelty.** Before inventing a button, card, frame or overlay, reuse one from this document.
+5. **Mobile is a first-class layout, not a shrunk desktop.** Design both at the same time. Mobile gets direct touch, no hover-only information, close buttons in thumb reach, and native scrolling.
+6. **Calm motion.** Things fade in quickly and out slowly. Nothing snaps except state you directly control (drag, scrub).
+
+---
+
+## 2. Choosing HTML or p5
+
+| Use HTML (Lit) when… | Use p5 when… |
+|---|---|
+| The page is mostly text, lists, cards or forms | The interaction *is* the content (drag, physics, generative visuals) |
+| People will want to select, copy, Cmd+F or share it | Text is a few labels on an animated scene |
+| It needs accessibility (screen readers, keyboard) | It's a decorative background behind HTML |
+
+HTML views are light-DOM Lit elements (`createRenderRoot() { return this; }`) so global CSS applies. Examples: `works-tree.js`, `work-card.js`, `workshop-detail.js`, `signal-wall.js`.
+
+p5 sketches are registered in `src/views/elements/p5-element.js`. They must implement `cleanupSketch()` and check `window.contactPopupOpen` before handling input (see §11).
+
+---
+
+## 3. Colour
+
+Use the tokens in `:root`. In new code, write `var(--c-…)`, not hex literals.
+
+| Token | Value | Use |
+|---|---|---|
+| `--c-bg` | `#171717` | Page and panel background (`rgb(23,23,23)` in p5) |
+| `--c-surface` | `#1b1b1b` | Cards sitting on the background |
+| `--c-control` | `rgba(50,50,50,.85)` | Background of small controls such as the close button |
+| `--c-text` | `#e6e6e6` | Default text and HUD strokes (`230` in p5) |
+| `--c-text-strong` | `#fafafa` | Headings and lead paragraphs |
+| `--c-text-dim` | `#9aa0a6` | Labels, metadata, secondary text |
+| `--c-line` | `#2c2c2c` | Dividers, card borders, list rules |
+| `--c-line-strong` | `rgba(230,230,230,.6)` | Frame brackets, emphasised outlines |
+| `--c-accent` | `#4a90e2` | Default accent: links, active states, focus, primary buttons (`74,144,230` in p5) |
+| `--c-accent-hover` | `#74a0e6` | Accent hover |
+| `--c-amber` | `#faa000` | Speaking section accent, warnings ("LOADING FULL CLIP") |
+| `--c-contact` / `--c-contact-hover` | `#d2691e` / `#f5be07` | Contact button and popup only |
+
+**Section accents.** A view sets `--ws-accent` / `--accent` and its components read that variable. Workshops is blue and Speaking is amber. To add a section accent, define the variable on the view root. Don't recolour components one by one.
+
+**Category colours** (pillars, workshop topics) live in the data files (`works-data.js` `pillars`, `teaching-data.js` `topics`) and are shown only as small square marks (`.pm`, `.ws-topic i`). They never become text or background colours for whole components.
+
+**Opacity for hierarchy.** Dimmed or inactive states use opacity, not new greys:
+- lens/hover dim `0.2`;
+- soft hover dim `0.45`;
+- locked items `0.35`;
+- inactive filter `0.5`.
+
+---
+
+## 4. Typography
+
+| Family | Role |
+|---|---|
+| **BPdotsSquareVF** | Display and UI: titles, headings, labels, buttons, chips, counters, breadcrumb, HUD readouts. Almost always UPPERCASE. |
+| **ZxGamut** | Prose: descriptions, lead paragraphs, list items, metadata values. Sentence case. |
+
+`FunnelDisplay` is loaded but unused. `CreatoDisplay` is used only by one legacy web sketch. Don't use either in new UI.
+
+Scale (desktop / mobile, in px):
+
+| Use | Size | Font | Notes |
+|---|---|---|---|
+| Page title | 28–40 / 22–30 | BPdots 800–900 | `WORKS`, `WORKSHOPS`, `TOUCHDESIGNER REEL` |
+| Panel title | 30–36 / 22–26 | BPdots 800 | Detail cards |
+| Section heading | 22–26 / 18–20 | BPdots 800 | With a 1 px accent underline rule (`.ws-sec-h`) |
+| Item title | 17–19 / 15–17 | BPdots 800–900 | Cards, nodes, list items |
+| Button / toggle | 15–16 / 13–15 | BPdots 600 | |
+| Label / chip / meta | 12–13 / 11–12 | BPdots 600–700, `letter-spacing: .06–.08em` | Never below 11 px |
+| Lead paragraph | 17–19 / 15–16 | ZxGamut 400 | `--c-text-strong`, max ~760 px wide |
+| Body | 15–16 / 14–15 | ZxGamut 400, line-height 1.45–1.55 | |
+| Small body | 13–14 | ZxGamut | Captions and "taught at" lines only |
+
+Rules:
+- Prefer `px` for new HTML views. The older About page uses `vmin`, which gets too small on wide, short windows, so don't copy it.
+- Labels go in BPdots caps. Anything someone reads as a sentence goes in ZxGamut.
+- Counters use BPdots 600 at 16 px, e.g. `2 / 13`.
+
+---
+
+## 5. Layout and spacing
+
+**Breakpoints**
+- **Mobile: ≤ 768 px.** CSS uses `@media (max-width: 768px)`, and JS uses `widthCheck(w)` from `utils.js`, which returns true for `w <= 768`. Keep them in sync.
+- **Wide: ≥ 1200 px.** Two-column layouts switch on here (the Works side column, the Workshops/Speaking columns).
+
+**Full-viewport views.** Each page is a `position: fixed; inset: 0` root with its own scroll container(s). The page body never scrolls. Hide scrollbars (`scrollbar-width: none` plus the `::-webkit-scrollbar` rule).
+- In two-column views, each column scrolls on its own. A column that fits on screen stays still.
+
+**Corner chrome is always present.** The page must leave room for it:
+- the breadcrumb sits bottom-left (20 px inset, 8 px on mobile);
+- the contact `!` and links chain sit bottom-right;
+- give scrolling content at least 90–120 px of bottom padding so the last item clears them.
+
+**Widths and padding**
+- Content max width: 1100 px for panels and cards, up to 1640 px for wide two-column pages.
+- Page side padding is 48–60 px on desktop and 16 px on mobile. The HUD decoration inset is 40 px desktop and 10–20 px mobile.
+- Section gap is 44–52 px. Gaps inside a component are 8–18 px.
+- Grids use `repeat(auto-fill, minmax(260–300px, 1fr))`, and go to one column on mobile.
+- No horizontal page scroll at 375 px, ever. Check `document.documentElement.scrollWidth <= innerWidth`.
+
+---
+
+## 6. HUD primitives
+
+### Corner brackets
+Brackets are the site's signature. Two forms, each with one meaning:
+
+| Form | Meaning | How |
+|---|---|---|
+| **Four corners** | A *thing*: panel, node, frame, filter button | `.hud-frame` (2 px light border + 4 corners 18 px, 6 px outside); `.hud-corners` (corners only; add `.accent` for blue); nodes and lenses use the same gradient technique with an 8 px or 6 px length |
+| **Two diagonal corners** (top-left + bottom-right) | The *active choice* in a toggle group | `.cv-toggle-button.active` (About CV/Resume, Workshops/Speaking) |
+
+Brackets are drawn with background gradients or pseudo-elements, never images. A framed element must not have `overflow: hidden/auto` on the same box, or the outside corners get clipped. Put the scrolling inside a child (see `.wc-panel` > `.wc-content`).
+
+### Buttons
+| Component | Class | Look |
+|---|---|---|
+| Primary action | `.ws-btn` | BPdots 15 px, 1 px accent border, accent text, 12% accent fill; 28% on hover |
+| Secondary action | `.ws-btn.wd-ghost` | Same shape, grey border, light text, no fill |
+| Close | `.x-btn` | Square (`--x-size`, default 40 px), `--c-control` fill, 1 px light border, X drawn with two 2 px CSS lines (always centred); hover turns border and X accent. Never use a "×" text glyph |
+| Arrow (prev/next) | `.wc-arrow` | 35 px square, `rgba(23,23,23,.78)` fill, 2 px light border, ◀ ▶ |
+| Toggle | `.cv-toggle-button` | Bordered, BPdots 16 px; active = accent text + two-corner brackets |
+| Filter chip | `.ws-chip` | BPdots 13 px caps, 1 px border, optional 8 px colour square; `.on` = accent border, white text; must set `aria-pressed` |
+| Filter lens (Works) | `.wt-lens` | Four-corner brackets in the pillar colour when on |
+
+All buttons are `<button>` or `<a>`, never clickable `<div>`s, except whole cards, which get `role="link" tabindex="0"` and Enter handling.
+
+### Marks and chips
+- **Pillar mark** (`pillarMark()` in `src/views/Works/pillar-mark.js`): a coloured square with a dark BPdots glyph. Use `aria-hidden="true"`, because the name is shown next to it.
+- **Level dots**: `●●○` in the accent, with the empty dots at 25% opacity, plus `title="Level N of 3"`.
+- **Labelled spec cells** (`.ws-spec`): bordered grid cells with a small dim BPdots label above a ZxGamut value.
+
+### Section header
+`.ws-sec-h`: heading on the left, small dim caps label on the right, and a 1 px accent rule underneath.
+
+### Lists of history
+Use a `<dl>` grid with the year in a narrow BPdots column and the entry in ZxGamut, bold title first and the rest dimmed (`.ws-hist`, `.cv-grid--years`).
+
+---
+
+## 7. Overlays and dialogs
+
+Every detail view (Works card, workshop detail, reel viewer and phone feed, lightboxes, contact popup) follows the same contract.
+
+**Structure**
+- A backdrop (`rgba(0,0,0,.82–.92)`) holds a panel. Desktop panels use `.hud-frame` and a top-right `.x-btn`.
+- On mobile, panels go full-screen with no frame. The close button moves to the bottom right (44 px or 35 px) next to any prev/next controls.
+- Detail cards keep a **fixed size** on desktop (Works: `min(1100px,100%) × min(780px, 100vh-130px)`) so flipping between items doesn't jump. Long content scrolls inside.
+
+**Behaviour**
+- Fade 300 ms in (`reel-fade-in` keyframes) and out (add `.closing`, then remove the overlay after 300 ms).
+- On open:
+  - hide `#links-container` and `#contact-container`;
+  - hide `#breadcrumb-container` on mobile only (remember that you hid it);
+  - set `meta[name=theme-color]` to `#000000`.
+- On close **and on disconnect/teardown**, restore all of these. Navigating away with an overlay open must never leave the chrome hidden or audio playing.
+- Focus: put focus on the panel (`tabindex="-1"`, no outline) on open, trap Tab inside (`trapTab` in `src/views/elements/dialog-focus.js`), and return focus to the triggering item on close.
+- Keys: Esc closes the innermost layer first (lightbox, then card); ←/→ step through items; ignore keys with modifiers, keys typed into inputs, and keys while the contact popup is open.
+- Use `role="dialog" aria-modal="true"` with a labelled title.
+
+**Routing**
+- Detail views have deep links (`#/interactive/works/:slug`, `#/workshops/:slug`). Opening pushes a history entry. Prev/next and lineage links use `navigate(path, { instant: true, replace: true })` so Back leaves the overlay in one step. Closing navigates back to the list.
+- The router renders instantly (no page fade) when the new route uses the same view, so the list keeps its state under the overlay.
+
+**Z-index scale**
+
+| Layer | z-index |
+|---|---|
+| Page content | 1–5 |
+| Overlays (cards, viewers) | 9000 |
+| Lightbox inside an overlay | 9500 |
+| Corner chrome (breadcrumb, buttons) | 9998 |
+| Contact popup | 99998–99999 |
+
+---
+
+## 8. Motion
+
+| Thing | Timing |
+|---|---|
+| Hover in (colour, fill, brackets) | `--fade-in` 0.15 s |
+| Hover out / dim | `--fade-out` 0.4 s |
+| Overlays | `--overlay-fade` 0.3 s |
+| Route change | 250 ms fade (router), skipped for same-view routes |
+| Reel drift | 12–24 px/s per row; hover eases to a stop in ~400 ms |
+
+- Respect `prefers-reduced-motion`: stop ambient movement and use native scrolling instead.
+- p5 text uses the `TextWriter` scramble for titles and labels. HTML text doesn't scramble.
+
+---
+
+## 9. Media
+
+- **Images:** WebP, optimised by the scripts in `src/assets/**` (see CLAUDE.md). Thumbnails are square crops. Use `loading="lazy"` in HTML.
+- **Video:**
+  - Silent, muted, `playsinline` previews may autoplay on every device.
+  - Sound only after a user tap, inside a viewer. If the browser refuses unmuted play, fall back to muted playback with a **TAP FOR SOUND** button.
+  - Works gallery videos autoplay only on desktop (`isDesktopOnly()`). Mobile shows thumbnails and plays in the lightbox with controls.
+  - Only videos in view play: use an IntersectionObserver or a capped selection (the reel caps at 10 desktop, 4 mobile).
+  - Pause every video on teardown.
+- **Placeholders:** use a dashed-border frame with a dim BPdots `PHOTO` label (`.wd-shot-empty`), not a grey box.
+
+---
+
+## 10. Accessibility
+
+- Real text, real buttons, real links.
+- Toggles and filters set `aria-pressed` from the *selected* state, not the hover state.
+- Decorative marks and glyphs get `aria-hidden="true"`. Icon-only buttons get an `aria-label`.
+- Focus must be visible on keyboard focus (`:focus-visible` uses the accent).
+- Keep text at 11 px or larger. Dim text uses `--c-text-dim` on `--c-bg`; don't go dimmer for anything someone needs to read.
+
+---
+
+## 11. p5 canvas conventions
+
+- Use the shared UI classes in `src/utils.js`: `UICornerBoxButton`, `UIArcButton`, `UITriangleButton` (pass `rotation`, `-0.5π` = up, `0.5π` = down), `UIHexButton`, `UILinesButton`, `UIPlanetButton`, `UIWebButton`, and `TextWriter`.
+- Stroke `230`, background `23`, accent `[74,144,230]`. "Coming soon" uses an amber label `[220,160,0]`.
+- Use `getViewportSize()` and `widthCheck()`, and redo the layout in `windowResized`.
+- Before handling input, check `window.contactPopupOpen` (and the legacy `window.helpPopupOpen`).
+- Implement `p.cleanupSketch()`. Restore anything you changed on the document: theme colour, corner chrome, body styles.
+
+---
+
+## 12. Global CSS gotchas
+
+The global stylesheet styles some elements broadly. Inside new components, reset what you don't want:
+- **`a`** is `display:block; width:100%; font-weight:900; text-align:center` with yellow `:visited`. Scope a reset such as `.ws-page a { display:inline; width:auto; font:inherit; … }`.
+- **`nav`** is `position: fixed; z-index: 9999`. Set `position: static` on any `<nav>` inside a component.
+- **`h1`/`h2`/`h3`** have `vmin` sizes and margins. Set explicit sizes in components.
+- **`p`**: always give paragraphs a font family explicitly (ZxGamut), or they fall back to the browser serif.
+
+---
+
+## 13. Checklist for a new page or view
+
+1. Pick HTML or p5 (§2).
+2. Use tokens (§3), the type scale (§4) and existing primitives (§6).
+3. Overlays follow §7 exactly, including teardown.
+4. Check at 1440 × 900, 1920 × 1080 and 375 × 667: no horizontal scroll, nothing behind the corner chrome.
+5. Add the route in `src/app.js`, the meta in `src/router/Router.js`, the breadcrumb in `breadcrumb-nav.js`, a redirect page folder, and a sitemap entry (unless deliberately unindexed). Add the folder to `predeploy`.
+6. Pure logic goes in a separate module with Node tests (`npm test`).
+7. Update CLAUDE.md and, if you added or changed a pattern, this file.
+
+---
+
+## 14. Known inconsistencies (fix as you touch them)
+
+- **Many hard-coded colours predate the tokens** (`#9aa0a6`, `#8f959b`, `#a5abb1` and `#7d838a` are all "dim text"). Move them to `--c-text-dim` when editing nearby code.
+- **About page type** uses `vmin` sizes; new pages use `px`.
+- **Contact popup** has its own colour family (orange) and a softer card style; it is intentionally distinct but predates the frame primitive.
+- **Workshop topic colours** (`teaching-data.js`) and **Works pillar colours** (`works-data.js`) are separate palettes with different greens. Keep them separate unless the categories merge.
+- **Bracket colour transitions** on nodes snap rather than fade, because the custom property isn't registered with `@property`.

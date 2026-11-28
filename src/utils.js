@@ -26,7 +26,7 @@ export const getFontSizes = (w, h) => {
 }
 
 export const widthCheck = (w) => {
-    if (w < 768){
+    if (w <= 768){
         return true;
     }
     return false;

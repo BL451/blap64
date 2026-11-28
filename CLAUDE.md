@@ -69,6 +69,8 @@ src/
 
 ## UI/UX Design Preferences
 
+**Read `docs/design-system.md` before any UI work.** It is the source of truth for colours (tokens in `:root`), typography, brackets/frames, buttons (`.x-btn`, `.ws-btn`), overlays/dialogs, motion and accessibility. Update it in the same commit when you add or change a pattern.
+
 ### Visual Style
 - **HUD Aesthetic**: Corner brackets, geometric shapes, technical UI elements
 - **Typography**: Variable fonts (BPdotsSquareVF, ZxGamut)
