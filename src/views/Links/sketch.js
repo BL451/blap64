@@ -1,5 +1,6 @@
 import { getViewportSize, loadGoogleFontSet, widthCheck, updateCursor } from "../../utils";
 import { links as allLinks, findLinkGroupPath } from "./link-data.js";
+import { drawHudFrame, drawHudTitle, drawHudStatus, hudTitleWidth } from "../elements/hud-frame.js";
 
 export const sketch = function (p, options = {}) {
     const groupPath = (options.group && findLinkGroupPath(options.group)) || [];
@@ -353,78 +354,12 @@ export const sketch = function (p, options = {}) {
     }
 
     function renderHUDDecorations() {
-        p.push();
-
-        // Title
-        renderTitle();
-
-        // Perimeter HUD
-        renderPerimeterHUD();
-
-        p.pop();
-    }
-
-    function renderTitle() {
-        const titleY = mobile ? 20 : 40;
-        const titleSize = mobile ? 24 : 36;
-
-        p.fill(255, 200);
-        p.noStroke();
-        p.textAlign(p.CENTER, p.TOP);
-        p.textFont('BPdotsSquareVF', {
-            fontVariationSettings: `wght 900`
-        });
-        p.textSize(titleSize);
-        p.text(title, p.width / 2, titleY);
-
-        // Underline decoration
-        const textWidth = p.textWidth(title);
-        p.stroke(74, 144, 230, 120);
-        p.strokeWeight(1);
-        p.line(p.width/2 - textWidth/2 - 20, titleY + titleSize + 8,
-               p.width/2 + textWidth/2 + 20, titleY + titleSize + 8);
-    }
-
-    function renderPerimeterHUD() {
-        const margin = mobile ? 15 : 30;
-        const cornerSize = mobile ? 15 : 25;
-        const alpha = 60;
-
-        p.stroke(74, 144, 230, alpha);
-        p.strokeWeight(1);
-        p.strokeCap(p.SQUARE);
-        p.noFill();
-
-        // Corner brackets
-        const corners = [
-            [margin, margin], // top-left
-            [p.width - margin, margin], // top-right
-            [p.width - margin, p.height - margin], // bottom-right
-            [margin, p.height - margin] // bottom-left
-        ];
-
-        corners.forEach(([x, y], index) => {
-            const xDir = index === 0 || index === 3 ? 1 : -1;
-            const yDir = index === 0 || index === 1 ? 1 : -1;
-
-            // L-shaped brackets
-            p.line(x, y, x + xDir * cornerSize, y);
-            p.line(x, y, x, y + yDir * cornerSize);
-        });
-
-        // Status indicators
-        p.fill(74, 144, 230, alpha * 0.8);
-        p.noStroke();
-        p.textAlign(p.LEFT, p.TOP);
-        p.textSize(mobile ? 8 : 10);
-        const step = mobile ? 12 : 15;
-
-        p.text("SYS: ONLINE", margin + cornerSize * 0.5, margin + step);
-        p.text("CONN: " + (isEmpty ? "STANDBY" : links.length), margin + cornerSize * 0.5, margin + step * 2);
-        p.text("PROTO: HTTPS", margin + cornerSize * 0.5, margin + step * 3);
-        if (group) {
-            p.text("DIR: /" + groupRoute.toUpperCase(), margin + cornerSize * 0.5, margin + step * 4);
-        }
+        drawHudFrame(p, mobile, { titleWidth: hudTitleWidth(p, title, mobile) });
+        drawHudTitle(p, title, mobile);
+        if (mobile) return;
+        const lines = ['SYS: ONLINE', 'CONN: ' + (isEmpty ? 'STANDBY' : links.length), 'PROTO: HTTPS'];
+        if (group) lines.push('DIR: /' + groupRoute.toUpperCase());
+        drawHudStatus(p, lines);
     }
 };
 

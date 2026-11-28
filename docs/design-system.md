@@ -78,7 +78,7 @@ Scale (desktop / mobile, in px):
 
 | Use | Size | Font | Notes |
 |---|---|---|---|
-| Page title | 28–40 / 18–30 | BPdots 800–900 | Framed section pages (Works, TouchDesigner Reel, Photo) use the centred HUD title, 28 / 18 px (§6) |
+| Page title | 28–40 / 18–30 | BPdots 800–900 | Framed section pages (Works, TouchDesigner Reel, Photo, Links, Web Experiences) use the centred HUD title, 28 / 18 px (§6) |
 | Panel title | 30–36 / 22–26 | BPdots 800 | Detail cards |
 | Section heading | 22–26 / 18–20 | BPdots 800 | With a 1 px accent underline rule (`.ws-sec-h`) |
 | Item title | 17–19 / 15–17 | BPdots 800–900 | Cards, nodes, list items |
@@ -131,7 +131,7 @@ Brackets are the site's signature. Two forms, each with one meaning:
 Brackets are drawn with background gradients or pseudo-elements, never images. A framed element must not have `overflow: hidden/auto` on the same box, or the outside corners get clipped. Put the scrolling inside a child (see `.wc-panel` > `.wc-content`). The same applies to a scrolling ancestor: a bracket that sits outside its element gets clipped at a scroll container's edge, so give the container an inner gutter offset by a matching negative margin (see `.ws-side`, `.ws-main`: `padding: 48px 8px 120px; margin: 0 -8px`).
 
 ### Screen frame, title and status
-Framed section pages (Works, TouchDesigner Reel, Photo) share one spec in `src/views/elements/hud-frame.js`. Use it for any new framed page; don't hand-draw a frame.
+Framed section pages (Works, TouchDesigner Reel, Photo, Links, Web Experiences) share one spec in `src/views/elements/hud-frame.js`. Use it for any new framed page; don't hand-draw a frame.
 
 - **Frame**: L corners, 1 px white at 0.4 alpha. Desktop: 40 px inset, 30 px arms, plus marks (`+`, 4 px arms) at 4 evenly spaced points along every edge, skipping any top mark under the title. Mobile: 10 px inset, 20 px arms, corners only.
   - HTML: `hudFrameLines(w, h, mobile, { titleWidth })` returns segments for an SVG (`.wt-hud`).
@@ -278,5 +278,4 @@ The global stylesheet styles some elements broadly. Inside new components, reset
 - **About page type** uses `vmin` sizes; new pages use `px`.
 - **Contact popup** has its own colour family (orange) and a softer card style; it is intentionally distinct but predates the frame primitive.
 - **Workshop topic colours** (`teaching-data.js`) and **Works pillar colours** (`works-data.js`) are separate palettes with different greens. Keep them separate unless the categories merge.
-- **Links and Web Experiences** still draw their own blue perimeter frame and title in canvas. Move them to `hud-frame.js` if they should match the framed section pages.
 - **Bracket colour transitions** on nodes snap rather than fade, because the custom property isn't registered with `@property`.

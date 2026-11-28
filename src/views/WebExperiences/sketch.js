@@ -1,5 +1,6 @@
 import { getViewportSize, loadGoogleFontSet, widthCheck, daysSince, UIWebButton, updateCursor, getMediaPath } from "../../utils";
 import { projects } from "./project-details.js";
+import { drawHudFrame, drawHudTitle, drawHudStatus, hudTitleWidth } from "../elements/hud-frame.js";
 import { localSketches } from "./webexperiences.js";
 
 export const sketch = function (p, options = {}) {
@@ -756,110 +757,10 @@ export const sketch = function (p, options = {}) {
 	};
 
 	function renderHUDDecorations() {
-		p.push();
-
-		// Title
-		renderTitle();
-
-		// Perimeter decorations
-		renderPerimeterHUD();
-
-		p.pop();
-	}
-
-	function renderTitle() {
-		const titleY = mobile ? 5 : 20;
-		const titleSize = mobile ? 18 : 28;
-
-		p.fill(255, 200);
-		p.noStroke();
-		p.textAlign(p.CENTER, p.TOP);
-		p.textFont('BPdotsSquareVF', {
-			fontVariationSettings: `wght 900`
-		});
-		p.textSize(titleSize);
-		p.text("WEB EXPERIENCES", p.width / 2, titleY);
-
-		// Underline decoration
-		const textWidth = p.textWidth("WEB EXPERIENCES");
-		p.stroke(74, 144, 230, 120); // Blue accent color for differentiation
-		p.strokeWeight(1);
-		p.line(p.width/2 - textWidth/2 - 20, titleY + titleSize + 8,
-			   p.width/2 + textWidth/2 + 20, titleY + titleSize + 8);
-	}
-
-	function renderPerimeterHUD() {
-		const margin = mobile ? 10 : 40;
-		const cornerSize = mobile ? 20 : 30;
-		const alpha = 80; // Slightly more subtle than installations
-
-		p.stroke(74, 144, 230, alpha); // Blue theme for web experiences
-		p.strokeWeight(1);
-		p.strokeCap(p.SQUARE);
-		p.noFill();
-
-		// Corner brackets - diamond pattern instead of L-brackets for variation
-		const corners = [
-			[margin, margin], // top-left
-			[p.width - margin, margin], // top-right
-			[p.width - margin, p.height - margin], // bottom-right
-			[margin, p.height - margin] // bottom-left
-		];
-
-		corners.forEach(([x, y], index) => {
-			const xDir = index === 0 || index === 3 ? 1 : -1;
-			const yDir = index === 0 || index === 1 ? 1 : -1;
-
-			// L-shaped brackets but with slightly different styling
-			p.line(x, y, x + xDir * cornerSize, y);
-			p.line(x, y, x, y + yDir * cornerSize);
-
-			// Add small diagonal accent lines for variation
-			const accentSize = cornerSize * 0.3;
-			p.line(x + xDir * accentSize, y + yDir * accentSize,
-				   x + xDir * (accentSize + 5), y + yDir * (accentSize + 5));
-		});
-
-		// Grid pattern markers (different from installations' simple lines)
-		const markerCount = mobile ? 4 : 6;
-		const markerSize = mobile ? 4 : 6;
-
-		// Top and bottom grid markers
-		for (let i = 1; i < markerCount; i++) {
-			const x = p.lerp(margin + cornerSize, p.width - margin - cornerSize, i / markerCount);
-
-			// Cross pattern markers
-			p.line(x - markerSize/2, margin, x + markerSize/2, margin);
-			p.line(x, margin - markerSize/2, x, margin + markerSize/2);
-
-			p.line(x - markerSize/2, p.height - margin, x + markerSize/2, p.height - margin);
-			p.line(x, p.height - margin - markerSize/2, x, p.height - margin + markerSize/2);
-		}
-
-		// Left and right grid markers
-		for (let i = 1; i < markerCount; i++) {
-			const y = p.lerp(margin + cornerSize, p.height - margin - cornerSize, i / markerCount);
-
-			// Cross pattern markers
-			p.line(margin - markerSize/2, y, margin + markerSize/2, y);
-			p.line(margin, y - markerSize/2, margin, y + markerSize/2);
-
-			p.line(p.width - margin - markerSize/2, y, p.width - margin + markerSize/2, y);
-			p.line(p.width - margin, y - markerSize/2, p.width - margin, y + markerSize/2);
-		}
-
-		// Status indicators with web-specific information
-		p.fill(74, 144, 230, alpha * 0.8); // Blue theme
-		p.noStroke();
-		p.textAlign(p.LEFT, p.TOP);
-		p.textSize(mobile ? 8 : 11);
-		const step = mobile ? 10 : 13;
-
-		// Web-specific status indicators
-		p.text("NET: ONLINE", margin + 0.5*cornerSize, margin + 1*step);
-		p.text("SOL: " + sols.toString(), margin + 0.5*cornerSize, margin + 2*step);
-		p.text("PKT: " + projects.length, margin + 0.5*cornerSize, margin + 3*step);
-		p.text("SYN: ACTIVE", margin + 0.5*cornerSize, margin + 4*step);
+		const title = "WEB EXPERIENCES";
+		drawHudFrame(p, mobile, { titleWidth: hudTitleWidth(p, title, mobile) });
+		drawHudTitle(p, title, mobile);
+		if (!mobile) drawHudStatus(p, ["NET: ONLINE", "SOL: " + sols, "PKT: " + projects.length, "SYN: ACTIVE"]);
 	}
 };
 
