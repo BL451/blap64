@@ -165,6 +165,7 @@ export class WorkshopDetail extends LitElement {
                     <div class="wd-body">
                         <div class="wd-main">
                             ${(w.description || []).map((para) => html`<p>${para}</p>`)}
+                            ${w.credit ? html`<p class="wd-credit">${w.credit}</p>` : nothing}
                             ${w.outcomes && w.outcomes.length ? html`
                                 <h3>WHAT YOU'LL LEAVE WITH</h3>
                                 ${list(w.outcomes)}

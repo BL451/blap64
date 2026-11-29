@@ -56,6 +56,7 @@ export function validateTeaching({ topics, workshops, sessions }) {
         for (const key of ['description', 'outcomes', 'formats', 'outline', 'bring', 'hostProvides', 'images']) {
             if (w[key] !== undefined && !Array.isArray(w[key])) errors.push(`workshop ${w.slug}: ${key} must be a list`);
         }
+        if (w.credit !== undefined && typeof w.credit !== 'string') errors.push(`workshop ${w.slug}: credit must be text`);
         (Array.isArray(w.images) ? w.images : []).forEach((img, i) => {
             if (!img.src && !img.placeholder) errors.push(`workshop ${w.slug}: image ${i + 1} needs src or placeholder`);
         });

@@ -166,10 +166,13 @@ export const works = [
     {
         name: "The Reader",
         slug: "the-reader",
-        hook: "",
+        hook: "The Reader is watching. The Reader is listening. The Reader tells a story.",
         delivery: "site-specific",
         pillars: ["cv", "net", "ml"],
-        specs: {},
+        specs: {
+            exhibited: "The Bridge Open Studio, Aberrant AI residency (UKAI Projects), Jan 2025",
+            tools: "Computer vision, speech recognition, Bluetooth scanning, local LLM",
+        },
         type: "Perceptive Installation",
         location: "Toronto, Canada",
         year: "2025",
@@ -190,7 +193,10 @@ export const works = [
         hook: "",
         delivery: "performance",
         pillars: [],
-        specs: {},
+        specs: {
+            exhibited: "Long Winter 13 opener, Toronto, Nov 2024",
+            tools: "VDMX, ISF/GLSL shaders, p5.js, TouchOSC",
+        },
         type: "Live Visual Performance",
         location: "Toronto, Canada",
         year: "2024",
@@ -215,7 +221,11 @@ export const works = [
         hook: "",
         delivery: "site-specific",
         pillars: ["cv"],
-        specs: {},
+        specs: {
+            exhibited: "InterAccess Gallery, IA Gateway, May 2024",
+            tools: "p5.js, ml5.js / MediaPipe, webcams, 6-channel audio",
+            footprint: "IA360° room: four-wall 360° projection",
+        },
         type: "Interactive Installation",
         location: "Toronto, Canada",
         year: "2024",
@@ -322,7 +332,7 @@ export const works = [
         type: "Kinetic Device",
         location: "",
         year: "",
-        description: "",
+        description: "OSCMOTO turns small DC motors into oscillators. Any small, eccentric steel object can be mounted on a motor shaft and spun over a guitar or bass pickup: the motor's speed sets the pitch and the object shapes the sound. PWM controllers set each motor's speed, switches turn motors on and off, and a button gates the signal coming from the pickup.\n\nThe first version is played entirely by hand, with no computer, and several motors can sound at once.",
         images: [],
         thumbnails: {}
     },
@@ -351,7 +361,7 @@ export const works = [
         type: "Kinetic Device",
         location: "",
         year: "",
-        description: "",
+        description: "The second version of OSCMOTO adds MIDI control, so its motor oscillators can be played polyphonically from a controller or sequencer.",
         images: [],
         thumbnails: {}
     },
@@ -366,7 +376,7 @@ export const works = [
         type: "Physical Artifact",
         location: "",
         year: "",
-        description: "",
+        description: "RGBoids is a procedurally generated artwork that simulates multiple flocks of \"boids\" (bird-oid objects) flying around a 64x64 LED matrix, diffused with frosted acrylic. Each colour of boid (red, green, blue) has different preferences that control how it behaves, including the number of neighbours it will pay attention to, how much it will wander, and the range at which it will attempt to flock.\n\nThe motion of the boids is calculated in realtime from a simple set of rules and is non-deterministic: the piece will run infinitely without repeating.",
         images: [],
         thumbnails: {}
     },

@@ -36,8 +36,8 @@ test('validateTeaching flags bad references', () => {
 test('real teaching data validates', () => {
   assert.deepEqual(validateTeaching(data), []);
   assert.equal(data.track, undefined);
-  assert.equal(data.workshops.length, 7);
-  assert.ok(!data.workshops.some(w => /fermentation|synthetic worlds/i.test(w.title)));
+  assert.equal(data.workshops.length, 6);
+  assert.ok(!data.workshops.some(w => /fermentation|synthetic worlds|reactive space/i.test(w.title)));
 });
 test('todayISO uses local date', () => {
   assert.equal(todayISO(new Date(2027, 0, 5, 23, 30)), '2027-01-05');
@@ -70,4 +70,15 @@ test('every real workshop has detail content to show', () => {
     assert.ok(Array.isArray(w.description) && w.description.length, w.slug + ' description');
     assert.ok(Array.isArray(w.outcomes) && w.outcomes.length, w.slug + ' outcomes');
   }
+});
+test('filled workshops carry no placeholder text outside images', () => {
+  for (const slug of ['td101', 'sensor-to-screen', 'digital-bridges', 'we-have-ai-at-home']) {
+    const w = data.workshops.find((x) => x.slug === slug);
+    const { images, ...rest } = w;
+    assert.doesNotMatch(JSON.stringify(rest), /placeholder/i, slug);
+  }
+});
+test('validateTeaching requires credit to be a string', () => {
+  const msgs = validateTeaching({ topics: [{ id: 'td' }], sessions: [], workshops: [{ slug: 'a', topic: 'td', level: 1, credit: ['x'] }] }).join('\n');
+  assert.match(msgs, /workshop a: credit must be text/);
 });

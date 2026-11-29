@@ -227,6 +227,7 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
   - Only videos in view play: use an IntersectionObserver or a capped selection (the reel caps at 10 desktop, 4 mobile).
   - Pause every video on teardown.
 - **Placeholders:** use a dashed-border frame with a dim BPdots `PHOTO` label (`.wd-shot-empty`), not a grey box.
+- **Credits:** a partner or collective credit sits under the description as `.wd-credit`: dim 14px text with a 2px accent rule on the left. Use it for "with support from…" lines, not a separate section.
 
 ---
 

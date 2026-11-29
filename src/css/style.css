@@ -2319,6 +2319,13 @@ signal-wall {
     max-width: 820px;
 }
 
+.wd-panel .wd-credit {
+    color: var(--c-text-dim);
+    font-size: 14px;
+    padding-left: 12px;
+    border-left: 2px solid rgba(var(--ws-accent-rgb), 0.6);
+}
+
 .wd-nav {
     position: static;
     z-index: auto;
