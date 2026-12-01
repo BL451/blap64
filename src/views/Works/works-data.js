@@ -25,7 +25,6 @@ import liveCodingVideo3 from 'url:../../assets/interactive/live/live-coding/IMG_
 import liveCodingVideo4 from 'url:../../assets/interactive/live/live-coding/IMG_3967_optimized.mp4';
 import liveCodingImg1 from 'url:../../assets/interactive/live/live-coding/IMG_4146.webp';
 import liveCodingVideo5 from 'url:../../assets/interactive/live/live-coding/IMG_4177_optimized.mp4';
-import liveCodingImg2 from 'url:../../assets/interactive/live/live-coding/IMG_5085.webp';
 
 import surveillYourselfVideo1 from 'url:../../assets/interactive/live/surveil-yourself/IMG_0288_optimized.mp4';
 import surveillYourselfVideo2 from 'url:../../assets/interactive/live/surveil-yourself/IMG_2945_optimized.mp4';
@@ -299,12 +298,11 @@ export const works = [
         description: "Live Coding is a real-time performance where code creation becomes the primary medium, generating evolving visuals through progressive algorithmic iteration. Using JavaScript and p5.js within the P5LIVE environment, the performance created abstract animations that responded to live DJ sets through repetition, trigonometric compositions, and framebuffer manipulations. The work positions programming as performative practice, exploring the intersection of computational improvisation and musical collaboration.\n\nPerformed on May 18th, 2024 and March 2nd, 2024 at Open HDMI events at InterAccess (Toronto, Canada).\n\nThis performance utilized the P5LIVE live coding environment by Ted Davis, JavaScript with p5.js creative coding library, and real-time audio input for responsive visual generation.",
         images: [
             liveCodingVideo2,
-            liveCodingVideo3,
-            liveCodingVideo4,
             liveCodingVideo1,
-            liveCodingVideo5,
+            liveCodingVideo4,
             liveCodingImg1,
-            liveCodingImg2
+            liveCodingVideo3,
+            liveCodingVideo5
         ],
         thumbnails: {
             [liveCodingVideo1]: liveCodingVideo1Thumb,
@@ -331,10 +329,10 @@ export const works = [
         year: "2024",
         description: "Bird Conductor is an interactive projection installation that enables participants to conduct flocks of digital birds through natural hand gestures captured via computer vision. The work examines how machine learning can facilitate intuitive human-computer interaction in playful contexts, exploring the translation of physical movement into algorithmic behavior.\n\nExhibited at The Bridge (Toronto, Canada) on March 29th, 2024 at Long Winter 12.3.\n\nThis installation was built using a standard webcam and the Mediapipe machine learning library for gesture recognition, JavaScript with the p5.js creative coding library for realtime visuals.",
         images: [
+            birdConductorImg1,
             birdConductorVideo,
             birdConductorImg4,
-            birdConductorImg2,
-            birdConductorImg1
+            birdConductorImg2
         ],
         thumbnails: {
             [birdConductorVideo]: birdConductorVideoThumb
@@ -357,13 +355,13 @@ export const works = [
         year: "2023",
         description: "Surveil Yourself is a real-time interactive system that invites audience members to contribute their phone camera feeds to a collective projected display. Participants scan a QR code to stream their device cameras, which are integrated into a grid of feeds surrounding the space. The work questions voluntary surveillance and collective spectatorship, examining how willingly we contribute to systems of observation in exchange for participation.\n\nPremiered at P2P 2023 Open HDMI event at InterAccess (Toronto, Canada) using the IA 360 projection system.\n\nCollaboration with Asucena Di Giovanni. This installation was built using a custom web interface for video streaming, Python scripting with Syphon and OSC for data routing, VDMX for projection mapping, custom shaders for audio-reactive visuals, and TouchOSC for real-time control.",
         images: [
-            surveillYourselfVideo1,
-            surveillYourselfVideo2,
             surveillYourselfVideo3,
             surveillYourselfImg1,
             surveillYourselfImg2,
+            surveillYourselfVideo2,
             surveillYourselfImg3,
-            surveillYourselfImg4
+            surveillYourselfImg4,
+            surveillYourselfVideo1
         ],
         thumbnails: {
             [surveillYourselfVideo1]: surveillYourselfVideo1Thumb,
@@ -384,12 +382,12 @@ export const works = [
         year: "2026",
         description: "Distributed Shapeshifters is a networked kinetic sculpture made in collaboration with glass artist Luisa Ji. A small computer, custom electronics and a series of stepper motors move blown glass vessels in response to signals received over the network. Those signals can come from many sources, including weather data and other real-time information, both online and local.\n\nThe sculpture is built on the same peer-to-peer networking skills and tools taught in the Digital Bridges workshop. Building it meant new work in electronics, soldering and motor control for Benjamin, and new glassblowing techniques for Luisa, exploring the structure, sound and transport of vessels in different shapes and sizes.\n\nExhibited at World Creation Studio (Montreal, Canada) on September 25th, 2026. The same motor technology went on to become the instrument OSCMOTO V2.\n\nGlasswork and concept by Luisa Ji. Supported by the Ontario Arts Council.",
         images: [
+            shapeshiftersImg1,
             shapeshiftersVideo,
             shapeshiftersImg5,
             shapeshiftersImg2,
             shapeshiftersImg3,
-            shapeshiftersImg4,
-            shapeshiftersImg1
+            shapeshiftersImg4
         ],
         thumbnails: {
             [shapeshiftersVideo]: shapeshiftersVideoThumb
@@ -408,8 +406,8 @@ export const works = [
         year: "2026",
         description: "OSCMOTO turns small DC motors into oscillators. Magnets mounted on the motor shafts spin over a bass pickup, which feeds a guitar or bass amplifier. Speed controllers set each motor's pitch, switches turn the motors on and off, and a button gates the signal from the pickup.\n\nThe first version is biphonic and played entirely by hand, with no computer.\n\nPerformed at Cool New Instruments Night #7 at the Tranzac (Toronto, Canada).",
         images: [
-            oscmotoV1Video,
-            oscmotoV1Img1
+            oscmotoV1Img1,
+            oscmotoV1Video
         ],
         thumbnails: {
             [oscmotoV1Video]: oscmotoV1VideoThumb

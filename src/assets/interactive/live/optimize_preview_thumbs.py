@@ -22,7 +22,7 @@ import json
 # Project data mapping first images to generate thumbnails
 PROJECTS = {
     'sketching-flock': {
-        'first_image': 'sketching-flock/thumbnails/IMG_6871_optimized_thumb.jpg',  # Video thumbnail
+        'first_image': 'sketching-flock/Sketching Flock.webp',
         'output_name': 'sketching-flock.webp'
     },
     'we-play': {
@@ -46,15 +46,15 @@ PROJECTS = {
         'output_name': 'game-set-match.webp'
     },
     'live-coding': {
-        'first_image': 'live-coding/thumbnails/IMG_2870_optimized_thumb.jpg',  # Video thumbnail
+        'first_image': 'live-coding/thumbnails/IMG_2870_optimized_start.jpg',
         'output_name': 'live-coding.webp'
     },
     'bird-conductor': {
-        'first_image': 'bird-conductor/thumbnails/IMG_1681_optimized_thumb.jpg',  # Video thumbnail
+        'first_image': 'bird-conductor/bird_conductor-07837.webp',
         'output_name': 'bird-conductor.webp'
     },
     'surveil-yourself': {
-        'first_image': 'surveil-yourself/thumbnails/IMG_0288_optimized_thumb.jpg',  # Video thumbnail
+        'first_image': 'surveil-yourself/PXL_20231217_012002019.webp',
         'output_name': 'surveil-yourself.webp'
     }
 }
