@@ -12,6 +12,18 @@ export function marksWidth(count, M = NODE.desktop) {
     return count ? count * (M.mark + M.gap) + 6 : 0;
 }
 
+function fitColumns(needed, room) {
+    const floored = new Set();
+    for (;;) {
+        const freeRoom = room - floored.size * SHRUNK_COL;
+        const freeSum = needed.reduce((a, n, i) => (floored.has(i) ? a : a + n), 0);
+        const widths = needed.map((n, i) => (floored.has(i) || freeSum <= 0 ? SHRUNK_COL : (n * freeRoom) / freeSum));
+        const low = widths.findIndex((w, i) => !floored.has(i) && w < SHRUNK_COL);
+        if (low < 0) return widths;
+        floored.add(low);
+    }
+}
+
 export function placeDesktop(L, works, { measureTitle, pillarCount, areaWidth, viewHeight }) {
     const M = NODE.desktop;
     const bySlug = new Map(works.map((w) => [w.slug, w]));
@@ -26,7 +38,7 @@ export function placeDesktop(L, works, { measureTitle, pillarCount, areaWidth, v
     }
     const room = areaWidth - GAP_X * (cols - 1);
     const sum = needed.reduce((a, b) => a + b, 0);
-    const widths = sum > room ? needed.map((n) => Math.max(SHRUNK_COL, (n * room) / sum)) : needed;
+    const widths = sum > room ? fitColumns(needed, room) : needed;
     const xs = [];
     let acc = 0;
     widths.forEach((wd) => { xs.push(acc); acc += wd + GAP_X; });

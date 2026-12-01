@@ -32,6 +32,18 @@ test('placeDesktop shrinks columns to fit narrow areas', () => {
   for (const n of out.nodes.values()) assert.ok(n.w >= 160 && n.w <= 420);
   assert.ok(Math.max(...[...out.nodes.values()].map(n => n.x + n.w)) <= 700 + 1);
 });
+test('placeDesktop gives small columns the minimum and shares the rest when one column is wide', () => {
+  const chain = [
+    { slug: 'a', name: 'A' }, { slug: 'b', name: 'B', parents: [{ slug: 'a', kind: 'iteration' }] },
+    { slug: 'c', name: 'C', parents: [{ slug: 'b', kind: 'iteration' }] }, { slug: 'd', name: 'D', parents: [{ slug: 'c', kind: 'iteration' }] },
+    { slug: 'wide', name: 'WIDE' },
+  ];
+  const measure = (w) => (w.slug === 'wide' ? 1000 : 150);
+  const out = placeDesktop(computeLayout(chain), chain, { measureTitle: measure, pillarCount: () => 0, areaWidth: 900, viewHeight: 500 });
+  assert.ok(Math.max(...[...out.nodes.values()].map(n => n.x + n.w)) <= 900 + 1);
+  assert.ok(out.nodes.get('wide').w > out.nodes.get('b').w);
+  assert.ok(out.nodes.get('b').w >= 160);
+});
 test('mobileList groups families with indents', () => {
   const groups = mobileList(L);
   const fam = groups.find(g => g.members.some(m => m.slug === 'rgb'));

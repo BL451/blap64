@@ -15,13 +15,19 @@ export class WorkCard extends LitElement {
     static properties = {
         slug: { type: String },
         lightbox: { state: true },
+        rail: { state: true },
     };
 
     constructor() {
         super();
         this.slug = '';
         this.lightbox = null;
+        this.rail = null;
         this.onKey = this.onKey.bind(this);
+        this.syncRail = this.syncRail.bind(this);
+        this.wheelListener = { handleEvent: (e) => this.onWheel(e), passive: false };
+        this.loadListener = { handleEvent: this.syncRail, capture: true };
+        this.resizer = new ResizeObserver(this.syncRail);
         this.observed = new WeakSet();
         this.observer = new IntersectionObserver((entries) => {
             for (const entry of entries) {
@@ -52,6 +58,7 @@ export class WorkCard extends LitElement {
         clearTimeout(this.closeTimer);
         window.removeEventListener('keydown', this.onKey);
         this.observer.disconnect();
+        this.resizer.disconnect();
         this.querySelectorAll('video').forEach((v) => v.pause());
         this.setOverlay(false);
         const node = document.querySelector(`.wt-node[data-slug="${this.slug}"]`);
@@ -132,7 +139,89 @@ export class WorkCard extends LitElement {
         e.preventDefault();
     }
 
+    get gallery() {
+        return this.querySelector('.wc-gallery');
+    }
+
+    syncRail() {
+        const g = this.gallery;
+        const max = g ? g.scrollWidth - g.clientWidth : 0;
+        const next = max > 1 ? { size: g.clientWidth / g.scrollWidth, pos: Math.min(1, Math.max(0, g.scrollLeft / max)) } : null;
+        const cur = this.rail;
+        if (!next && !cur) return;
+        if (next && cur && Math.abs(next.size - cur.size) < 0.001 && Math.abs(next.pos - cur.pos) < 0.001) return;
+        this.rail = next;
+    }
+
+    onWheel(e) {
+        const g = e.currentTarget;
+        const max = g.scrollWidth - g.clientWidth;
+        if (max <= 1 || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? g.clientWidth : 1;
+        const delta = e.deltaY * unit;
+        if ((delta < 0 && g.scrollLeft <= 0) || (delta > 0 && g.scrollLeft >= max - 1)) return;
+        g.scrollLeft += delta;
+        e.preventDefault();
+    }
+
+    page(dir) {
+        const g = this.gallery;
+        if (!g) return;
+        const smooth = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        g.scrollBy({ left: dir * g.clientWidth * 0.8, behavior: smooth ? 'smooth' : 'auto' });
+    }
+
+    onTrackDown(e) {
+        const g = this.gallery;
+        const track = e.currentTarget;
+        if (!g || !this.rail) return;
+        e.preventDefault();
+        const rect = track.getBoundingClientRect();
+        const thumbW = rect.width * this.rail.size;
+        const onThumb = e.target.classList.contains('wc-thumb');
+        const grab = onThumb ? e.clientX - e.target.getBoundingClientRect().left : thumbW / 2;
+        const seek = (x) => {
+            const free = rect.width - thumbW;
+            const pos = free > 0 ? Math.min(1, Math.max(0, (x - rect.left - grab) / free)) : 0;
+            g.scrollLeft = pos * (g.scrollWidth - g.clientWidth);
+        };
+        seek(e.clientX);
+        track.setPointerCapture(e.pointerId);
+        track.classList.add('dragging');
+        const move = (ev) => seek(ev.clientX);
+        const up = () => {
+            track.classList.remove('dragging');
+            track.removeEventListener('pointermove', move);
+            track.removeEventListener('pointerup', up);
+            track.removeEventListener('pointercancel', up);
+        };
+        track.addEventListener('pointermove', move);
+        track.addEventListener('pointerup', up);
+        track.addEventListener('pointercancel', up);
+    }
+
+    renderRail() {
+        const r = this.rail;
+        if (!r) return nothing;
+        return html`
+            <div class="wc-rail">
+                <button class="wc-arrow" aria-label="Scroll gallery left" ?disabled=${r.pos <= 0.001} @click=${() => this.page(-1)}>◀</button>
+                <div class="wc-track" aria-hidden="true" @pointerdown=${(e) => this.onTrackDown(e)}>
+                    <span class="wc-thumb" style="width:${r.size * 100}%; left:${r.pos * (1 - r.size) * 100}%"></span>
+                </div>
+                <button class="wc-arrow" aria-label="Scroll gallery right" ?disabled=${r.pos >= 0.999} @click=${() => this.page(1)}>▶</button>
+            </div>
+        `;
+    }
+
     updated(changed) {
+        const g = this.gallery;
+        if (g && g !== this.resized) {
+            if (this.resized) this.resizer.unobserve(this.resized);
+            this.resizer.observe(g);
+            this.resized = g;
+        }
+        this.syncRail();
         this.querySelectorAll('.wc-gallery video').forEach((v) => {
             if (!this.observed.has(v)) {
                 this.observed.add(v);
@@ -161,8 +250,9 @@ export class WorkCard extends LitElement {
         const open = () => { this.lightbox = i; };
         if (isVideoFile(path)) {
             if (isDesktopOnly()) {
+                const poster = w.thumbnails && w.thumbnails[item];
                 return html`<button class="wc-media" aria-label="Open video ${i + 1}" @click=${open}>
-                    <video .muted=${true} loop playsinline preload="none" src=${path}></video>
+                    <video .muted=${true} loop playsinline preload="none" poster=${poster || nothing} src=${path}></video>
                 </button>`;
             }
             const thumb = w.thumbnails && w.thumbnails[item];
@@ -216,7 +306,10 @@ export class WorkCard extends LitElement {
         return html`
             <div class="wc-backdrop" @click=${(e) => { if (e.target === e.currentTarget) this.close(); }}>
                 <article class="wc-panel hud-frame" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="wc-title">
-                    ${media.length ? html`<div class="wc-gallery">${media.map((m, i) => this.renderMedia(w, m, i))}</div>` : nothing}
+                    ${media.length ? html`
+                        <div class="wc-gallery" @wheel=${this.wheelListener} @scroll=${this.syncRail} @load=${this.loadListener} @loadedmetadata=${this.loadListener}>${media.map((m, i) => this.renderMedia(w, m, i))}</div>
+                        ${this.renderRail()}
+                    ` : nothing}
                     <div class="wc-content">
                     <header class="wc-head">
                         <h2 id="wc-title">${w.name}</h2>
@@ -236,7 +329,6 @@ export class WorkCard extends LitElement {
                         </dl>
                     </div>
                     </div>
-                    <button class="x-btn wd-close wc-close" aria-label="Close" @click=${() => this.close()}></button>
                 </article>
                 <div class="wc-nav wc-card-nav">
                     <button class="wc-arrow" aria-label="Previous work" @click=${() => this.go(getNeighbor(works, w.slug, -1))}>◀</button>

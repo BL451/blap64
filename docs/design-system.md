@@ -145,7 +145,8 @@ Framed section pages (Works, TouchDesigner Reel, Photo, Links, Web Experiences) 
 | Primary action | `.ws-btn` | BPdots 15 px, 1 px accent border, accent text, 12% accent fill; 28% on hover |
 | Secondary action | `.ws-btn.wd-ghost` | Same shape, grey border, light text, no fill |
 | Close | `.x-btn` | Square (`--x-size`, default 40 px), `--c-control` fill, 1 px light border, X drawn with two 2 px CSS lines (always centred); hover turns border and X accent. Never use a "×" text glyph |
-| Arrow (prev/next) | `.wc-arrow` | 35 px square, `rgba(23,23,23,.78)` fill, 2 px light border, ◀ ▶ |
+| Arrow (prev/next) | `.wc-arrow` | 35 px square, `rgba(23,23,23,.78)` fill, 2 px light border, ◀ ▶; `:disabled` at 25% opacity |
+| Scroll rail | `.wc-rail` | For a horizontal strip on desktop: 28 px arrows either side of a track (1 px line with ticks every 40 px) and a thumb with 2 px accent ends and accent fill. Click or drag the track to seek. Shown only when the strip overflows; hidden on mobile, where swiping works |
 | Toggle | `.cv-toggle-button` | Bordered, BPdots 16 px; active = accent text + two-corner brackets |
 | Format cell | `.ws-formats span` | Information, not a control: BPdots 700 15 px (13 mobile) caps, white text on `rgba(accent, .1)` fill, 3 px accent left edge, no border. Keep it visibly heavier than the chips that follow it |
 | Filter chip | `.ws-chip` | BPdots 13 px caps, 1 px border, optional 8 px colour square; `.on` = accent border, white text; must set `aria-pressed` |
@@ -171,7 +172,7 @@ Use a `<dl>` grid with the year in a narrow BPdots column and the entry in ZxGam
 Every detail view (Works card, workshop detail, reel viewer and phone feed, lightboxes, contact popup) follows the same contract.
 
 **Structure**
-- A backdrop (`rgba(0,0,0,.82–.92)`) holds a panel. Desktop panels use `.hud-frame` and a top-right `.x-btn`.
+- A backdrop (`rgba(0,0,0,.82–.92)`) holds a panel. Desktop panels use `.hud-frame` and a top-right `.x-btn`. Exception: the Works card puts its `.x-btn` under the card, right-aligned with the prev/next row, so the gallery across the top stays symmetrical.
 - On mobile, panels go full-screen with no frame. The close button moves to the bottom right (44 px or 35 px) next to any prev/next controls.
 - Detail cards keep a **fixed size** on desktop (Works: `min(1100px,100%) × min(780px, 100vh-130px)`) so flipping between items doesn't jump. Long content scrolls inside.
 
@@ -224,6 +225,7 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
   - Silent, muted, `playsinline` previews may autoplay on every device.
   - Sound only after a user tap, inside a viewer. If the browser refuses unmuted play, fall back to muted playback with a **TAP FOR SOUND** button.
   - Works gallery videos autoplay only on desktop (`isDesktopOnly()`). Mobile shows thumbnails and plays in the lightbox with controls.
+  - Gallery strips keep each item's own aspect ratio at a fixed row height (`object-fit: contain`, width auto). Give videos a `poster` so they have the right shape before they load. A vertical wheel over a horizontal strip scrolls it sideways until it reaches an end.
   - Only videos in view play: use an IntersectionObserver or a capped selection (the reel caps at 10 desktop, 4 mobile).
   - Pause every video on teardown.
 - **Placeholders:** use a dashed-border frame with a dim BPdots `PHOTO` label (`.wd-shot-empty`), not a grey box.

@@ -214,6 +214,7 @@ export const works = [
         hook: "",
         delivery: "performance",
         pillars: [],
+        parents: [{ slug: "live-coding", kind: "iteration" }],
         specs: {
             exhibited: "Long Winter 13 opener, Toronto, Nov 2024",
             tools: "VDMX, ISF/GLSL shaders, p5.js, TouchOSC",
@@ -271,6 +272,7 @@ export const works = [
         hook: "",
         delivery: "performance",
         pillars: [],
+        parents: [{ slug: "surveil-yourself", kind: "iteration" }],
         specs: {},
         type: "Live Visual Performance",
         location: "Toronto, Canada",
@@ -320,7 +322,7 @@ export const works = [
         name: "Surveil Yourself",
         slug: "surveil-yourself",
         hook: "",
-        delivery: "site-specific",
+        delivery: "performance",
         pillars: ["cv", "net"],
         specs: {},
         type: "Interactive Installation",
@@ -426,5 +428,20 @@ export const works = [
             [rgboidsVideo]: rgboidsVideoThumb
         },
         previewThumbnail: rgboidsPreview
+    },
+    {
+        name: "A/V LAB: Surreal",
+        slug: "av-lab-surreal",
+        hook: "",
+        delivery: "performance",
+        pillars: [],
+        parents: [{ slug: "long-winter-13-1", kind: "iteration" }],
+        specs: {},
+        type: "Live Visual Performance",
+        location: "Toronto, Canada",
+        year: "2026",
+        description: "A live VJ set for A/V LAB: Surreal. Documentation coming soon.",
+        images: [],
+        thumbnails: {},
     },
 ];
