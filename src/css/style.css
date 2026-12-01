@@ -2914,6 +2914,8 @@ works-tree {
     font-weight: 900;
     font-size: calc(var(--pm-size) * 0.7);
     line-height: 1;
+    box-sizing: border-box;
+    padding: 0.32em 0 0 0.13em;
 }
 
 .wt-tree {

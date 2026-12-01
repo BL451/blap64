@@ -200,7 +200,7 @@ export class WorksTree extends LitElement {
                         <g class="wt-edge ${e.hw ? 'hw' : ''} ${e.cls}">
                             <polyline points="${e.x1},${e.y1} ${e.mx},${e.y1} ${e.mx},${e.y2} ${e.x2},${e.y2}"></polyline>
                             <polygon points="${e.x2},${e.y2} ${e.x2 - 7},${e.y2 - 4} ${e.x2 - 7},${e.y2 + 4}"></polygon>
-                            <rect class="start" x=${e.x1 - 3} y=${e.y1 - 3} width="6" height="6"></rect>
+                            <rect class="start" x=${e.x1 + 0.5} y=${e.y1 - 3} width="6" height="6"></rect>
                         </g>
                     `)}
                 </svg>
