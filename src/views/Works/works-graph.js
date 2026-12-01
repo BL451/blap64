@@ -97,3 +97,7 @@ export function validateWorks(works, pillars) {
     for (const slug of bySlug.keys()) if (!state.get(slug)) visit(slug, []);
     return msgs;
 }
+
+export function galleryItems(images) {
+    return (images || []).filter(Boolean);
+}

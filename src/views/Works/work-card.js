@@ -1,6 +1,6 @@
 import { LitElement, html, nothing } from "lit";
 import { widthCheck, getMediaPath, isVideoFile, isDesktopOnly } from "../../utils";
-import { findWork, getTreeOrder, getNeighbor, getParents, getChildren } from "./works-graph.js";
+import { findWork, getTreeOrder, getNeighbor, getParents, getChildren, galleryItems } from "./works-graph.js";
 import { works, pillars } from "./works-data.js";
 import { pillarMark } from "./pillar-mark.js";
 import { focusFirst, trapTab } from "../elements/dialog-focus.js";
@@ -125,7 +125,7 @@ export class WorkCard extends LitElement {
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'VIDEO' || t.isContentEditable)) return;
         const w = this.work;
         if (!w) return;
-        const media = w.images || [];
+        const media = galleryItems(w.images);
         if (e.key === 'Escape') {
             if (this.lightbox !== null) this.lightbox = null;
             else this.close();
@@ -266,7 +266,7 @@ export class WorkCard extends LitElement {
     }
 
     renderLightbox(w) {
-        const media = w.images || [];
+        const media = galleryItems(w.images);
         const item = media[this.lightbox];
         if (item === undefined) return nothing;
         const path = getMediaPath(item);
@@ -302,7 +302,7 @@ export class WorkCard extends LitElement {
             ['EXHIBITED', specs.exhibited], ['TOOLS', specs.tools], ['FOOTPRINT', specs.footprint],
         ].filter(([, v]) => v);
         const ws = (w.pillars || []).map((id) => pillarById.get(id)).filter(Boolean);
-        const media = w.images || [];
+        const media = galleryItems(w.images);
         return html`
             <div class="wc-backdrop" @click=${(e) => { if (e.target === e.currentTarget) this.close(); }}>
                 <article class="wc-panel hud-frame" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="wc-title">

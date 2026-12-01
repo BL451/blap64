@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, getChildren, validateWorks } from '../src/views/Works/works-graph.js';
+import { findWork, getTreeOrder, getNeighbor, getLensSets, getParents, getChildren, validateWorks, galleryItems } from '../src/views/Works/works-graph.js';
 
 const P = [{ id: 'net' }, { id: 'elec' }, { id: 'cv' }];
 const W = [
@@ -66,4 +66,8 @@ test('getChildren lists direct children, skipping locked and unlisted', () => {
   assert.deepEqual(getChildren(ws, 'shape').map(w => w.slug), ['v2']);
   assert.deepEqual(getChildren(ws, 'v2'), []);
   assert.deepEqual(getChildren(ws, 'old'), []);
+});
+test('galleryItems drops missing media and keeps order', () => {
+  assert.deepEqual(galleryItems(['a.webp', null, 'b.mp4', undefined]), ['a.webp', 'b.mp4']);
+  assert.deepEqual(galleryItems(undefined), []);
 });
