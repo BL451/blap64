@@ -98,10 +98,24 @@ import rgboidsVideo from 'url:../../assets/interactive/live/rgboids/rgboids_opti
 import rgboidsVideoThumb from 'url:../../assets/interactive/live/rgboids/thumbnails/rgboids_optimized_thumb.jpg';
 import rgboidsImg1 from 'url:../../assets/interactive/live/rgboids/rgboids-1.webp';
 
+import avLabVideo2 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-2_optimized.mp4';
+import avLabVideo2Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-2_optimized_thumb.jpg';
+import avLabVideo3 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-3_optimized.mp4';
+import avLabVideo3Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-3_optimized_thumb.jpg';
+import avLabVideo5 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-5_optimized.mp4';
+import avLabVideo5Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-5_optimized_thumb.jpg';
+import avLabVideo6 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-6_optimized.mp4';
+import avLabVideo6Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-6_optimized_thumb.jpg';
+import avLabVideo7 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-7_optimized.mp4';
+import avLabVideo7Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-7_optimized_thumb.jpg';
+import avLabImg1 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-1.webp';
+import avLabImg4 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-4.webp';
+
 import oscmotoV1Preview from 'url:../../assets/interactive/live/preview-thumbs/oscmoto-v1.webp';
 import oscmotoV2Preview from 'url:../../assets/interactive/live/preview-thumbs/oscmoto-v2.webp';
 import shapeshiftersPreview from 'url:../../assets/interactive/live/preview-thumbs/distributed-shapeshifters.webp';
 import rgboidsPreview from 'url:../../assets/interactive/live/preview-thumbs/rgboids.webp';
+import avLabPreview from 'url:../../assets/interactive/live/preview-thumbs/av-lab-surreal.webp';
 
 export const intro = "Everything here runs in realtime: installations, performances, and devices that respond to the people in front of them as it happens. I push emerging technologies like computer vision, networked hardware, and custom electronics toward their breaking points, looking for what they reveal about how we perceive, play, and are perceived.";
 
@@ -457,16 +471,35 @@ export const works = [
     {
         name: "A/V LAB: Surreal",
         slug: "av-lab-surreal",
-        hook: "",
+        hook: "Live cyber-psychedelic audio-reactive visuals take over the dancefloor.",
         delivery: "performance",
         pillars: ["sound"],
         parents: [{ slug: "long-winter-13-1", kind: "iteration" }],
-        specs: {},
+        specs: {
+            exhibited: "A/V LAB: Surreal, Link Music Lab, Mooi Space, Toronto, Nov 2026",
+            tools: "TouchDesigner, TouchOSC",
+            footprint: "1 projector, audio feed from the DJ",
+        },
         type: "Live Visual Performance",
         location: "Toronto, Canada",
         year: "2026",
-        description: "A live VJ set for A/V LAB: Surreal. Documentation coming soon.",
-        images: [],
-        thumbnails: {},
+        description: "A live audio-reactive visual set for A/V LAB: Surreal, a night of experimental electronic music presented by Link Music Lab and inspired by the dreamlike world of Joan Miró. Cyber-psychedelic visuals built in TouchDesigner took over the dancefloor and the space above it, responding in real time to the music and played live from TouchOSC.\n\nPerformed at Mooi Space (Toronto, Canada) on November 20th, 2026, alongside DJ sets from Kiki LeFreak and Marnigurl spanning electro, disco and techno, a first collaboration between noak (Montreal) and Kae Murphy, and Deniz Tafaghodi's composition Air Residue (Studies in Air and Silence).\n\nPresented by Link Music Lab as part of the Experimental Link Series.",
+        images: [
+            avLabVideo2,
+            avLabImg1,
+            avLabVideo6,
+            avLabVideo5,
+            avLabVideo3,
+            avLabImg4,
+            avLabVideo7
+        ],
+        thumbnails: {
+            [avLabVideo2]: avLabVideo2Thumb,
+            [avLabVideo3]: avLabVideo3Thumb,
+            [avLabVideo5]: avLabVideo5Thumb,
+            [avLabVideo6]: avLabVideo6Thumb,
+            [avLabVideo7]: avLabVideo7Thumb
+        },
+        previewThumbnail: avLabPreview
     },
 ];
