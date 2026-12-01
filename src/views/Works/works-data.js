@@ -151,7 +151,7 @@ export const works = [
         pillars: ["cv", "ml"],
         specs: {
             exhibited: "UKAI Projects “Farewell to the Bridge” 24-hour festival, Toronto, Mar 2025",
-            tools: "Computer vision, speech recognition, OCR, AI companions",
+            tools: "Cloud LLMs; local computer vision, speech recognition and OCR",
             footprint: "Room for 5 players, 5 AI shrine stations and a judging area",
         },
         type: "Role-Playing Game",
@@ -347,7 +347,7 @@ export const works = [
         delivery: "performance",
         pillars: ["cv", "net"],
         specs: {
-            exhibited: "P2P 2023 Open HDMI, InterAccess (IA360), Toronto, 2023",
+            exhibited: "P2P 2023 Open HDMI, InterAccess (IA360), Toronto, Dec 2023",
             tools: "Custom web streaming, Python, Syphon, OSC, VDMX, custom shaders, TouchOSC",
             footprint: "Projection (IA360: four-wall 360°), Wi-Fi the audience's phones can join",
         },
