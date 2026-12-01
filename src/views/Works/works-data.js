@@ -107,10 +107,11 @@ import rgboidsPreview from 'url:../../assets/interactive/live/preview-thumbs/rgb
 export const intro = "Everything here runs in realtime: installations, performances, and devices that respond to the people in front of them as it happens. I push emerging technologies like computer vision, networked hardware, and custom electronics toward their breaking points, looking for what they reveal about how we perceive, play, and are perceived.";
 
 export const pillars = [
-    { id: "net", name: "NETWORKING", color: [74, 144, 230], glyph: "N" },
-    { id: "cv", name: "COMPUTER VISION", color: [80, 200, 140], glyph: "V" },
-    { id: "elec", name: "ELECTRONICS", color: [220, 160, 0], glyph: "E" },
-    { id: "ml", name: "MACHINE LEARNING", color: [186, 120, 235], glyph: "M" },
+    { id: "perception", name: "PERCEPTION", color: [80, 200, 140], glyph: "P" },
+    { id: "ai", name: "AI", color: [186, 120, 235], glyph: "A" },
+    { id: "sound", name: "SOUND", color: [235, 100, 110], glyph: "S" },
+    { id: "hardware", name: "HARDWARE", color: [220, 160, 0], glyph: "H" },
+    { id: "net", name: "NETWORKED", color: [74, 144, 230], glyph: "N" },
 ];
 
 export const works = [
@@ -119,7 +120,7 @@ export const works = [
         slug: "sketching-flock",
         hook: "Lead a flock of boids with your hands to paint on the walls.",
         delivery: "site-specific",
-        pillars: ["cv"],
+        pillars: ["perception"],
         parents: [{ slug: "bird-conductor", kind: "iteration" }],
         specs: {
             exhibited: "InterAccess “Goodbye Dupont” Open HDMI, IA360, Mar 2025; UKAI Projects “Farewell to the Bridge”, The Bridge, Mar 2025",
@@ -148,7 +149,7 @@ export const works = [
         slug: "we-play",
         hook: "Five players compete for resources, advised by AI shrines and judged by a machine that rewards conformity.",
         delivery: "site-specific",
-        pillars: ["cv", "ml"],
+        pillars: ["perception", "ai"],
         specs: {
             exhibited: "UKAI Projects “Farewell to the Bridge” 24-hour festival, Toronto, Mar 2025",
             tools: "Cloud LLMs; local computer vision, speech recognition and OCR",
@@ -175,7 +176,7 @@ export const works = [
         slug: "blind-spots",
         hook: "A projection that vanishes when you look at it and only appears in the corner of your eye.",
         delivery: "site-specific",
-        pillars: ["cv", "ml"],
+        pillars: ["perception"],
         specs: {
             exhibited: "The Bridge Open Studio, Aberrant AI residency (UKAI Projects), Jan 2025",
             tools: "Gaze tracking, webcam, custom real-time video software",
@@ -201,7 +202,7 @@ export const works = [
         slug: "the-reader",
         hook: "The Reader is watching. The Reader is listening. The Reader tells a story.",
         delivery: "site-specific",
-        pillars: ["cv", "net", "ml"],
+        pillars: ["perception", "ai", "sound"],
         specs: {
             exhibited: "The Bridge Open Studio, Aberrant AI residency (UKAI Projects), Jan 2025",
             tools: "Computer vision, speech recognition, Bluetooth scanning, local LLM",
@@ -226,7 +227,7 @@ export const works = [
         slug: "long-winter-13-1",
         hook: "Live music turned into reactive visuals, projected across the ceiling.",
         delivery: "performance",
-        pillars: [],
+        pillars: ["sound"],
         parents: [{ slug: "live-coding", kind: "iteration" }],
         specs: {
             exhibited: "Long Winter 13 opener, Toronto, Nov 2024",
@@ -256,7 +257,7 @@ export const works = [
         slug: "game-set-match",
         hook: "Step onto the court: a cartoon crowd follows your every move and cheers when you wave.",
         delivery: "site-specific",
-        pillars: ["cv"],
+        pillars: ["perception", "sound"],
         specs: {
             exhibited: "InterAccess Gallery, IA Gateway, May 2024",
             tools: "p5.js, ml5.js / MediaPipe, webcams, 6-channel audio",
@@ -285,7 +286,7 @@ export const works = [
         slug: "live-coding",
         hook: "Visuals written from scratch, live, in time with the DJ.",
         delivery: "performance",
-        pillars: [],
+        pillars: ["sound"],
         parents: [{ slug: "surveil-yourself", kind: "iteration" }],
         specs: {
             exhibited: "InterAccess Open HDMI, Toronto, Mar 2024; InterAccess Open HDMI, Toronto, May 2024",
@@ -319,7 +320,7 @@ export const works = [
         slug: "bird-conductor",
         hook: "Conduct a flock of digital birds with your hands.",
         delivery: "site-specific",
-        pillars: ["cv"],
+        pillars: ["perception"],
         specs: {
             exhibited: "Long Winter 12.3, The Bridge, Toronto, Mar 2024",
             tools: "p5.js, MediaPipe, webcam",
@@ -345,7 +346,7 @@ export const works = [
         slug: "surveil-yourself",
         hook: "Scan a QR code and your phone camera joins the wall of feeds watching the room.",
         delivery: "performance",
-        pillars: ["cv", "net"],
+        pillars: ["sound", "net"],
         specs: {
             exhibited: "P2P 2023 Open HDMI, InterAccess (IA360), Toronto, Dec 2023",
             tools: "Custom web streaming, Python, Syphon, OSC, VDMX, custom shaders, TouchOSC",
@@ -376,7 +377,7 @@ export const works = [
         slug: "oscmoto-v1",
         hook: "A biphonic mechanical synthesizer: DC motors and magnets spinning over a bass pickup.",
         delivery: "portable",
-        pillars: ["elec"],
+        pillars: ["hardware", "sound"],
         specs: { exhibited: "Cool New Instruments Night #7, the Tranzac, Toronto", tools: "DC motors, neodymium magnets, bass pickup, custom electronics", footprint: "23 × 16 × 16 cm, plus a guitar or bass amplifier" },
         type: "Kinetic Device",
         location: "Toronto, Canada",
@@ -396,7 +397,7 @@ export const works = [
         slug: "distributed-shapeshifters",
         hook: "A networked kinetic sculpture of blown glass that moves in response to live data.",
         delivery: "site-specific",
-        pillars: ["net", "elec"],
+        pillars: ["hardware", "net"],
         specs: { exhibited: "World Creation Studio, Montreal, September 2026", tools: "Small computer, stepper motors, custom electronics, blown glass, live network data" },
         type: "Kinetic Sculpture",
         location: "Montreal, Canada",
@@ -420,7 +421,7 @@ export const works = [
         slug: "oscmoto-v2",
         hook: "A polyphonic mechanical synthesizer of stepper motors and bass pickups, played over MIDI and OSC.",
         delivery: "portable",
-        pillars: ["elec", "net"],
+        pillars: ["hardware", "sound", "net"],
         parents: [{ slug: "oscmoto-v1", kind: "iteration" }, { slug: "distributed-shapeshifters", kind: "hardware" }],
         specs: { exhibited: "Cool New Instruments Night #11, the Tranzac, Toronto", tools: "4 stepper motors, 2 bass pickups, Raspberry Pi 4B, custom electronics, custom MIDI and OSC software in Python", footprint: "13 × 22 × 11 cm" },
         type: "Kinetic Device",
@@ -439,7 +440,7 @@ export const works = [
         slug: "rgboids",
         hook: "Three flocks of boids with their own personalities fly forever across an LED grid.",
         delivery: "portable",
-        pillars: ["elec"],
+        pillars: ["hardware"],
         parents: [{ slug: "sketching-flock", kind: "hardware", label: "flocking" }],
         specs: { exhibited: "InterAccess flashDRIVE 2026, Toronto, April–May 2026", tools: "64 × 64 LED matrix, frosted acrylic, nylon standoffs, custom CircuitPython software", footprint: "25.5 × 25.5 × 4.5 cm, USB-C power" },
         type: "Physical Artifact",
@@ -460,7 +461,7 @@ export const works = [
         slug: "av-lab-surreal",
         hook: "",
         delivery: "performance",
-        pillars: [],
+        pillars: ["sound"],
         parents: [{ slug: "long-winter-13-1", kind: "iteration" }],
         specs: {},
         type: "Live Visual Performance",
