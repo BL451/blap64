@@ -373,26 +373,6 @@ export const works = [
         previewThumbnail: surveillYourselfPreview
     },
     {
-        name: "OSCMOTO V1",
-        slug: "oscmoto-v1",
-        hook: "A biphonic mechanical synthesizer: DC motors and magnets spinning over a bass pickup.",
-        delivery: "portable",
-        pillars: ["hardware", "sound"],
-        specs: { exhibited: "Cool New Instruments Night #7, the Tranzac, Toronto", tools: "DC motors, neodymium magnets, bass pickup, custom electronics", footprint: "23 × 16 × 16 cm, plus a guitar or bass amplifier" },
-        type: "Kinetic Device",
-        location: "Toronto, Canada",
-        year: "2026",
-        description: "OSCMOTO turns small DC motors into oscillators. Magnets mounted on the motor shafts spin over a bass pickup, which feeds a guitar or bass amplifier. Speed controllers set each motor's pitch, switches turn the motors on and off, and a button gates the signal from the pickup.\n\nThe first version is biphonic and played entirely by hand, with no computer.\n\nPerformed at Cool New Instruments Night #7 at the Tranzac (Toronto, Canada).",
-        images: [
-            oscmotoV1Video,
-            oscmotoV1Img1
-        ],
-        thumbnails: {
-            [oscmotoV1Video]: oscmotoV1VideoThumb
-        },
-        previewThumbnail: oscmotoV1Preview
-    },
-    {
         name: "Distributed Shapeshifters",
         slug: "distributed-shapeshifters",
         hook: "A networked kinetic sculpture of blown glass that moves in response to live data.",
@@ -415,6 +395,26 @@ export const works = [
             [shapeshiftersVideo]: shapeshiftersVideoThumb
         },
         previewThumbnail: shapeshiftersPreview
+    },
+    {
+        name: "OSCMOTO V1",
+        slug: "oscmoto-v1",
+        hook: "A biphonic mechanical synthesizer: DC motors and magnets spinning over a bass pickup.",
+        delivery: "portable",
+        pillars: ["hardware", "sound"],
+        specs: { exhibited: "Cool New Instruments Night #7, the Tranzac, Toronto", tools: "DC motors, neodymium magnets, bass pickup, custom electronics", footprint: "23 × 16 × 16 cm, plus a guitar or bass amplifier" },
+        type: "Kinetic Device",
+        location: "Toronto, Canada",
+        year: "2026",
+        description: "OSCMOTO turns small DC motors into oscillators. Magnets mounted on the motor shafts spin over a bass pickup, which feeds a guitar or bass amplifier. Speed controllers set each motor's pitch, switches turn the motors on and off, and a button gates the signal from the pickup.\n\nThe first version is biphonic and played entirely by hand, with no computer.\n\nPerformed at Cool New Instruments Night #7 at the Tranzac (Toronto, Canada).",
+        images: [
+            oscmotoV1Video,
+            oscmotoV1Img1
+        ],
+        thumbnails: {
+            [oscmotoV1Video]: oscmotoV1VideoThumb
+        },
+        previewThumbnail: oscmotoV1Preview
     },
     {
         name: "OSCMOTO V2",
