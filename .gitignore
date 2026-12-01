@@ -159,3 +159,6 @@ src/assets/reel/full/
 src/assets/reel/originals/
 
 content-inbox/
+
+media/*
+!media/manifest.json
