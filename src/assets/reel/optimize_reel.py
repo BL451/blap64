@@ -30,6 +30,28 @@ def probe_size(path):
     return stream["width"], stream["height"]
 
 
+HDR_TRANSFERS = {"arib-std-b67", "smpte2084"}
+SDR_TAGS = ("-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709")
+
+
+def probe_transfer(path):
+    return subprocess.run(
+        ["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=color_transfer", "-of", "csv=p=0", str(path)],
+        check=True, capture_output=True, text=True,
+    ).stdout.strip()
+
+
+def sdr_source(src, tmp):
+    if probe_transfer(src) not in HDR_TRANSFERS:
+        return src
+    if not shutil.which("avconvert"):
+        raise RuntimeError("HDR clip needs tone mapping and avconvert (macOS) is missing")
+    out = Path(tmp) / "sdr.mov"
+    subprocess.run(["avconvert", "-s", str(src), "-p", "Preset1920x1080", "-o", str(out), "--replace"],
+                   check=True, capture_output=True)
+    return out
+
+
 def slugify(name):
     return re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
 
@@ -70,22 +92,23 @@ def preview_scale(aspect):
 
 
 def process(src, slug):
-    width, height = probe_size(src)
-    aspect = aspect_of(width, height)
-    preview = PREVIEWS / f"{slug}.mp4"
-    poster = POSTERS / f"{slug}.webp"
-    full = FULL / f"{slug}.mp4"
-
-    run("-i", str(src), "-t", "5", "-an", "-vf", f"{preview_scale(aspect)},fps=24",
-        "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(preview))
-
     with tempfile.TemporaryDirectory() as tmp:
+        source = sdr_source(src, tmp)
+        width, height = probe_size(source)
+        aspect = aspect_of(width, height)
+        preview = PREVIEWS / f"{slug}.mp4"
+        poster = POSTERS / f"{slug}.webp"
+        full = FULL / f"{slug}.mp4"
+
+        run("-i", str(source), "-t", "5", "-an", "-vf", f"{preview_scale(aspect)},fps=24",
+            "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", *SDR_TAGS, "-movflags", "+faststart", str(preview))
+
         frame = Path(tmp) / "frame.png"
         run("-ss", "0.5", "-i", str(preview), "-frames:v", "1", str(frame))
         Image.open(frame).convert("RGB").save(poster, quality=80)
 
-    run("-i", str(src), "-vf", FULL_SCALE, "-c:v", "libx264", "-preset", "slow", "-crf", "23",
-        "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(full))
+        run("-i", str(source), "-vf", FULL_SCALE, "-c:v", "libx264", "-preset", "slow", "-crf", "23",
+            "-pix_fmt", "yuv420p", *SDR_TAGS, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(full))
 
     shutil.move(str(src), free_path(ORIGINALS, src.name))
     return aspect, preview.stat().st_size
@@ -113,7 +136,10 @@ def main():
         try:
             aspect, size = process(src, slug)
         except subprocess.CalledProcessError as err:
-            print(f"failed {src.name}: ffmpeg exited with {err.returncode}; left in import/")
+            print(f"failed {src.name}: {Path(err.cmd[0]).name} exited with {err.returncode}; left in import/")
+            continue
+        except RuntimeError as err:
+            print(f"failed {src.name}: {err}; left in import/")
             continue
         name = identifier(slug, used)
         print(f"{slug}: {aspect}, preview {size // 1024} KB" + ("  (over 500 KB)" if size > 500 * 1024 else ""))
