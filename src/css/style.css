@@ -3280,6 +3280,14 @@ works-tree {
     margin: 0 0 18px;
 }
 
+.wc-gallery > :first-child {
+    margin-left: auto;
+}
+
+.wc-gallery > :last-child {
+    margin-right: auto;
+}
+
 .wc-gallery:has(+ .wc-rail) {
     margin-bottom: 10px;
 }

@@ -225,7 +225,7 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
   - Silent, muted, `playsinline` previews may autoplay on every device.
   - Sound only after a user tap, inside a viewer. If the browser refuses unmuted play, fall back to muted playback with a **TAP FOR SOUND** button.
   - Works gallery videos autoplay only on desktop (`isDesktopOnly()`). Mobile shows thumbnails and plays in the lightbox with controls.
-  - Gallery strips keep each item's own aspect ratio at a fixed row height (`object-fit: contain`, width auto). Give videos a `poster` so they have the right shape before they load. A vertical wheel over a horizontal strip scrolls it sideways until it reaches an end.
+  - Gallery strips keep each item's own aspect ratio at a fixed row height (`object-fit: contain`, width auto). Give videos a `poster` so they have the right shape before they load. A vertical wheel over a horizontal strip scrolls it sideways until it reaches an end. A strip that doesn't fill its width is centred (auto margins on the first and last item, which never clip when it overflows).
   - Only videos in view play: use an IntersectionObserver or a capped selection (the reel caps at 10 desktop, 4 mobile).
   - Pause every video on teardown.
 - **Placeholders:** use a dashed-border frame with a dim BPdots `PHOTO` label (`.wd-shot-empty`), not a grey box.
