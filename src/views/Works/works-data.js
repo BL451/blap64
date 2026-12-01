@@ -83,6 +83,27 @@ import liveCodingPreview from 'url:../../assets/interactive/live/preview-thumbs/
 import birdConductorPreview from 'url:../../assets/interactive/live/preview-thumbs/bird-conductor.webp';
 import surveillYourselfPreview from 'url:../../assets/interactive/live/preview-thumbs/surveil-yourself.webp';
 
+import oscmotoV1Video from 'url:../../assets/interactive/live/oscmoto-v1/oscmoto-v1-5799_optimized.mp4';
+import oscmotoV1VideoThumb from 'url:../../assets/interactive/live/oscmoto-v1/thumbnails/oscmoto-v1-5799_optimized_thumb.jpg';
+import oscmotoV1Img1 from 'url:../../assets/interactive/live/oscmoto-v1/oscmoto-v1-1972.webp';
+import oscmotoV2Img1 from 'url:../../assets/interactive/live/oscmoto-v2/oscmoto-v2-5956.webp';
+import oscmotoV2Img2 from 'url:../../assets/interactive/live/oscmoto-v2/oscmoto-v2-5957.webp';
+import shapeshiftersVideo from 'url:../../assets/interactive/live/distributed-shapeshifters/ds6_optimized.mp4';
+import shapeshiftersVideoThumb from 'url:../../assets/interactive/live/distributed-shapeshifters/thumbnails/ds6_optimized_thumb.jpg';
+import shapeshiftersImg1 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds1.webp';
+import shapeshiftersImg2 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds2.webp';
+import shapeshiftersImg3 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds3.webp';
+import shapeshiftersImg4 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds4.webp';
+import shapeshiftersImg5 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds5.webp';
+import rgboidsVideo from 'url:../../assets/interactive/live/rgboids/rgboids_optimized.mp4';
+import rgboidsVideoThumb from 'url:../../assets/interactive/live/rgboids/thumbnails/rgboids_optimized_thumb.jpg';
+import rgboidsImg1 from 'url:../../assets/interactive/live/rgboids/rgboids-1.webp';
+
+import oscmotoV1Preview from 'url:../../assets/interactive/live/preview-thumbs/oscmoto-v1.webp';
+import oscmotoV2Preview from 'url:../../assets/interactive/live/preview-thumbs/oscmoto-v2.webp';
+import shapeshiftersPreview from 'url:../../assets/interactive/live/preview-thumbs/distributed-shapeshifters.webp';
+import rgboidsPreview from 'url:../../assets/interactive/live/preview-thumbs/rgboids.webp';
+
 export const intro = "Everything here runs in realtime: installations, performances, and devices that respond to the people in front of them as it happens. I push emerging technologies like computer vision, networked hardware, and custom electronics toward their breaking points, looking for what they reveal about how we perceive, play, and are perceived.";
 
 export const pillars = [
@@ -325,59 +346,85 @@ export const works = [
     {
         name: "OSCMOTO V1",
         slug: "oscmoto-v1",
-        hook: "",
+        hook: "A biphonic mechanical synthesizer: DC motors and magnets spinning over a bass pickup.",
         delivery: "portable",
-        pillars: ["elec", "net"],
-        specs: {},
+        pillars: ["elec"],
+        specs: { exhibited: "Cool New Instruments Night #7, the Tranzac, Toronto", tools: "DC motors, neodymium magnets, bass pickup, custom electronics", footprint: "23 × 16 × 16 cm, plus a guitar or bass amplifier" },
         type: "Kinetic Device",
-        location: "",
-        year: "",
-        description: "OSCMOTO turns small DC motors into oscillators. Any small, eccentric steel object can be mounted on a motor shaft and spun over a guitar or bass pickup: the motor's speed sets the pitch and the object shapes the sound. PWM controllers set each motor's speed, switches turn motors on and off, and a button gates the signal coming from the pickup.\n\nThe first version is played entirely by hand, with no computer, and several motors can sound at once.",
-        images: [],
-        thumbnails: {}
+        location: "Toronto, Canada",
+        year: "2026",
+        description: "OSCMOTO turns small DC motors into oscillators. Magnets mounted on the motor shafts spin over a bass pickup, which feeds a guitar or bass amplifier. Speed controllers set each motor's pitch, switches turn the motors on and off, and a button gates the signal from the pickup.\n\nThe first version is biphonic and played entirely by hand, with no computer.\n\nPerformed at Cool New Instruments Night #7 at the Tranzac (Toronto, Canada).",
+        images: [
+            oscmotoV1Video,
+            oscmotoV1Img1
+        ],
+        thumbnails: {
+            [oscmotoV1Video]: oscmotoV1VideoThumb
+        },
+        previewThumbnail: oscmotoV1Preview
     },
     {
         name: "Distributed Shapeshifters",
         slug: "distributed-shapeshifters",
-        hook: "",
-        delivery: "portable",
+        hook: "A networked kinetic sculpture of blown glass that moves in response to live data.",
+        delivery: "site-specific",
         pillars: ["net", "elec"],
-        specs: {},
-        type: "Kinetic Installation",
-        location: "",
-        year: "",
-        description: "",
-        images: [],
-        thumbnails: {}
+        specs: { exhibited: "World Creation Studio, Montreal, September 2026", tools: "Small computer, stepper motors, custom electronics, blown glass, live network data" },
+        type: "Kinetic Sculpture",
+        location: "Montreal, Canada",
+        year: "2026",
+        description: "Distributed Shapeshifters is a networked kinetic sculpture made in collaboration with glass artist Luisa Ji. A small computer, custom electronics and a series of stepper motors move blown glass vessels in response to signals received over the network. Those signals can come from many sources, including weather data and other real-time information, both online and local.\n\nThe sculpture is built on the same peer-to-peer networking skills and tools taught in the Digital Bridges workshop. Building it meant new work in electronics, soldering and motor control for Benjamin, and new glassblowing techniques for Luisa, exploring the structure, sound and transport of vessels in different shapes and sizes.\n\nExhibited at World Creation Studio (Montreal, Canada) on September 25th, 2026. The same motor technology went on to become the instrument OSCMOTO V2.\n\nGlasswork and concept by Luisa Ji. Supported by the Ontario Arts Council.",
+        images: [
+            shapeshiftersVideo,
+            shapeshiftersImg5,
+            shapeshiftersImg2,
+            shapeshiftersImg3,
+            shapeshiftersImg4,
+            shapeshiftersImg1
+        ],
+        thumbnails: {
+            [shapeshiftersVideo]: shapeshiftersVideoThumb
+        },
+        previewThumbnail: shapeshiftersPreview
     },
     {
         name: "OSCMOTO V2",
         slug: "oscmoto-v2",
-        hook: "",
+        hook: "A polyphonic mechanical synthesizer of stepper motors and bass pickups, played over MIDI and OSC.",
         delivery: "portable",
         pillars: ["elec", "net"],
         parents: [{ slug: "oscmoto-v1", kind: "iteration" }, { slug: "distributed-shapeshifters", kind: "hardware" }],
-        specs: {},
+        specs: { exhibited: "Cool New Instruments Night #11, the Tranzac, Toronto", tools: "4 stepper motors, 2 bass pickups, Raspberry Pi 4B, custom electronics, custom MIDI and OSC software in Python", footprint: "13 × 22 × 11 cm" },
         type: "Kinetic Device",
-        location: "",
-        year: "",
-        description: "The second version of OSCMOTO adds MIDI control, so its motor oscillators can be played polyphonically from a controller or sequencer.",
-        images: [],
-        thumbnails: {}
+        location: "Toronto, Canada",
+        year: "2026",
+        description: "The second version of OSCMOTO swaps DC motors for four stepper motors over two bass pickups, driven by a Raspberry Pi running custom Python software. It can be played polyphonically over MIDI and OSC, from a controller, a sequencer or another machine on the network.\n\nIt uses the same motor-control hardware developed for Distributed Shapeshifters.\n\nPerformed at Cool New Instruments Night #11 at the Tranzac (Toronto, Canada).",
+        images: [
+            oscmotoV2Img1,
+            oscmotoV2Img2
+        ],
+        thumbnails: {},
+        previewThumbnail: oscmotoV2Preview
     },
     {
         name: "RGBoids",
         slug: "rgboids",
-        hook: "",
+        hook: "Three flocks of boids with their own personalities fly forever across an LED grid.",
         delivery: "portable",
         pillars: ["elec"],
         parents: [{ slug: "sketching-flock", kind: "hardware", label: "flocking" }],
-        specs: {},
+        specs: { exhibited: "InterAccess flashDRIVE 2026, Toronto, April–May 2026", tools: "64 × 64 LED matrix, frosted acrylic, nylon standoffs, custom CircuitPython software", footprint: "25.5 × 25.5 × 4.5 cm, USB-C power" },
         type: "Physical Artifact",
-        location: "",
-        year: "",
-        description: "RGBoids is a procedurally generated artwork that simulates multiple flocks of \"boids\" (bird-oid objects) flying around a 64x64 LED matrix, diffused with frosted acrylic. Each colour of boid (red, green, blue) has different preferences that control how it behaves, including the number of neighbours it will pay attention to, how much it will wander, and the range at which it will attempt to flock.\n\nThe motion of the boids is calculated in realtime from a simple set of rules and is non-deterministic: the piece will run infinitely without repeating.",
-        images: [],
-        thumbnails: {}
+        location: "Toronto, Canada",
+        year: "2026",
+        description: "RGBoids is a procedurally generated artwork that simulates multiple flocks of \"boids\" (bird-oid objects) flying around a 64x64 LED matrix, diffused with frosted acrylic. Each colour of boid (red, green, blue) has different preferences that control how it behaves, including the number of neighbours it will pay attention to, how much it will wander, and the range at which it will attempt to flock.\n\nThe motion of the boids is calculated in realtime from a simple set of rules and is non-deterministic: the piece will run infinitely without repeating.\n\nExhibited at InterAccess flashDRIVE 2026 (Toronto, Canada), April–May 2026.",
+        images: [
+            rgboidsVideo,
+            rgboidsImg1
+        ],
+        thumbnails: {
+            [rgboidsVideo]: rgboidsVideoThumb
+        },
+        previewThumbnail: rgboidsPreview
     },
 ];

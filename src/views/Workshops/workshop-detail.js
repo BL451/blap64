@@ -2,10 +2,12 @@ import { LitElement, html, nothing } from "lit";
 import { widthCheck } from "../../utils";
 import { topics, workshops } from "./teaching-data.js";
 import { workshopNeighbors } from "./teaching.js";
+import { photos } from "./workshop-media.js";
 import { trapTab } from "../elements/dialog-focus.js";
 
 const EMAIL = 'null@blap64.com';
 const FADE_MS = 300;
+const withSrc = (images = []) => images.map((img) => ({ ...img, src: img.photo ? photos[img.photo] : undefined }));
 const rgb = (c) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 
 const levelDots = (level) => html`
@@ -107,7 +109,7 @@ export class WorkshopDetail extends LitElement {
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
             const delta = e.key === 'ArrowLeft' ? -1 : 1;
             if (this.lightbox !== null) {
-                const shots = (w.images || []).filter((i) => i.src);
+                const shots = withSrc(w.images).filter((i) => i.src);
                 this.lightbox = (this.lightbox + delta + shots.length) % shots.length;
             } else {
                 const [prev, next] = workshopNeighbors(workshops, w.slug);
@@ -132,7 +134,7 @@ export class WorkshopDetail extends LitElement {
         const t = topics.find((x) => x.id === w.topic);
         const [prev, next] = workshopNeighbors(workshops, w.slug);
         const subject = encodeURIComponent(`Workshop enquiry: ${w.title}`);
-        const images = w.images || [];
+        const images = withSrc(w.images);
         const shots = images.filter((i) => i.src);
         return html`
             <div class="wd-backdrop" @click=${(e) => { if (e.target === e.currentTarget) this.close(); }}>

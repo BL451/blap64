@@ -63,7 +63,7 @@ test('validateTeaching checks detail fields', () => {
     { slug: 'speaking', topic: 'td', level: 1 },
     { slug: 'b', topic: 'td', level: 1, outcomes: 'not a list', images: [{ caption: 'x' }], formats: [{ length: '3 h' }] }
   ] }).join('\n');
-  for (const m of ['workshop slug speaking is reserved', 'workshop b: outcomes must be a list', 'workshop b: image 1 needs src or placeholder', 'workshop b: format 1 needs a label']) assert.match(msgs, new RegExp(m));
+  for (const m of ['workshop slug speaking is reserved', 'workshop b: outcomes must be a list', 'workshop b: image 1 needs a photo or placeholder', 'workshop b: format 1 needs a label']) assert.match(msgs, new RegExp(m));
 });
 test('every real workshop has detail content to show', () => {
   for (const w of data.workshops) {
@@ -72,7 +72,7 @@ test('every real workshop has detail content to show', () => {
   }
 });
 test('filled workshops carry no placeholder text outside images', () => {
-  for (const slug of ['td101', 'sensor-to-screen', 'digital-bridges', 'we-have-ai-at-home']) {
+  for (const slug of ['td101', 'sensor-to-screen', 'digital-bridges', 'we-have-ai-at-home', 'views-from-the-machine', 'internet-canvas']) {
     const w = data.workshops.find((x) => x.slug === slug);
     const { images, ...rest } = w;
     assert.doesNotMatch(JSON.stringify(rest), /placeholder/i, slug);
@@ -81,4 +81,22 @@ test('filled workshops carry no placeholder text outside images', () => {
 test('validateTeaching requires credit to be a string', () => {
   const msgs = validateTeaching({ topics: [{ id: 'td' }], sessions: [], workshops: [{ slug: 'a', topic: 'td', level: 1, credit: ['x'] }] }).join('\n');
   assert.match(msgs, /workshop a: credit must be text/);
+});
+
+test('workshop images may point at a photo key', () => {
+  const msgs = validateTeaching({ topics: [{ id: 'td' }], sessions: [], workshops: [
+    { slug: 'a', topic: 'td', level: 1, images: [{ photo: 'a-01', alt: 'x' }, { photo: '' }] },
+  ] });
+  assert.deepEqual(msgs, ['workshop a: image 2 needs a photo or placeholder']);
+});
+
+test('workshops with photos have no placeholder images left', () => {
+  for (const slug of ['views-from-the-machine', 'internet-canvas']) {
+    const w = data.workshops.find((x) => x.slug === slug);
+    assert.ok(w.images.length >= 4, slug);
+    for (const img of w.images) {
+      assert.ok(img.photo && !img.placeholder, `${slug}: ${JSON.stringify(img)}`);
+      assert.ok(img.alt, `${slug}: ${img.photo} needs alt text`);
+    }
+  }
 });
