@@ -52,6 +52,18 @@ export function computeLayout(works) {
         members.sort((a, b) => order.get(a) - order.get(b));
         components.push(members);
     }
+    const years = (members) => members.map(s => Number(bySlug.get(s).year) || 0).sort((a, b) => b - a);
+    const byRecency = (a, b) => {
+        if ((a.length > 1) !== (b.length > 1)) return a.length > 1 ? -1 : 1;
+        const ya = years(a), yb = years(b);
+        for (let i = 0; i < Math.max(ya.length, yb.length); i++) {
+            const d = (yb[i] || 0) - (ya[i] || 0);
+            if (d) return d;
+        }
+        return 0;
+    };
+    components.sort(byRecency);
+    components.forEach((members, i) => members.forEach(s => compOf.set(s, i)));
 
     const rowOf = new Map();
     let offset = 0;

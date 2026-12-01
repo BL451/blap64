@@ -50,3 +50,15 @@ test('nudge offsets final position', () => {
 test('deterministic', () => {
   assert.deepEqual([...computeLayout(W).nodes], [...computeLayout(W).nodes]);
 });
+test('lineages come before standalones, newest first, ties broken by the next-newest years', () => {
+  const ws = [
+    { slug: 'old-solo', year: '2024' },
+    { slug: 'new-solo', year: '2025' },
+    { slug: 'a1', year: '2023' }, { slug: 'a2', year: '2026', parents: [{ slug: 'a1', kind: 'iteration' }] },
+    { slug: 'b1', year: '2025' }, { slug: 'b2', year: '2026', parents: [{ slug: 'b1', kind: 'iteration' }] },
+  ];
+  const { nodes } = computeLayout(ws);
+  const rows = ['b1', 'a1', 'new-solo', 'old-solo'].map((s) => nodes.get(s).row);
+  assert.deepEqual(rows, [...rows].sort((x, y) => x - y));
+  assert.ok(nodes.get('a1').row > nodes.get('b1').row);
+});
