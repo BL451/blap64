@@ -45,7 +45,7 @@ test('missing parent and cycles do not throw', () => {
 });
 test('nudge offsets final position', () => {
   const { nodes } = computeLayout([{ slug: 'a', nudge: { col: 0.5, row: -0.25 } }]);
-  assert.deepEqual(nodes.get('a'), { col: 0.5, row: -0.25 });
+  assert.deepEqual(nodes.get('a'), { col: 0.5, row: -0.25, family: 0 });
 });
 test('deterministic', () => {
   assert.deepEqual([...computeLayout(W).nodes], [...computeLayout(W).nodes]);

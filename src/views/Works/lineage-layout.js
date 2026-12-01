@@ -89,7 +89,7 @@ export function computeLayout(works) {
     let rows = 0;
     for (const w of listed) {
         const nudge = w.nudge || {};
-        const n = { col: colOf.get(w.slug) + (nudge.col || 0), row: rowOf.get(w.slug) + (nudge.row || 0) };
+        const n = { col: colOf.get(w.slug) + (nudge.col || 0), row: rowOf.get(w.slug) + (nudge.row || 0), family: compOf.get(w.slug) };
         nodes.set(w.slug, n);
         cols = Math.max(cols, n.col + 1);
         rows = Math.max(rows, n.row + 1);

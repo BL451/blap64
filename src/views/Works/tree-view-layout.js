@@ -4,6 +4,7 @@ export const NODE = {
 };
 
 const GAP_X = 64;
+const MIN_GAP_X = 32;
 const MIN_COL = 200;
 const MAX_COL = 420;
 const SHRUNK_COL = 160;
@@ -24,33 +25,46 @@ function fitColumns(needed, room) {
     }
 }
 
-export function placeDesktop(L, works, { measureTitle, pillarCount, areaWidth, viewHeight }) {
+export function placeDesktop(L, works, { measureTitle, measureSub = () => 0, pillarCount, areaWidth, viewHeight }) {
     const M = NODE.desktop;
     const bySlug = new Map(works.map((w) => [w.slug, w]));
     const rowSpacing = Math.max(Math.min(110, viewHeight / Math.max(L.rows, 1)), 66);
     const h = Math.min(M.maxH, rowSpacing - 10);
-    const cols = Math.max(1, Math.ceil(L.cols));
-    const needed = new Array(cols).fill(MIN_COL);
+    const families = new Map();
     for (const [slug, n] of L.nodes) {
-        const w = bySlug.get(slug);
-        const c = Math.min(cols - 1, Math.floor(n.col));
-        needed[c] = Math.max(needed[c], Math.min(MAX_COL, measureTitle(w) + marksWidth(pillarCount(w)) + 2 * M.pad + 6));
+        const f = n.family ?? 0;
+        if (!families.has(f)) families.set(f, []);
+        families.get(f).push([slug, n]);
     }
-    const room = areaWidth - GAP_X * (cols - 1);
-    const sum = needed.reduce((a, b) => a + b, 0);
-    const widths = sum > room ? fitColumns(needed, room) : needed;
-    const xs = [];
-    let acc = 0;
-    widths.forEach((wd) => { xs.push(acc); acc += wd + GAP_X; });
-    const totalW = acc - GAP_X;
+    const columns = new Map();
+    let totalW = 0;
+    for (const [f, members] of families) {
+        const cols = Math.max(1, Math.ceil(Math.max(...members.map(([, n]) => n.col + 1))));
+        const needed = new Array(cols).fill(MIN_COL);
+        for (const [slug, n] of members) {
+            const w = bySlug.get(slug);
+            const c = Math.min(cols - 1, Math.floor(n.col));
+            needed[c] = Math.max(needed[c], Math.min(MAX_COL, Math.max(measureTitle(w), measureSub(w) + marksWidth(pillarCount(w))) + 2 * M.pad + 6));
+        }
+        const sum = needed.reduce((a, b) => a + b, 0);
+        const gap = cols > 1 ? Math.max(MIN_GAP_X, Math.min(GAP_X, (areaWidth - sum) / (cols - 1))) : GAP_X;
+        const room = areaWidth - gap * (cols - 1);
+        const widths = sum > room ? fitColumns(needed, room) : needed;
+        const xs = [];
+        let acc = 0;
+        widths.forEach((wd) => { xs.push(acc); acc += wd + gap; });
+        columns.set(f, { cols, widths, xs, gap });
+        totalW = Math.max(totalW, acc - gap);
+    }
     const left = Math.max(0, (areaWidth - totalW) / 2);
     const totalH = L.rows * rowSpacing;
     const offsetY = totalH < viewHeight ? (viewHeight - totalH) / 2 : 0;
     const nodes = new Map();
     for (const [slug, n] of L.nodes) {
+        const { cols, widths, xs, gap } = columns.get(n.family ?? 0);
         const c = Math.min(cols - 1, Math.floor(n.col));
         const width = widths[c];
-        const x = left + xs[c] + (n.col - c) * (width + GAP_X);
+        const x = left + xs[c] + (n.col - c) * (width + gap);
         const cy = offsetY + (n.row + 0.5) * rowSpacing;
         nodes.set(slug, { x, y: cy - h / 2, w: width, h });
     }

@@ -3026,17 +3026,18 @@ works-tree {
     display: none;
 }
 
-.wt-node-top {
+.wt-node-bottom {
     width: 100%;
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
+    align-items: center;
     gap: 6px;
     min-width: 0;
 }
 
 .wt-name {
-    flex: 1;
+    display: block;
+    width: 100%;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;

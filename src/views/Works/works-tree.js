@@ -20,6 +20,12 @@ const measureTitle = (w) => {
     measureCtx.font = `800 ${NODE.desktop.name}px BPdotsSquareVF`;
     return measureCtx.measureText(titleOf(w)).width;
 };
+const subOf = (w) => (w.locked ? (w.teaser || 'IN DEVELOPMENT').toUpperCase() : [w.year, (w.delivery || '').toUpperCase()].filter(Boolean).join(' · '));
+const measureSub = (w) => {
+    if (!measureCtx) measureCtx = document.createElement('canvas').getContext('2d');
+    measureCtx.font = `600 ${NODE.desktop.sub}px BPdotsSquareVF`;
+    return measureCtx.measureText(subOf(w)).width;
+};
 
 const titleOf = (w) => (w.locked ? 'LOCKED' : (w.name || w.slug).toUpperCase());
 const pillarsOf = (w) => (w.pillars || []).map((id) => pillarById.get(id)).filter(Boolean);
@@ -150,13 +156,12 @@ export class WorksTree extends LitElement {
 
     nodeContent(w, M, extra = nothing) {
         const ws = pillarsOf(w);
-        const sub = w.locked ? (w.teaser || 'IN DEVELOPMENT').toUpperCase() : [w.year, (w.delivery || '').toUpperCase()].filter(Boolean).join(' · ');
         return html`
-            <span class="wt-node-top">
-                <span class="wt-name">${titleOf(w)}</span>
+            <span class="wt-name">${titleOf(w)}</span>
+            <span class="wt-node-bottom">
+                <span class="wt-sub">${subOf(w)}</span>
                 ${ws.length ? html`<span class="wt-marks">${ws.map((pl) => pillarMark(pl, M.mark))}</span>` : nothing}
             </span>
-            <span class="wt-sub">${sub}</span>
             ${extra}
         `;
     }
@@ -167,6 +172,7 @@ export class WorksTree extends LitElement {
         const viewHeight = this.size.h - (side ? 108 : HEAD_H.desktop) - 90;
         const placed = placeDesktop(this.layout, works, {
             measureTitle,
+            measureSub,
             pillarCount: (w) => pillarsOf(w).length,
             areaWidth,
             viewHeight: side ? viewHeight : Math.max(viewHeight - 200, 300),
@@ -209,7 +215,7 @@ export class WorksTree extends LitElement {
                 `)}
                 ${[...placed.nodes.entries()].map(([slug, n]) => {
                     const w = workBySlug.get(slug);
-                    const titleW = n.w - 2 * M.pad - marksWidth(pillarsOf(w).length) - 6;
+                    const titleW = n.w - 2 * M.pad - 6;
                     const measured = measureTitle(w);
                     const size = measured > titleW ? Math.max(M.name * 0.8, (M.name * titleW) / measured) : M.name;
                     return html`
