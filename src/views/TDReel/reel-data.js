@@ -1,4 +1,6 @@
-export const mediaBase = '';
+import { hosted, mediaBase as base } from '../../media-host.js';
+
+export const mediaBase = base ? hosted('reel', base) : '';
 
 export const tags = [
     { id: 'pops', label: 'POPs' },
