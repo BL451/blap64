@@ -15,7 +15,7 @@ export const speakingView = () => {
     const since = years.length ? ` SINCE ${Math.min(...years)}` : '';
     return {
         intro: html`
-            <p class="ws-lead">I speak about building with technologies at their breaking points: how machines perceive us and how we perceive them, running your own small infrastructure instead of renting big tech's, and how the work itself gets made.</p>
+            <p class="ws-lead">I speak about building with technologies at their breaking points: how machines perceive us and how we perceive them, how the work itself gets made, and running your own small infrastructure instead of renting big tech's.</p>
         `,
         aside: html`
             <section class="ws-sec ws-side-sec">
