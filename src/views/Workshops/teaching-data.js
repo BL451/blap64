@@ -278,13 +278,13 @@ export const history = [
 
 export const talks = {
     topics: [
-        { title: 'Breaking points', blurb: 'Misusing computer vision and machine learning to show what they see, what they miss, and what that says about us.' },
-        { title: 'Tiny infrastructures', blurb: 'Small, artist-owned networks and tools as an alternative to platforms: who builds them, and what they make possible.' },
-        { title: 'How the work works', blurb: 'An artist talk that opens up the works themselves: the questions they start from, the prototypes and dead ends along the way, and the computer vision, networks and custom hardware that run them live.' },
+        { title: 'Perceiving Perception', blurb: 'What machines see when they look at us, and what we project back onto them: perceptive versus generative AI, why we anthropomorphise both, and what misusing computer vision reveals about each side.' },
+        { title: 'Tiny Infrastructures', blurb: 'Homelabs, self-hosting and small networks as a way out of big tech: running your own tools, media and communities, what it takes, and what it makes possible.' },
+        { title: 'Patch Notes', blurb: 'An artist talk on how the work gets made: the questions each piece starts from, the iterations and dead ends between versions, and the computer vision, networks and custom hardware that run them live.' },
     ],
     formats: ['Artist talk', 'Panel', 'Guest lecture', 'Keynote', 'Facilitated conversation'],
     history: [
-        { year: '2026', title: 'CTRL+SHIFT Vol. 11 — Canvas & Code', role: 'Speaker', place: 'FITC, Canvas & Code Gallery, Toronto' },
+        { year: '2026', title: 'Perceiving Perception', role: 'Speaker, CTRL+SHIFT Vol. 11 — Canvas & Code', place: 'FITC, Canvas & Code Gallery, Toronto' },
         { year: '2026', title: 'Wayfinding: Art', role: 'Panelist, with Michelle Jia, moderated by Brian Sholis', place: '1RG, Toronto' },
         { year: '2026', title: 'The Art of Building Tiny Infrastructures', role: 'Presentation & facilitated conversation', place: 'UKAI Projects, online' },
         { year: '2025', title: 'PROGRAM09: MediaPipe', role: 'Talk and demo, then mentoring participants through a hands-on build session', place: 'PROGRAM, New Stadium, Toronto' },
