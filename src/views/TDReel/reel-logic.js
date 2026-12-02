@@ -88,3 +88,12 @@ export function validateReel({ tags, clips }) {
     }
     return errors;
 }
+
+export function dialTicks(phase, count) {
+    const frac = ((phase % 1) + 1) % 1;
+    return Array.from({ length: count }, (_, k) => {
+        const u = ((k + 0.5 + frac) / count) * 2 - 1;
+        const w = u > 1 ? u - 2 : u;
+        return { x: (w + 2 * w * w * w) / 3, a: Math.pow(1 - Math.abs(w), 1.5) };
+    });
+}

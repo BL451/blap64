@@ -1857,6 +1857,20 @@ html.page-locked body {
     gap: var(--gap);
 }
 
+.reel-dial {
+    position: absolute;
+    left: 50%;
+    width: min(560px, 50vw);
+    height: 22px;
+    transform: translateX(-50%);
+    cursor: grab;
+    touch-action: none;
+}
+
+.reel-dial.dragging {
+    cursor: grabbing;
+}
+
 .reel-row {
     height: var(--row-h);
     overflow: hidden;

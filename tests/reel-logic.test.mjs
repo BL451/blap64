@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl, validateReel, itemsOf } from '../src/views/TDReel/reel-logic.js';
+import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl, validateReel, itemsOf, dialTicks } from '../src/views/TDReel/reel-logic.js';
 import * as data from '../src/views/TDReel/reel-data.js';
 
 test('dealRows deals round-robin', () => {
@@ -86,4 +86,24 @@ test('validateReel flags bad item lists', () => {
     'clip c: item 1 has both a video and an image',
     'clip d: item 1: full is only for videos',
   ]);
+});
+test('dialTicks lays ticks out symmetrically, tighter and brighter towards the centre', () => {
+  const t = dialTicks(0, 20).sort((a, b) => a.x - b.x);
+  assert.equal(t.length, 20);
+  for (const k of t) assert.ok(k.x >= -1 && k.x <= 1 && k.a >= 0 && k.a <= 1);
+  const xs = t.map((k) => k.x);
+  for (let i = 0; i < xs.length; i++) assert.ok(Math.abs(xs[i] + xs[xs.length - 1 - i]) < 1e-9, 'symmetric');
+  const gaps = xs.slice(1).map((x, i) => x - xs[i]);
+  const mid = Math.floor(gaps.length / 2);
+  assert.ok(gaps[mid] < gaps[0] && gaps[mid] < gaps[gaps.length - 1], 'tighter at the centre');
+  const centre = t.reduce((b, k) => (Math.abs(k.x) < Math.abs(b.x) ? k : b));
+  const edge = t[0];
+  assert.ok(centre.a > edge.a, 'brighter at the centre');
+});
+test('dialTicks moves ticks with the phase and wraps after one tick step', () => {
+  const a = dialTicks(0, 20).map((k) => k.x).sort((p, q) => p - q);
+  const b = dialTicks(1, 20).map((k) => k.x).sort((p, q) => p - q);
+  assert.deepEqual(a.map((x) => x.toFixed(9)), b.map((x) => x.toFixed(9)));
+  const c = dialTicks(0.25, 20);
+  assert.ok(c.some((k, i) => Math.abs(k.x - dialTicks(0, 20)[i].x) > 1e-6));
 });

@@ -3,13 +3,17 @@ import { keyed } from "lit/directives/keyed.js";
 import { widthCheck } from "../../utils";
 import { clips, mediaBase } from "./reel-data.js";
 import { media } from "./reel-media.js";
-import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl, itemsOf } from "./reel-logic.js";
+import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl, itemsOf, dialTicks } from "./reel-logic.js";
 
 const SPEEDS = [16, -24, 12, -20];
 const RATIO = { portrait: 9 / 16, landscape: 16 / 9, square: 1 };
 const PLAY_INTERVAL = 250;
 
 const FULL_TIMEOUT = 3000;
+const WHEEL_GAIN = 0.08;
+const MAX_VEL = 60;
+const DIAL_TICKS = 36;
+const DIAL_STEP = 30;
 
 const previewOf = (it) => (media[it.key] || {}).preview;
 const posterOf = (it) => (media[it.poster] || {}).poster;
@@ -40,6 +44,9 @@ export class SignalWall extends LitElement {
         this.tick = this.tick.bind(this);
         this.onKey = this.onKey.bind(this);
         this.fullTimer = 0;
+        this.wheelListener = { handleEvent: (e) => this.onWheel(e), passive: false };
+        this.dialHover = false;
+        this.dialDrag = null;
     }
 
     createRenderRoot() {
@@ -104,7 +111,7 @@ export class SignalWall extends LitElement {
         };
         this.pendingKey = `${rows}|${Math.round(rowH)}|${this.size.w}|${this.loop}`;
         return html`
-            <div class="reel ${this.reduced ? 'reel-still' : ''} ${!this.loop && !this.reduced ? 'reel-static' : ''}">
+            <div class="reel ${this.reduced ? 'reel-still' : ''} ${!this.loop && !this.reduced ? 'reel-static' : ''}" @wheel=${this.wheelListener}>
                 <header class="hud-head reel-head"><h1 class="hud-title">TOUCHDESIGNER REEL</h1></header>
                 <div class="reel-rows" style="--row-h:${rowH}px; --gap:${gap}px; --head-h:${this.mobile ? 96 : 104}px">
                     ${dealt.map((row, r) => html`
@@ -114,13 +121,23 @@ export class SignalWall extends LitElement {
                             @pointerup=${(e) => this.onUp(e, r)}
                             @pointercancel=${(e) => this.onUp(e, r, true)}
                             @pointerenter=${(e) => this.onHover(e, r, true)}
-                            @pointerleave=${(e) => this.onHover(e, r, false)}>
+                            @pointerleave=${(e) => this.onHover(e, r, false)}
+                            @scroll=${() => this.drawDial()}>
                             <div class="reel-track">
                                 ${Array.from({ length: copiesFor(row) }, (_, copy) => row.map((c) => this.tile(c, rowH, copy)))}
                             </div>
                         </div>
                     `)}
                 </div>
+                ${!this.mobile && (this.loop || this.reduced) ? html`
+                    <canvas class="reel-dial" aria-hidden="true" style="top:calc(50% + ${Math.round((rows * rowH + (rows - 1) * gap) / 2) + 22}px)"
+                        @pointerdown=${(e) => this.dialDown(e)}
+                        @pointermove=${(e) => this.dialMove(e)}
+                        @pointerup=${(e) => this.dialUp(e)}
+                        @pointercancel=${(e) => this.dialUp(e)}
+                        @pointerenter=${(e) => { if (e.pointerType === 'mouse') { this.dialHover = true; this.drawDial(); } }}
+                        @pointerleave=${() => { this.dialHover = false; this.drawDial(); }}></canvas>
+                ` : nothing}
                 ${this.renderOverlay()}
             </div>
         `;
@@ -444,6 +461,114 @@ export class SignalWall extends LitElement {
             this.rowState.forEach((s) => this.apply(s));
             this.updatePlayback();
         }
+        this.drawDial();
+    }
+
+    dirOf(s) {
+        const lead = this.rowState[0];
+        return lead && Math.sign(s.speed || 1) !== Math.sign(lead.speed || 1) ? -1 : 1;
+    }
+
+    onWheel(e) {
+        if (this.viewer) return;
+        const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? window.innerWidth : 1;
+        const d = (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY) * unit;
+        if (!d) return;
+        const rowEl = e.target.closest('.reel-row');
+        if (this.reduced) {
+            const rows = rowEl ? [rowEl] : [...this.querySelectorAll('.reel-row')];
+            rows.forEach((row) => { row.scrollLeft += d; });
+            e.preventDefault();
+            return;
+        }
+        if (!this.loop) return;
+        e.preventDefault();
+        const targets = rowEl ? [this.rowState[Number(rowEl.dataset.row)]] : this.rowState;
+        for (const s of targets) {
+            if (!s) continue;
+            const dir = rowEl ? 1 : this.dirOf(s);
+            s.vel = Math.max(-MAX_VEL, Math.min(MAX_VEL, s.vel - d * dir * WHEEL_GAIN));
+        }
+    }
+
+    dialPhase() {
+        if (this.reduced) {
+            const row = this.querySelector('.reel-row');
+            return row ? -row.scrollLeft / DIAL_STEP : 0;
+        }
+        const lead = this.rowState[0];
+        return lead ? lead.offset / DIAL_STEP : 0;
+    }
+
+    drawDial() {
+        const canvas = this.querySelector('.reel-dial');
+        if (!canvas) return;
+        const dpr = window.devicePixelRatio || 1;
+        const w = canvas.clientWidth;
+        const h = canvas.clientHeight;
+        if (!w || !h) return;
+        if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+            canvas.width = Math.round(w * dpr);
+            canvas.height = Math.round(h * dpr);
+        }
+        const g = canvas.getContext('2d');
+        g.setTransform(dpr, 0, 0, dpr, 0, 0);
+        g.clearRect(0, 0, w, h);
+        const boost = this.dialHover || this.dialDrag ? 1.6 : 1;
+        for (const t of dialTicks(this.dialPhase(), DIAL_TICKS)) {
+            const x = Math.round(w / 2 + t.x * (w / 2 - 1)) + 0.5;
+            const len = h * (0.45 + 0.55 * t.a);
+            g.strokeStyle = `rgba(230, 230, 230, ${Math.min(1, 0.7 * t.a * boost)})`;
+            g.lineWidth = 1;
+            g.beginPath();
+            g.moveTo(x, (h - len) / 2);
+            g.lineTo(x, (h + len) / 2);
+            g.stroke();
+        }
+    }
+
+    dialGain() {
+        const canvas = this.querySelector('.reel-dial');
+        const w = canvas ? canvas.clientWidth : 400;
+        return (3 * DIAL_STEP * DIAL_TICKS) / w;
+    }
+
+    dialDown(e) {
+        if (e.button !== 0) return;
+        this.dialDrag = { x: e.clientX, last: e.clientX, lastT: performance.now(), id: e.pointerId, starts: this.rowState.map((s) => s.offset), scroll: [...this.querySelectorAll('.reel-row')].map((row) => row.scrollLeft) };
+        this.rowState.forEach((s) => { s.vel = 0; });
+        try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
+        e.currentTarget.classList.add('dragging');
+        this.drawDial();
+    }
+
+    dialMove(e) {
+        const d = this.dialDrag;
+        if (!d || d.id !== e.pointerId) return;
+        const move = (e.clientX - d.x) * this.dialGain();
+        if (this.reduced) {
+            [...this.querySelectorAll('.reel-row')].forEach((row, i) => { row.scrollLeft = d.scroll[i] - move; });
+            return;
+        }
+        const now = performance.now();
+        const vel = ((e.clientX - d.last) * this.dialGain() / Math.max(1, now - d.lastT)) * (1000 / 60);
+        d.last = e.clientX;
+        d.lastT = now;
+        this.rowState.forEach((s, i) => {
+            s.offset = wrapOffset(d.starts[i] + move * this.dirOf(s), s.span);
+            s.vel = vel * this.dirOf(s);
+            this.apply(s);
+        });
+        this.drawDial();
+    }
+
+    dialUp(e) {
+        const d = this.dialDrag;
+        if (!d || d.id !== e.pointerId) return;
+        this.dialDrag = null;
+        e.currentTarget.classList.remove('dragging');
+        this.rowState.forEach((s) => { s.vel = Math.max(-MAX_VEL, Math.min(MAX_VEL, s.vel)); });
+        this.drawDial();
     }
 
     apply(s) {
@@ -455,15 +580,16 @@ export class SignalWall extends LitElement {
         this.lastTime = time;
         if (!document.hidden && !this.viewer && this.loop) {
             for (const s of this.rowState) {
-                const target = s.hover || s.drag ? 0 : 1;
+                const target = s.hover || s.drag || this.dialHover || this.dialDrag ? 0 : 1;
                 s.ease += (target - s.ease) * Math.min(1, dt * 7);
-                if (!s.drag) {
+                if (!s.drag && !this.dialDrag) {
                     s.offset = wrapOffset(s.offset + s.speed * dt * s.ease + s.vel, s.span);
                     s.vel *= 0.92;
                     if (Math.abs(s.vel) < 0.01) s.vel = 0;
                 }
                 this.apply(s);
             }
+            this.drawDial();
         }
         this.raf = requestAnimationFrame(this.tick);
     }
