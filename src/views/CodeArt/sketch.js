@@ -119,7 +119,7 @@ export const sketch = function (p) {
         const s_font = mobile ? 18 : Math.max(0.022*p.width, 32);
 
         ui.push(new UITriangleButton(p, cx, cy - r, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "WORKS", s_font));
-        ui[0].setTextOffset(0, -0.9*r);
+        ui[0].setTextOffset(0, -0.9*r + 0.8*s_font);
 
         ui.push(new UITriangleButton(p, cx, cy + r, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, 0.5*p.PI, "TOUCHDESIGNER\nREEL", s_font));
         ui[1].setTextOffset(0, 0.9*r);
