@@ -34,6 +34,7 @@ const artistCv = () => html`
                     <dt class="cv-year-start">2026</dt><dd><em>SWANS</em>, MULTIfest 2026, Noxte.app x Sky Fine Foods, STACKT (Toronto, Canada)</dd>
                     <dt class="cv-year-cont">2026</dt><dd><em>RGBoids</em>, ${ext("https://www.interaccess.org/exhibitions/flashdrive-fundraiser-2026", "flashDRIVE Digital Arts Fundraiser Exhibition")}, InterAccess (Toronto, Canada)<span class="cv-note">Curated by Miriam Arbus</span></dd>
                     <dt class="cv-year-cont">2026</dt><dd><em>ATTN_0</em>, Open HDMI x Long Winter x Geary Art Crawl, Geary Factory Lofts (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2026</dt><dd><a href="#/interactive/works/oscmoto-v2"><em>OSCMOTO V2</em></a>, Cool New Instruments Night #11, Tranzac Club (Toronto, Canada)</dd>
                     <dt class="cv-year-cont">2026</dt><dd>${ext("https://youtu.be/0ivtij7zndM", html`<em>OSCMOTO</em>`)}, Cool New Instruments Night #7, Tranzac Club (Toronto, Canada)</dd>
                     <dt class="cv-year-start">2025</dt><dd><em>IA Flow Fields</em>, ${ext("https://www.interaccess.org/exhibitions/flashdrive-digital-arts-fundraiser-exhibition", "flashDRIVE Digital Arts Fundraiser Exhibition")}, InterAccess (Toronto, Canada)<span class="cv-note">Curated by Miriam Arbus</span></dd>
                     <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/sketching-flock"><em>Sketching Flock</em></a>, Farewell to The Bridge, UKAI Projects, The Bridge (Toronto, Canada)</dd>
