@@ -290,8 +290,8 @@ export const history = [
 export const talks = {
     topics: [
         { title: 'Perceiving Perception', blurb: 'What machines see when they look at us, and what we project back onto them: perceptive versus generative AI, why we anthropomorphise both, and what misusing computer vision reveals about each side.' },
-        { title: 'Tiny Infrastructures', blurb: 'Homelabs, self-hosting and small networks as a way out of big tech: running your own tools, media and communities, what it takes, and what it makes possible.' },
         { title: 'Patch Notes', blurb: 'An artist talk on how the work gets made: the questions each piece starts from, the iterations and dead ends between versions, and the computer vision, networks and custom hardware that run them live.' },
+        { title: 'Tiny Infrastructures', blurb: 'Homelabs, self-hosting and small networks as a way out of big tech: running your own tools, media and communities, what it takes, and what it makes possible.' },
     ],
     formats: ['Artist talk', 'Panel', 'Guest lecture', 'Keynote', 'Facilitated conversation'],
     photos: [
