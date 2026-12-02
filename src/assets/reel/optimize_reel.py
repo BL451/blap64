@@ -67,6 +67,7 @@ def aspect_of(width, height):
     return "portrait" if height > width else "landscape"
 
 
+SDR_PARAMS = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709"
 FULL_SCALE = "scale='if(gt(iw,ih),-2,min(1080,trunc(iw/2)*2))':'if(gt(iw,ih),min(1080,trunc(ih/2)*2),-2)'"
 
 
@@ -101,18 +102,31 @@ def poster_size(width, height, aspect):
     return max(1, round(width * target_h / height)), target_h
 
 
+TRANSPOSE = {2: Image.FLIP_LEFT_RIGHT, 3: Image.ROTATE_180, 4: Image.FLIP_TOP_BOTTOM,
+             5: Image.TRANSPOSE, 6: Image.ROTATE_270, 7: Image.TRANSVERSE, 8: Image.ROTATE_90}
+
+
+def macos_orientation(src):
+    out = subprocess.run(["sips", "-g", "orientation", str(src)], check=True, capture_output=True, text=True).stdout
+    match = re.search(r"orientation:\s*(\d)", out)
+    return int(match.group(1)) if match else 1
+
+
 def open_srgb(src, tmp):
     if shutil.which("sips") and Path(SRGB_PROFILE).exists():
         out = Path(tmp) / "srgb.png"
         subprocess.run(["sips", "-s", "format", "png", "-m", SRGB_PROFILE, str(src), "--out", str(out)],
                        check=True, capture_output=True)
-        return Image.open(out)
-    return Image.open(src)
+        im = Image.open(out)
+        im.load()
+        turn = TRANSPOSE.get(macos_orientation(src))
+        return im.transpose(turn) if turn else im
+    return ImageOps.exif_transpose(Image.open(src))
 
 
 def process_image(src, key):
     with tempfile.TemporaryDirectory() as tmp:
-        im = ImageOps.exif_transpose(open_srgb(src, tmp)).convert("RGB")
+        im = open_srgb(src, tmp).convert("RGB")
         aspect = aspect_of(*im.size)
         image = IMAGES / f"{key}.webp"
         poster = POSTERS / f"{key}.webp"
@@ -132,14 +146,14 @@ def process_video(src, key):
         poster = POSTERS / f"{key}.webp"
         full = FULL / f"{key}.mp4"
 
-        run("-i", str(source), "-t", "5", "-an", "-vf", f"{preview_scale(aspect)},fps=24",
+        run("-i", str(source), "-t", "5", "-an", "-vf", f"{preview_scale(aspect)},fps=24,{SDR_PARAMS}",
             "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", *SDR_TAGS, "-movflags", "+faststart", str(preview))
 
         frame = Path(tmp) / "frame.png"
         run("-ss", "0.5", "-i", str(preview), "-frames:v", "1", str(frame))
         Image.open(frame).convert("RGB").save(poster, quality=80)
 
-        run("-i", str(source), "-vf", FULL_SCALE, "-c:v", "libx264", "-preset", "slow", "-crf", "23",
+        run("-i", str(source), "-vf", f"{FULL_SCALE},{SDR_PARAMS}", "-c:v", "libx264", "-preset", "slow", "-crf", "23",
             "-pix_fmt", "yuv420p", *SDR_TAGS, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(full))
 
     return aspect, preview.stat().st_size

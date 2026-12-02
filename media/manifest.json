@@ -1,5 +1,107 @@
 [
   {
+    "path": "reel/ascii3d.mp4",
+    "bytes": 20620608,
+    "sha256": "af562ca5239473e5a3925cf6e3568dd6c7e5289dfe3085213de02fc59fef89a6",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/blobanalyzer.mp4",
+    "bytes": 8799956,
+    "sha256": "b5d40854d02724803cb54758dbdd38326491d8582777952ace19e0dc060186d6",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/brain0.mp4",
+    "bytes": 4201092,
+    "sha256": "8fe44d77995fe9144d7033740f79ab113cbeebb6c8f89d578aacb67a0dd30faa",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/brain1.mp4",
+    "bytes": 12131711,
+    "sha256": "e0ce170e00b6621ca82c061ef2c1eab579e8c4bd83b586455044e756035c5f49",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/chromaflow-1.mp4",
+    "bytes": 2096900,
+    "sha256": "15741997a8a8e3daf4db5b955ef73f0fb9d06a93c026365f4682511222300b59",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/chromaflow-4.mp4",
+    "bytes": 1897532,
+    "sha256": "7c857c6a8164a6eba46efdc2448c0923515d8c21bdb63d76ac5f468a15f872c3",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/chromaflow-6.mp4",
+    "bytes": 1813084,
+    "sha256": "9c04d7fefc8b117096df692289e8695f847d51e6d50bfe5d56f5605ac1a63e84",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/dbopenstudio.mp4",
+    "bytes": 7415324,
+    "sha256": "2d95dc1aa655f22ba3aadfa20fccc8d5a1cdf8425ba6375ebf7363fcf470a374",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/deadcicada.mp4",
+    "bytes": 13534413,
+    "sha256": "b9812f86fb92850e6d344905cf3d4d905b2738221ba6451445756fd896f148ce",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/multixy0.mp4",
+    "bytes": 10552964,
+    "sha256": "8ae1d1326e88f4bc120cf504173b65d476aa0ed97ef2035eab0ccbfe0cd9ae15",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/multixysplice.mp4",
+    "bytes": 8586432,
+    "sha256": "57a0bd9094f5542cd23829ff11bb72a8be3e0e5edb06388218eee45acc855839",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/nightcall.mp4",
+    "bytes": 36237482,
+    "sha256": "075645e9ad0c2cc09a7697750dff0f06d6a957c4dba0f812eea2074f114de398",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/olivia-god-parasite-1.mp4",
+    "bytes": 20273349,
+    "sha256": "38d2cf43c3a94d1df8e52772f228b25bf689ddffedd4d74d87002a17b4eada6b",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/swans.mp4",
+    "bytes": 23591229,
+    "sha256": "d7d6ef73bd2de144437607143632ef51581022ca36eefd6513245890432b8ead",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/td101poster.mp4",
+    "bytes": 7972628,
+    "sha256": "c398e8e7140c888f7f1b59a432c2a6381161a219d43defb300776003dec55917",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/thief-dreams-of-gold.mp4",
+    "bytes": 4347343,
+    "sha256": "7733ee5b0a9f7b62d975390a09a905350c8e48b79b329f2be1540b8f240f8b77",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "reel/uesc-marathon.mp4",
+    "bytes": 6326727,
+    "sha256": "765a2c1fd4d110bf953b07a53b3e3f4a24bda4c3ea8d0b44f130c97f126c865b",
+    "color_transfer": "bt709"
+  },
+  {
     "path": "works/av-lab-surreal/av-lab-2_optimized.mp4",
     "bytes": 10118069,
     "sha256": "35ab42a91fbfa0b51466ae8a62ec552d88d06bee1f4293101849a03c8ca14e68",
