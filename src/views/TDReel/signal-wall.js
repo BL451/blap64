@@ -47,6 +47,14 @@ export class SignalWall extends LitElement {
         this.wheelListener = { handleEvent: (e) => this.onWheel(e), passive: false };
         this.dialHover = false;
         this.dialDrag = null;
+        this.fullEl = document.createElement('video');
+        this.fullEl.className = 'rv-video rv-full';
+        this.fullEl.playsInline = true;
+        this.fullEl.loop = true;
+        this.fullEl.preload = 'auto';
+        this.fullEl.disablePictureInPicture = true;
+        this.fullEl.addEventListener('playing', () => this.swapFull());
+        this.fullEl.addEventListener('timeupdate', (e) => { if (this.fullEl.classList.contains('on')) this.progress(e); });
     }
 
     createRenderRoot() {
@@ -75,6 +83,9 @@ export class SignalWall extends LitElement {
             v.removeAttribute('src');
             v.load();
         });
+        this.fullEl.removeAttribute('src');
+        this.fullEl.load();
+        delete this.fullEl.dataset.src;
     }
 
     get mobile() {
@@ -306,10 +317,8 @@ export class SignalWall extends LitElement {
     renderVideo(it) {
         const full = fullUrl(mediaBase, it.full);
         return html`
-            <video class="rv-video rv-preview" .muted=${this.muted} playsinline loop autoplay poster=${posterOf(it)} src=${previewOf(it)}
-                @timeupdate=${(e) => this.progress(e)}></video>
-            ${full ? html`<video class="rv-video rv-full" .muted=${true} playsinline loop preload="auto" src=${full}
-                @playing=${(e) => this.swapFull(e)}></video>` : nothing}
+            <video class="rv-video rv-preview" .muted=${true} playsinline loop autoplay poster=${posterOf(it)} src=${previewOf(it)}
+                data-full=${full || ''} @timeupdate=${(e) => this.progress(e)}></video>
             <span class="rv-loading" hidden>LOADING FULL CLIP</span>
             <div class="rv-progress"><i></i></div>
         `;
@@ -329,67 +338,69 @@ export class SignalWall extends LitElement {
             this.stageFrame = frame;
         }
         const preview = frame.querySelector('.rv-preview');
-        const full = frame.querySelector('.rv-full');
-        if (preview && preview.paused && !frame.dataset.swapped) preview.play().catch((err) => this.soundFallback(preview, frame, err));
-        if (full && !frame.dataset.started) {
-            frame.dataset.started = '1';
-            full.play().catch(() => {});
-            this.fullTimer = setTimeout(() => {
-                const label = frame.querySelector('.rv-loading');
-                if (label && !frame.dataset.swapped) label.hidden = false;
-            }, FULL_TIMEOUT);
+        if (preview && preview.paused && !frame.dataset.swapped) preview.play().catch(() => {});
+        const full = preview && preview.dataset.full;
+        const v = this.fullEl;
+        if (!full) {
+            this.detachFull();
+            return;
         }
+        if (v.parentNode === frame) return;
+        v.pause();
+        v.classList.remove('on');
+        frame.insertBefore(v, frame.querySelector('.rv-loading'));
+        if (v.dataset.src !== full) {
+            v.dataset.src = full;
+            v.src = full;
+        } else {
+            v.currentTime = 0;
+        }
+        v.muted = this.muted;
+        this.playFull();
+        this.fullTimer = setTimeout(() => {
+            const label = frame.querySelector('.rv-loading');
+            if (label && !frame.dataset.swapped) label.hidden = false;
+        }, FULL_TIMEOUT);
     }
 
-    swapFull(e) {
-        const full = e.currentTarget;
-        const frame = full.closest('.rv-frame');
-        if (!frame || frame.dataset.swapped) return;
+    detachFull() {
+        const v = this.fullEl;
+        v.pause();
+        v.classList.remove('on');
+        if (v.parentNode) v.remove();
+    }
+
+    playFull() {
+        const v = this.fullEl;
+        v.play().catch((err) => {
+            if (!err || err.name !== 'NotAllowedError' || v.muted) return;
+            v.muted = true;
+            this.muted = true;
+            v.play().catch(() => {});
+        });
+    }
+
+    swapFull() {
+        const v = this.fullEl;
+        const frame = v.parentNode;
+        if (!frame || !frame.classList || !frame.classList.contains('rv-frame') || frame.dataset.swapped) return;
         frame.dataset.swapped = '1';
         clearTimeout(this.fullTimer);
         const preview = frame.querySelector('.rv-preview');
-        const finish = () => {
-            if (!full.isConnected) return;
-            if (preview) {
-                preview.pause();
-                preview.hidden = true;
-            }
-            full.classList.add('on');
-            full.addEventListener('timeupdate', (ev) => this.progress(ev));
-            const label = frame.querySelector('.rv-loading');
-            if (label) label.hidden = true;
-        };
-        if (this.muted) {
-            finish();
-            return;
+        if (preview) {
+            preview.pause();
+            preview.hidden = true;
         }
-        full.muted = false;
-        full.play()
-            .then(() => {
-                if (full.paused) throw new Error('paused');
-                finish();
-            })
-            .catch(() => {
-                full.muted = true;
-                full.play().catch(() => {});
-                finish();
-                this.muted = true;
-            });
-    }
-
-    soundFallback(video, frame, err) {
-        if (!err || err.name !== 'NotAllowedError' || video.muted) return;
-        video.muted = true;
-        video.play().catch(() => {});
-        this.muted = true;
+        v.classList.add('on');
+        const label = frame.querySelector('.rv-loading');
+        if (label) label.hidden = true;
     }
 
     toggleSound(e) {
         e.stopPropagation();
         this.muted = !this.muted;
-        const frame = this.querySelector('.rv-frame');
-        const v = frame && frame.querySelector(frame.dataset.swapped ? '.rv-full' : '.rv-preview');
-        if (!v) return;
+        const v = this.fullEl;
+        if (!v.parentNode) return;
         v.muted = this.muted;
         v.play().catch(() => {});
     }
@@ -682,6 +693,7 @@ export class SignalWall extends LitElement {
         if (!this.viewer || (this.closing && !immediate)) return;
         clearTimeout(this.fullTimer);
         this.querySelectorAll('.reel-viewer video, .reel-feed video').forEach((v) => v.pause());
+        this.detachFull();
         window.removeEventListener('keydown', this.onKey);
         const finish = () => {
             clearTimeout(this.closeTimer);
