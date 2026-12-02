@@ -284,6 +284,7 @@ export const talks = {
     ],
     formats: ['Artist talk', 'Panel', 'Guest lecture', 'Keynote', 'Facilitated conversation'],
     history: [
+        { year: '2026', title: 'Artist Talk, MULTIfest 2026', role: 'Featured artist, with Emily Switzer', place: 'Noxte.app x Sky Fine Foods exhibit, STACKT, Toronto' },
         { year: '2026', title: 'Perceiving Perception', role: 'Speaker, CTRL+SHIFT Vol. 11 — Canvas & Code', place: 'FITC, Canvas & Code Gallery, Toronto' },
         { year: '2026', title: 'Wayfinding: Art', role: 'Panelist, with Michelle Jia, moderated by Brian Sholis', place: '1RG, Toronto' },
         { year: '2026', title: 'The Art of Building Tiny Infrastructures', role: 'Presentation & facilitated conversation', place: 'UKAI Projects, online' },
