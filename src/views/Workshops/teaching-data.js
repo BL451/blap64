@@ -88,7 +88,7 @@ export const workshops = [
         format: 'In person',
         groupSize: '8–20',
         oneLiner: 'A hands-on workshop on computer perception: draw, collage and make, then watch in real time what vision models pay attention to.',
-        ranAt: 'UKAI Projects, Remote Gallery · 2026 · PROGRAM09, New Stadium · 2025',
+        ranAt: 'UKAI Projects, Remote Gallery · 2026',
         credit: 'Presented with support from UKAI Projects.',
         description: [
             'We spend a lot of time being seen by machines: cameras, phones, algorithms sorting through images of us without us knowing. Most of us are left with only a vague sense that something is happening, and no real way to look back.',
@@ -250,12 +250,11 @@ export const history = [
     { year: '2026', title: 'Sensor to Screen', org: 'Independent', place: 'Online' },
     { year: '2026', title: 'TouchDesigner 101, Reactive Space, Internet Canvas, Synthetic Worlds', org: 'soft_launch (Program Lead)', place: 'New Stadium & InterAccess, Toronto' },
     { year: '2026', title: 'Cultural Fermentation & Other Messy Practices of Illegibility', org: 'OCAD University', place: 'Onsite Gallery, Toronto' },
-    { year: '2026', title: 'Digital Bridges (extended, multi-week)', org: 'UKAI Projects', place: 'Toronto' },
+    { year: '2026', title: 'Digital Bridges (extended, 1 month)', org: 'UKAI Projects', place: 'Toronto' },
     { year: '2026', title: 'Views from the Machine', org: 'UKAI Projects', place: 'Remote Gallery, Toronto' },
     { year: '2025', title: 'Digital Bridges', org: 'UKAI Projects', place: 'InterAccess, Toronto' },
     { year: '2025', title: 'Digital Bridges', org: 'UKAI Projects × Accton Arts Foundation', place: 'Railway Warehouse, Hsinchu, Taiwan' },
     { year: '2025', title: 'We Have AI At Home', org: 'UKAI Projects', place: 'InterAccess & The Bridge, Toronto' },
-    { year: '2025', title: 'PROGRAM09: MediaPipe', org: 'PROGRAM', place: 'New Stadium, Toronto' },
     { year: '2025', title: '1:1 Code Art Mentorship', org: 'Independent', place: 'Online' },
     { year: '2017', title: 'Camp Instructor, Da Vinci Engineering Enrichment Program', org: 'University of Toronto', place: 'Minden' },
     { year: '2014–16', title: 'Astrophotography workshops & lectures', org: 'Royal Astronomical Society of Canada', place: 'Toronto, Richmond Hill, The Blue Mountains' },
@@ -265,12 +264,13 @@ export const talks = {
     topics: [
         { title: 'Breaking points', blurb: 'Misusing computer vision and machine learning to show what they see, what they miss, and what that says about us.' },
         { title: 'Tiny infrastructures', blurb: 'Small, artist-owned networks and tools as an alternative to platforms: who builds them, and what they make possible.' },
-        { title: 'Learning through play', blurb: 'Why moving your body through a system teaches it faster than a manual, from installations to classrooms.' },
+        { title: 'How the work works', blurb: 'An artist talk that opens up the works themselves: the questions they start from, the prototypes and dead ends along the way, and the computer vision, networks and custom hardware that run them live.' },
     ],
     formats: ['Artist talk', 'Panel', 'Guest lecture', 'Keynote', 'Facilitated conversation'],
     history: [
         { year: '2026', title: 'CTRL+SHIFT Vol. 11 — Canvas & Code', role: 'Speaker', place: 'FITC, Canvas & Code Gallery, Toronto' },
         { year: '2026', title: 'Wayfinding: Art', role: 'Panelist, with Michelle Jia, moderated by Brian Sholis', place: '1RG, Toronto' },
         { year: '2026', title: 'The Art of Building Tiny Infrastructures', role: 'Presentation & facilitated conversation', place: 'UKAI Projects, online' },
+        { year: '2025', title: 'PROGRAM09: MediaPipe', role: 'Talk and demo, then mentoring participants through a hands-on build session', place: 'PROGRAM, New Stadium, Toronto' },
     ],
 };
