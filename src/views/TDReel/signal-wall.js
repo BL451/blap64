@@ -465,8 +465,8 @@ export class SignalWall extends LitElement {
     }
 
     dirOf(s) {
-        const lead = this.rowState[0];
-        return lead && Math.sign(s.speed || 1) !== Math.sign(lead.speed || 1) ? -1 : 1;
+        const fromBottom = this.rowState.length - 1 - this.rowState.indexOf(s);
+        return fromBottom % 2 === 0 ? 1 : -1;
     }
 
     onWheel(e) {
@@ -476,8 +476,9 @@ export class SignalWall extends LitElement {
         if (!d) return;
         const rowEl = e.target.closest('.reel-row');
         if (this.reduced) {
-            const rows = rowEl ? [rowEl] : [...this.querySelectorAll('.reel-row')];
-            rows.forEach((row) => { row.scrollLeft += d; });
+            const all = [...this.querySelectorAll('.reel-row')];
+            const rows = rowEl ? [rowEl] : all;
+            rows.forEach((row) => { row.scrollLeft += rowEl ? d : d * ((all.length - 1 - all.indexOf(row)) % 2 === 0 ? 1 : -1); });
             e.preventDefault();
             return;
         }
@@ -493,10 +494,11 @@ export class SignalWall extends LitElement {
 
     dialPhase() {
         if (this.reduced) {
-            const row = this.querySelector('.reel-row');
+            const rows = this.querySelectorAll('.reel-row');
+            const row = rows[rows.length - 1];
             return row ? -row.scrollLeft / DIAL_STEP : 0;
         }
-        const lead = this.rowState[0];
+        const lead = this.rowState[this.rowState.length - 1];
         return lead ? lead.offset / DIAL_STEP : 0;
     }
 
@@ -547,7 +549,8 @@ export class SignalWall extends LitElement {
         if (!d || d.id !== e.pointerId) return;
         const move = (e.clientX - d.x) * this.dialGain();
         if (this.reduced) {
-            [...this.querySelectorAll('.reel-row')].forEach((row, i) => { row.scrollLeft = d.scroll[i] - move; });
+            const all = [...this.querySelectorAll('.reel-row')];
+            all.forEach((row, i) => { row.scrollLeft = d.scroll[i] - move * ((all.length - 1 - i) % 2 === 0 ? 1 : -1); });
             return;
         }
         const now = performance.now();
