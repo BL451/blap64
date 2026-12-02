@@ -1,6 +1,8 @@
 import { html, nothing } from "lit-html";
 import { talks } from "./teaching-data.js";
 import { openContactPopup } from "../elements/contact-button.js";
+import { talkPhotos } from "./talk-media.js";
+import "../elements/photo-strip.js";
 
 const EMAIL = 'null@blap64.com';
 const pad = (n) => String(n).padStart(2, '0');
@@ -44,6 +46,13 @@ export const speakingView = () => {
                     `)}
                 </ol>
             </section>
+
+            ${talks.photos && talks.photos.length ? html`
+                <section class="ws-sec">
+                    ${sectionHead('IN THE ROOM', `${talks.photos.length} PHOTOS`)}
+                    <photo-strip .photos=${talks.photos.map((p) => ({ ...p, src: talkPhotos[p.photo] }))}></photo-strip>
+                </section>
+            ` : nothing}
 
             ${talks.history.length ? html`
                 <section class="ws-sec">

@@ -136,3 +136,6 @@ test('validateTeaching checks past sessions', () => {
 test('every real workshop lists where it has run', () => {
   for (const w of data.workshops) assert.ok(Array.isArray(w.pastSessions) && w.pastSessions.length, w.slug);
 });
+test('talk photos each have a key and alt text', () => {
+  for (const p of data.talks.photos || []) assert.ok(p.photo && p.alt, JSON.stringify(p));
+});

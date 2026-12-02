@@ -16,6 +16,15 @@ export const workshops = [
         format: 'In person · Online',
         groupSize: '6–20',
         oneLiner: 'A hands-on weekend introduction: build from scratch with CHOPs, TOPs, POPs and COMPs, audio-reactive visuals and MediaPipe body tracking, and leave with a working prototype.',
+        images: [
+            { photo: 'td101-07263', alt: 'Participants at laptops around red tables while projections of particle systems play on the walls', caption: 'Building from scratch' },
+            { photo: 'td101-07396', alt: 'A darkened studio lit blue and purple, with participant visuals projected on screens and monitors' },
+            { photo: 'td101-07440', alt: 'A participant adjusts a laptop beside a large projection of tangled organic textures' },
+            { photo: 'td101-07481', alt: 'Silhouetted participants watch a projected collage of webcam feeds and sketches' },
+            { photo: 'td101-07372', alt: 'Silhouettes of participants at their tables, with a glowing sculpture and a projected video at the front of the room' },
+            { photo: 'td101-08071', alt: 'Rows of projected screens tiled across two gallery walls as a visitor walks past', caption: 'Installed in the gallery' },
+            { photo: 'td101-08083', alt: 'A participant works at a laptop in front of a wall-sized projection of mirrored blue patterns' },
+        ],
         pastSessions: [
             { when: 'July 2026', where: 'New Stadium, Toronto', with: 'soft_launch' },
             { when: 'April 2026', where: 'InterAccess, Toronto', with: 'soft_launch', note: 'as Reactive Space' },
@@ -256,6 +265,8 @@ export const workshops = [
             { photo: 'ic-05775', alt: 'Participants at laptops around red tables, with a projected sketch of flowing lines' },
             { photo: 'ic-05776', alt: 'A classroom of participants at laptops facing a projected circular diagram' },
             { photo: 'ic-05798', alt: 'A participant raises an arm beside a website projected on the screen' },
+            { photo: 'ic-08122', alt: 'A participant at a laptop below a projected web page of a fortune-telling 8-ball', caption: 'A participant\'s site, projected' },
+            { photo: 'ic-08124', alt: 'A laptop showing a simple browser game with a smiling yellow square, the same game projected behind it', caption: 'Participant work' },
         ],
     },
 ];
@@ -283,6 +294,13 @@ export const talks = {
         { title: 'Patch Notes', blurb: 'An artist talk on how the work gets made: the questions each piece starts from, the iterations and dead ends between versions, and the computer vision, networks and custom hardware that run them live.' },
     ],
     formats: ['Artist talk', 'Panel', 'Guest lecture', 'Keynote', 'Facilitated conversation'],
+    photos: [
+        { photo: 'talk-viewsfromthemachine', alt: 'Benjamin gestures while explaining a projected slide to two seated participants', caption: 'Views from the Machine, Remote Gallery' },
+        { photo: 'talk-ctrlshift-1', alt: 'A packed audience faces a projected slide in a brick-walled gallery', caption: 'Perceiving Perception, CTRL+SHIFT' },
+        { photo: 'talk-program-1', alt: 'Participants with laptops around long tables listen to a talk projected at the front of a bright studio', caption: 'PROGRAM09, New Stadium' },
+        { photo: 'talk-program-2', alt: 'Benjamin stands among participants at laptops during a hands-on build session', caption: 'PROGRAM09, mentoring the build' },
+        { photo: 'talk-ctrlshift-2', alt: 'Benjamin talks with a small group of attendees around a high table after the talk', caption: 'CTRL+SHIFT, after the talk' },
+    ],
     history: [
         { year: '2026', title: 'Artist Talk, MULTIfest 2026', role: 'Featured artist, with Emily Switzer', place: 'Noxte.app x Sky Fine Foods exhibit, STACKT, Toronto' },
         { year: '2026', title: 'Perceiving Perception', role: 'Speaker, CTRL+SHIFT Vol. 11 — Canvas & Code', place: 'FITC, Canvas & Code Gallery, Toronto' },
