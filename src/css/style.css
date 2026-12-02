@@ -1828,6 +1828,18 @@ signal-wall {
     display: block;
 }
 
+html.page-locked,
+html.page-locked body {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+}
+
+html.page-locked body {
+    position: fixed;
+    inset: 0;
+}
+
 .reel {
     position: fixed;
     inset: 0;
@@ -1848,7 +1860,7 @@ signal-wall {
 .reel-row {
     height: var(--row-h);
     overflow: hidden;
-    touch-action: pan-y;
+    touch-action: none;
     cursor: grab;
 }
 
@@ -1941,7 +1953,7 @@ signal-wall {
 .reel-still .reel-row {
     overflow-x: auto;
     scrollbar-width: none;
-    touch-action: pan-x pan-y;
+    touch-action: pan-x;
     cursor: default;
 }
 

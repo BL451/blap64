@@ -42,6 +42,7 @@ export class SignalWall extends LitElement {
 
     connectedCallback() {
         super.connectedCallback();
+        document.documentElement.classList.add('page-locked');
         window.addEventListener('resize', this.onResize);
         document.addEventListener('visibilitychange', this.onVisibility);
         if (!this.reduced) this.raf = requestAnimationFrame(this.tick);
@@ -50,6 +51,7 @@ export class SignalWall extends LitElement {
 
     disconnectedCallback() {
         super.disconnectedCallback();
+        document.documentElement.classList.remove('page-locked');
         window.removeEventListener('resize', this.onResize);
         document.removeEventListener('visibilitychange', this.onVisibility);
         cancelAnimationFrame(this.raf);
