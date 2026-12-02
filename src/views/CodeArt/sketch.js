@@ -1,4 +1,5 @@
 import { getViewportSize, UITriangleButton, easeInCubic, smoothFollow, updateCursor, widthCheck } from "../../utils";
+import { turnToward } from "./spin.js";
 
 export const sketch = function (p) {
     let ui = [];
@@ -7,6 +8,7 @@ export const sketch = function (p) {
     let smoothY = 0;
     let mobile = false;
     let cx, cy, r;
+    let spin = null;
 
     p.setup = function setup() {
         p.noCanvas();
@@ -135,7 +137,8 @@ export const sketch = function (p) {
         let new_cx = cx + 0.1 * p.min(new_v.mag(), 3*r) * p.cos(h);
         let new_cy = cy + 0.1 * p.min(new_v.mag(), 3*r) * p.sin(h);
         p.circle(new_cx, new_cy, 0.5 * r);
-        let a_mod = -h;
+        spin = turnToward(spin, h, p.deltaTime);
+        let a_mod = -spin;
         let a0 = a_mod + zcn(t);
         let a1 = 2*p.PI / 3 + a_mod + zcn(t);
         let a2 = 4 * p.PI / 3 + a_mod + zcn(t);
