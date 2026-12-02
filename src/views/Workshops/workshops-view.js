@@ -1,6 +1,6 @@
-import { html } from "lit-html";
+import { html, nothing } from "lit-html";
 import { topics, workshops, sessions, history } from "./teaching-data.js";
-import { todayISO, upcomingSessions, topicsInUse, sessionDateParts } from "./teaching.js";
+import { todayISO, upcomingSessions, topicsInUse, sessionDateParts, pastSummary } from "./teaching.js";
 import { links } from "../Links/link-data.js";
 
 const EMAIL = 'null@blap64.com';
@@ -68,7 +68,7 @@ const card = (w) => {
                 <div><dt>FORMAT</dt><dd>${w.format}</dd></div>
                 <div><dt>GROUP</dt><dd>${w.groupSize} people</dd></div>
             </dl>
-            <div class="ws-past">Taught at ${w.ranAt}</div>
+            ${w.pastSessions && w.pastSessions.length ? html`<div class="ws-past">${pastSummary(w.pastSessions)}</div>` : nothing}
             <a class="ws-ask" href="mailto:${EMAIL}?subject=${subject}">INQUIRE →</a>
         </div>
     `;

@@ -43,6 +43,18 @@ export function workshopNeighbors(workshops, slug) {
     return [workshops[(i - 1 + n) % n], workshops[(i + 1) % n]];
 }
 
+export function pastLine(p) {
+    const where = p.note ? `${p.where} (${p.note})` : p.where;
+    return [p.when, where, p.with ? `with ${p.with}` : ''].filter(Boolean).join(' · ');
+}
+
+export function pastSummary(list = []) {
+    if (!list.length) return '';
+    const latest = list[0];
+    const tail = latest.with ? `${latest.when}, with ${latest.with}` : latest.when;
+    return list.length === 1 ? `Run once · ${tail}` : `Run ${list.length} times · latest ${tail}`;
+}
+
 export function validateTeaching({ topics, workshops, sessions }) {
     const errors = [];
     const topicIds = new Set(topics.map((t) => t.id));
@@ -57,6 +69,11 @@ export function validateTeaching({ topics, workshops, sessions }) {
             if (w[key] !== undefined && !Array.isArray(w[key])) errors.push(`workshop ${w.slug}: ${key} must be a list`);
         }
         if (w.credit !== undefined && typeof w.credit !== 'string') errors.push(`workshop ${w.slug}: credit must be text`);
+        if (w.ranAt !== undefined) errors.push(`workshop ${w.slug}: ranAt is replaced by pastSessions`);
+        if (w.pastSessions !== undefined && !Array.isArray(w.pastSessions)) errors.push(`workshop ${w.slug}: pastSessions must be a list`);
+        (Array.isArray(w.pastSessions) ? w.pastSessions : []).forEach((p, i) => {
+            if (!p.when || !p.where) errors.push(`workshop ${w.slug}: past session ${i + 1} needs when and where`);
+        });
         (Array.isArray(w.images) ? w.images : []).forEach((img, i) => {
             if (!img.photo || img.placeholder) errors.push(`workshop ${w.slug}: image ${i + 1} needs a photo`);
         });

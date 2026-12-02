@@ -16,7 +16,10 @@ export const workshops = [
         format: 'In person · Online',
         groupSize: '6–20',
         oneLiner: 'A hands-on weekend introduction: build from scratch with CHOPs, TOPs, POPs and COMPs, audio-reactive visuals and MediaPipe body tracking, and leave with a working prototype.',
-        ranAt: 'soft_launch · New Stadium, July 2026 · InterAccess, April 2026 (as Reactive Space)',
+        pastSessions: [
+            { when: 'July 2026', where: 'New Stadium, Toronto', with: 'soft_launch' },
+            { when: 'April 2026', where: 'InterAccess, Toronto', with: 'soft_launch', note: 'as Reactive Space' },
+        ],
         credit: 'Run with soft_launch, a collaborative creative technology education collective. Formerly taught as Reactive Space.',
         description: [
             'A two-day, hands-on introduction to TouchDesigner. Day one builds a single network from a live webcam feed: feedback loops with TOPs, signals and generators with CHOPs, then audio-reactive visuals driven by spectrum analysis.',
@@ -54,7 +57,9 @@ export const workshops = [
         format: 'Online · In person',
         groupSize: '6–50',
         oneLiner: 'Bring phones, microcontrollers and sensors into TouchDesigner over OSC and map them onto visuals.',
-        ranAt: 'Independent, online · 2026',
+        pastSessions: [
+            { when: '2026', where: "Online, on Andrew Sun's Discord server" },
+        ],
         description: [
             'Most TouchDesigner patches live in isolation, driven by mouse, keyboard, or a single MIDI controller. This workshop gives you the knowledge to connect TouchDesigner to any OSC-compatible (Open Sound Control) software or hardware.',
             "We'll build a live, working OSC pipeline between TouchDesigner and TouchOSC, using your phone or tablet as a real-time control surface and sensor for a procedural visual composition. No paid software, no cloud services: just your network, two free tools from Hexler, and TouchDesigner's native OSC support.",
@@ -88,7 +93,9 @@ export const workshops = [
         format: 'In person',
         groupSize: '8–20',
         oneLiner: 'A hands-on workshop on computer perception: draw, collage and make, then watch in real time what vision models pay attention to.',
-        ranAt: 'UKAI Projects, Remote Gallery · 2026',
+        pastSessions: [
+            { when: '2026', where: 'Remote Gallery, Toronto', with: 'UKAI Projects' },
+        ],
         credit: 'Presented with support from UKAI Projects.',
         description: [
             'We spend a lot of time being seen by machines: cameras, phones, algorithms sorting through images of us without us knowing. Most of us are left with only a vague sense that something is happening, and no real way to look back.',
@@ -127,7 +134,11 @@ export const workshops = [
         format: 'In person',
         groupSize: '6–12',
         oneLiner: 'Peer-to-peer networks for collaborative art, using Tailscale and OSC to share live data between machines and cities.',
-        ranAt: 'InterAccess, Toronto · Railway Warehouse, Hsinchu (TW) · 2025 · Extended edition, Toronto · 2026',
+        pastSessions: [
+            { when: '2026', where: 'Toronto', with: 'UKAI Projects', note: 'extended, 1 month' },
+            { when: '2025', where: 'Art Site of Railway Warehouse, Hsinchu, Taiwan', with: 'UKAI Projects and Accton Arts Foundation' },
+            { when: '2025', where: 'InterAccess, Toronto', with: 'UKAI Projects' },
+        ],
         credit: 'Presented with support from UKAI Projects, through the Cultural Technologies Lab.',
         description: [
             "What if every artist had a direct creative connection to every other artist? What would change if your installations could talk to your collaborators' work in real time, regardless of distance?",
@@ -170,7 +181,9 @@ export const workshops = [
         format: 'In person',
         groupSize: '6–12',
         oneLiner: 'Build a creative AI toolkit that runs locally on your own machine, with no cloud subscription.',
-        ranAt: 'InterAccess, The Bridge · 2025',
+        pastSessions: [
+            { when: '2025', where: 'InterAccess and The Bridge, Toronto', with: 'UKAI Projects' },
+        ],
         credit: 'Presented with support from UKAI Projects, through the Cultural Technologies Lab, as part of the InterAccess Sustainable Practices series.',
         description: [
             'Not a fan of handing your data, conversations and ideas to OpenAI, Google and the other big tech companies? Local AI has become more accessible than ever.',
@@ -209,7 +222,9 @@ export const workshops = [
         format: 'In person',
         groupSize: '6–20',
         oneLiner: 'Net art with the browser as canvas: HTML, CSS and JavaScript, p5.js, Three.js and MediaPipe, publishing on GitHub, all grounded in net art history.',
-        ranAt: 'soft_launch · March 2026',
+        pastSessions: [
+            { when: 'March 2026', where: 'InterAccess, Toronto', with: 'soft_launch' },
+        ],
         credit: 'Run with soft_launch, a collaborative creative technology education collective.',
         description: [
             'Take the next step in your art practice by learning creative technology, or expand your experience with technology into the arts.',
@@ -247,7 +262,7 @@ export const workshops = [
 export const sessions = [];
 
 export const history = [
-    { year: '2026', title: 'Sensor to Screen', org: 'Independent', place: 'Online' },
+    { year: '2026', title: 'Sensor to Screen', org: 'Independent', place: "Online, on Andrew Sun's Discord server" },
     { year: '2026', title: 'TouchDesigner 101, Reactive Space, Internet Canvas, Synthetic Worlds', org: 'soft_launch (Program Lead)', place: 'New Stadium & InterAccess, Toronto' },
     { year: '2026', title: 'Cultural Fermentation & Other Messy Practices of Illegibility', org: 'OCAD University', place: 'Onsite Gallery, Toronto' },
     { year: '2026', title: 'Digital Bridges (extended, 1 month)', org: 'UKAI Projects', place: 'Toronto' },

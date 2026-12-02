@@ -1,7 +1,7 @@
 import { LitElement, html, nothing } from "lit";
 import { widthCheck } from "../../utils";
 import { topics, workshops } from "./teaching-data.js";
-import { workshopNeighbors } from "./teaching.js";
+import { workshopNeighbors, pastLine } from "./teaching.js";
 import { photos } from "./workshop-media.js";
 import { trapTab } from "../elements/dialog-focus.js";
 import { GalleryRail } from "../elements/gallery-rail.js";
@@ -195,7 +195,7 @@ export class WorkshopDetail extends LitElement {
                             </dl>
                             ${w.bring && w.bring.length ? html`<h3>PARTICIPANTS BRING</h3>${list(w.bring)}` : nothing}
                             ${w.hostProvides && w.hostProvides.length ? html`<h3>HOST PROVIDES</h3>${list(w.hostProvides)}` : nothing}
-                            ${w.ranAt ? html`<h3>TAUGHT AT</h3><p>${w.ranAt}</p>` : nothing}
+                            ${w.pastSessions && w.pastSessions.length ? html`<h3>PAST SESSIONS</h3>${list(w.pastSessions.map(pastLine))}` : nothing}
                         </aside>
                     </div>
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { todayISO, upcomingSessions, topicsInUse, sessionLinks, validateTeaching, workshopNeighbors } from '../src/views/Workshops/teaching.js';
+import { todayISO, upcomingSessions, topicsInUse, sessionLinks, validateTeaching, workshopNeighbors, pastLine, pastSummary } from '../src/views/Workshops/teaching.js';
 import * as data from '../src/views/Workshops/teaching-data.js';
 
 test('upcomingSessions keeps today and later, sorted', () => {
@@ -110,4 +110,29 @@ test('workshops with photos have no placeholder images left', () => {
       assert.ok(img.alt, `${slug}: ${img.photo} needs alt text`);
     }
   }
+});
+
+test('pastLine reads when, where, note and who it was run with', () => {
+  assert.equal(pastLine({ when: 'July 2026', where: 'New Stadium, Toronto', with: 'soft_launch' }), 'July 2026 · New Stadium, Toronto · with soft_launch');
+  assert.equal(pastLine({ when: 'April 2026', where: 'InterAccess, Toronto', with: 'soft_launch', note: 'as Reactive Space' }), 'April 2026 · InterAccess, Toronto (as Reactive Space) · with soft_launch');
+  assert.equal(pastLine({ when: '2026', where: 'Online' }), '2026 · Online');
+});
+test('pastSummary counts runs and names the latest', () => {
+  assert.equal(pastSummary([]), '');
+  assert.equal(pastSummary([{ when: 'March 2026', where: 'InterAccess, Toronto', with: 'soft_launch' }]), 'Run once · March 2026, with soft_launch');
+  assert.equal(pastSummary([{ when: '2026', where: 'Toronto', with: 'UKAI Projects' }, { when: '2025', where: 'X' }, { when: '2025', where: 'Y' }]), 'Run 3 times · latest 2026, with UKAI Projects');
+  assert.equal(pastSummary([{ when: '2026', where: 'Online' }]), 'Run once · 2026');
+});
+test('validateTeaching checks past sessions', () => {
+  const msgs = validateTeaching({ topics: [{ id: 'td' }], sessions: [], workshops: [
+    { slug: 'a', topic: 'td', level: 1, pastSessions: 'x' },
+    { slug: 'b', topic: 'td', level: 1, pastSessions: [{ when: '2026' }] },
+    { slug: 'c', topic: 'td', level: 1, ranAt: 'old' },
+  ] }).join('\n');
+  assert.match(msgs, /workshop a: pastSessions must be a list/);
+  assert.match(msgs, /workshop b: past session 1 needs when and where/);
+  assert.match(msgs, /workshop c: ranAt is replaced by pastSessions/);
+});
+test('every real workshop lists where it has run', () => {
+  for (const w of data.workshops) assert.ok(Array.isArray(w.pastSessions) && w.pastSessions.length, w.slug);
 });
