@@ -58,7 +58,7 @@ export const workshops = [
         groupSize: '6–50',
         oneLiner: 'Bring phones, microcontrollers and sensors into TouchDesigner over OSC and map them onto visuals.',
         pastSessions: [
-            { when: '2026', where: "Online, on Andrew Sun's Discord server" },
+            { when: 'October 2026', where: "Online, on Andrew Sun's Discord server" },
         ],
         description: [
             'Most TouchDesigner patches live in isolation, driven by mouse, keyboard, or a single MIDI controller. This workshop gives you the knowledge to connect TouchDesigner to any OSC-compatible (Open Sound Control) software or hardware.',
@@ -94,7 +94,7 @@ export const workshops = [
         groupSize: '8–20',
         oneLiner: 'A hands-on workshop on computer perception: draw, collage and make, then watch in real time what vision models pay attention to.',
         pastSessions: [
-            { when: '2026', where: 'Remote Gallery, Toronto', with: 'UKAI Projects' },
+            { when: 'March 2026', where: 'Remote Gallery, Toronto', with: 'UKAI Projects' },
         ],
         credit: 'Presented with support from UKAI Projects.',
         description: [
@@ -135,9 +135,9 @@ export const workshops = [
         groupSize: '6–12',
         oneLiner: 'Peer-to-peer networks for collaborative art, using Tailscale and OSC to share live data between machines and cities.',
         pastSessions: [
-            { when: '2026', where: 'Toronto', with: 'UKAI Projects', note: 'extended, 1 month' },
-            { when: '2025', where: 'Art Site of Railway Warehouse, Hsinchu, Taiwan', with: 'UKAI Projects and Accton Arts Foundation' },
-            { when: '2025', where: 'InterAccess, Toronto', with: 'UKAI Projects' },
+            { when: 'July 2026', where: 'New Stadium, Toronto', with: 'UKAI Projects', note: 'extended, 1 month' },
+            { when: 'October 2025', where: 'InterAccess, Toronto', with: 'UKAI Projects' },
+            { when: 'August 2025', where: 'Art Site of Railway Warehouse, Hsinchu, Taiwan', with: 'UKAI Projects and Accton Arts Foundation' },
         ],
         credit: 'Presented with support from UKAI Projects, through the Cultural Technologies Lab.',
         description: [
@@ -182,7 +182,8 @@ export const workshops = [
         groupSize: '6–12',
         oneLiner: 'Build a creative AI toolkit that runs locally on your own machine, with no cloud subscription.',
         pastSessions: [
-            { when: '2025', where: 'InterAccess and The Bridge, Toronto', with: 'UKAI Projects' },
+            { when: 'September 2025', where: 'InterAccess, Toronto', with: 'UKAI Projects' },
+            { when: 'March 2025', where: 'The Bridge, Toronto', with: 'UKAI Projects' },
         ],
         credit: 'Presented with support from UKAI Projects, through the Cultural Technologies Lab, as part of the InterAccess Sustainable Practices series.',
         description: [
@@ -265,7 +266,7 @@ export const history = [
     { year: '2026', title: 'Sensor to Screen', org: 'Independent', place: "Online, on Andrew Sun's Discord server" },
     { year: '2026', title: 'TouchDesigner 101, Reactive Space, Internet Canvas, Synthetic Worlds', org: 'soft_launch (Program Lead)', place: 'New Stadium & InterAccess, Toronto' },
     { year: '2026', title: 'Cultural Fermentation & Other Messy Practices of Illegibility', org: 'OCAD University', place: 'Onsite Gallery, Toronto' },
-    { year: '2026', title: 'Digital Bridges (extended, 1 month)', org: 'UKAI Projects', place: 'Toronto' },
+    { year: '2026', title: 'Digital Bridges (extended, 1 month)', org: 'UKAI Projects', place: 'New Stadium, Toronto' },
     { year: '2026', title: 'Views from the Machine', org: 'UKAI Projects', place: 'Remote Gallery, Toronto' },
     { year: '2025', title: 'Digital Bridges', org: 'UKAI Projects', place: 'InterAccess, Toronto' },
     { year: '2025', title: 'Digital Bridges', org: 'UKAI Projects × Accton Arts Foundation', place: 'Railway Warehouse, Hsinchu, Taiwan' },
