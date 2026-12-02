@@ -31,3 +31,13 @@ test('every hosted Works path is in the manifest, and every manifest entry is SD
   for (const p of hostedPaths(readFileSync('src/views/Works/works-data.js', 'utf8'))) assert.ok(listed.has(p), `works-data.js hosts ${p}, but it is not in media/manifest.json`);
   for (const e of manifest) assert.equal(e.color_transfer, 'bt709', `${e.path} is not bt709 (${e.color_transfer})`);
 });
+test('works-data.js imports no mp4 files into the bundle', () => {
+  const src = readFileSync('src/views/Works/works-data.js', 'utf8');
+  assert.doesNotMatch(src, /from\s+['"]url:[^'"]+\.mp4['"]/);
+});
+test('every hosted Works video has a thumbnail', () => {
+  const src = readFileSync('src/views/Works/works-data.js', 'utf8');
+  const names = [...src.matchAll(/const (\w+) = hosted\(/g)].map((m) => m[1]);
+  assert.ok(names.length > 0, 'no hosted videos found');
+  for (const n of names) assert.ok(src.includes(`[${n}]:`), `${n} has no thumbnails entry`);
+});

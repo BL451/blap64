@@ -1,1 +1,164 @@
-[]
+[
+  {
+    "path": "works/av-lab-surreal/av-lab-2_optimized.mp4",
+    "bytes": 10118069,
+    "sha256": "35ab42a91fbfa0b51466ae8a62ec552d88d06bee1f4293101849a03c8ca14e68",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/av-lab-surreal/av-lab-3_optimized.mp4",
+    "bytes": 3162537,
+    "sha256": "1b0652499a66477a0fa797627886ec1f14be624e747abf06630cc4ba1be4ca4c",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/av-lab-surreal/av-lab-5_optimized.mp4",
+    "bytes": 8217028,
+    "sha256": "10147b538e46e350af38fe61306e6b3a4501cc9456ef8957051de14909f8dbc8",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/av-lab-surreal/av-lab-6_optimized.mp4",
+    "bytes": 11716978,
+    "sha256": "7b010e83135ba0b0c36814974957eede765bf45adf6e80b36b563f41467d7946",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/av-lab-surreal/av-lab-7_optimized.mp4",
+    "bytes": 9908702,
+    "sha256": "1ddac1fc533f16a2a7b0d7c2bcbed29040a3b19f2a41b9042448484568044880",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/bird-conductor/IMG_1681_optimized.mp4",
+    "bytes": 4292661,
+    "sha256": "126e69674e6e6858e992a688621b4345db2e132035773b128e7951581dc68f0b",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/blind-spots/IMG_6319_optimized.mp4",
+    "bytes": 43712769,
+    "sha256": "3880b647ac690c2ad262acffc7b125814eecf2c69b3df615856c8e967564278a",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/blind-spots/IMG_6321_optimized.mp4",
+    "bytes": 19965818,
+    "sha256": "be6fccc8ad55f5a9c929bb87e1c5749059b508e07cb50645013ffb86295a884e",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/distributed-shapeshifters/ds6_optimized.mp4",
+    "bytes": 6109605,
+    "sha256": "99fede3bed2f515df081cadb7d8623d4fcab6bf02937218e4f659b22d618558d",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/game-set-match/IMG_2907_optimized.mp4",
+    "bytes": 7572250,
+    "sha256": "20253fe92fed34903751fd33b4fbc547a71a1bede2f5bd1cf40132c9411290ea",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/game-set-match/IMG_2908_optimized.mp4",
+    "bytes": 10142809,
+    "sha256": "c032460e3fe59e928291ec441f79a2be5ed0783afc1671401797100477504aea",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/game-set-match/IMG_2918_optimized.mp4",
+    "bytes": 9278867,
+    "sha256": "35be810aaa88722d27d9a8d784ad890267d9476eaac7086b9af3893757a34cc2",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/live-coding/A001_03021904_C157_optimized.mp4",
+    "bytes": 5682796,
+    "sha256": "dd33956c3f958b66bf6563d47ee00b64894dae45eb5687a2cfde2f4239a389b2",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/live-coding/IMG_2870_optimized.mp4",
+    "bytes": 18200340,
+    "sha256": "a97932ff2122e6395079c9f5ecc7ff521c730802134855c203155f004b677638",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/live-coding/IMG_2871_optimized.mp4",
+    "bytes": 33813819,
+    "sha256": "2feefd1b3482a91f09a14a2b6e0a9ccd138a94d7f53329f834aeabd7b9ec6b04",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/live-coding/IMG_3967_optimized.mp4",
+    "bytes": 10877339,
+    "sha256": "ee8dcd3093872728eb44dd345cf5b06e16dcb18bc972f3dc42e5064e45c94353",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/live-coding/IMG_4177_optimized.mp4",
+    "bytes": 955520,
+    "sha256": "9b4e466659746333c8ff019bdbb5beebadfcb1089c0eb2366dfed1c950626165",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/long-winter-13-1/LW13-1_comp_optimized.mp4",
+    "bytes": 82550758,
+    "sha256": "53f0abb254c1de9ee4fdbb6e47a0820d5ecd39f6e92bd915c4f3007a29cd75b5",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/oscmoto-v1/oscmoto-v1-5799_optimized.mp4",
+    "bytes": 9230853,
+    "sha256": "11b7932971e05e8753d0ebb92a26f6d8be8fcc2448a6c8e59daf085c66e6fa40",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/rgboids/rgboids_optimized.mp4",
+    "bytes": 2815740,
+    "sha256": "f83e7a14c8413495c4afad3c25bf7eaf00cd307b37550dbb8140a34a5cb5bf30",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/sketching-flock/IMG_6871_optimized.mp4",
+    "bytes": 21427430,
+    "sha256": "2e14f8e48d837fe0076d24c89dc88686b3f107d72a80e2f5cb65bbc0327773e1",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/sketching-flock/sketching-flock-3_optimized.mp4",
+    "bytes": 7006991,
+    "sha256": "5debfb0b7d986370439ee4e4a9a286361c35b9fb96602b55dc04458236758d21",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/surveil-yourself/IMG_0288_optimized.mp4",
+    "bytes": 43259302,
+    "sha256": "c80f722d1ecdc6b672b0fc5cbf5b614720af08a181df82918ec23966494873b5",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/surveil-yourself/IMG_2945_optimized.mp4",
+    "bytes": 30430411,
+    "sha256": "965cc2d262b4ee6d0f2c6e59162f0007fec559c2759078c70a70a6e310d40a60",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/surveil-yourself/IMG_5186_optimized.mp4",
+    "bytes": 11322807,
+    "sha256": "e96b267f90e8340034ae258b2b92838221f6ea385c31a2c0c62082df066472d4",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/the-reader/the-reader-video_optimized.mp4",
+    "bytes": 38770257,
+    "sha256": "307a42d40a0a409af1753141fdf5c0e525a9a02fbbab6a4bae24d0c2cea2c769",
+    "color_transfer": "bt709"
+  },
+  {
+    "path": "works/we-play/IMG_7210_optimized.mp4",
+    "bytes": 2773541,
+    "sha256": "dfbf8213994cde2f3560fa2312148bd47ed227bc92441928414a479cdc129cc9",
+    "color_transfer": "bt709"
+  }
+]

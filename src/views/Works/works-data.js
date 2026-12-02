@@ -1,34 +1,18 @@
-import birdConductorVideo from 'url:../../assets/interactive/live/bird-conductor/IMG_1681_optimized.mp4';
 import birdConductorImg1 from 'url:../../assets/interactive/live/bird-conductor/bird_conductor-07837.webp';
 import birdConductorImg2 from 'url:../../assets/interactive/live/bird-conductor/bird_conductor-07847.webp';
 import birdConductorImg4 from 'url:../../assets/interactive/live/bird-conductor/bird_conductor-07871.webp';
 
-import sketchingFlockVideo1 from 'url:../../assets/interactive/live/sketching-flock/IMG_6871_optimized.mp4';
-import sketchingFlockVideo2 from 'url:../../assets/interactive/live/sketching-flock/sketching-flock-3_optimized.mp4';
 import sketchingFlockImg1 from 'url:../../assets/interactive/live/sketching-flock/IMG_7189.webp';
 import sketchingFlockImg2 from 'url:../../assets/interactive/live/sketching-flock/Sketching Flock.webp';
 import sketchingFlockImg3 from 'url:../../assets/interactive/live/sketching-flock/sketching-flock-1.webp';
 
-import blindSpotsVideo1 from 'url:../../assets/interactive/live/blind-spots/IMG_6319_optimized.mp4';
-import blindSpotsVideo2 from 'url:../../assets/interactive/live/blind-spots/IMG_6321_optimized.mp4';
 import blindSpotsImg1 from 'url:../../assets/interactive/live/blind-spots/bs-6313.webp';
 
 import gameSetMatchImg1 from 'url:../../assets/interactive/live/game-set-match/BEN08878.webp';
-import gameSetMatchVideo1 from 'url:../../assets/interactive/live/game-set-match/IMG_2907_optimized.mp4';
-import gameSetMatchVideo2 from 'url:../../assets/interactive/live/game-set-match/IMG_2908_optimized.mp4';
-import gameSetMatchVideo3 from 'url:../../assets/interactive/live/game-set-match/IMG_2918_optimized.mp4';
 import gameSetMatchImg2 from 'url:../../assets/interactive/live/game-set-match/IMG_2943.webp';
 
-import liveCodingVideo1 from 'url:../../assets/interactive/live/live-coding/A001_03021904_C157_optimized.mp4';
-import liveCodingVideo2 from 'url:../../assets/interactive/live/live-coding/IMG_2870_optimized.mp4';
-import liveCodingVideo3 from 'url:../../assets/interactive/live/live-coding/IMG_2871_optimized.mp4';
-import liveCodingVideo4 from 'url:../../assets/interactive/live/live-coding/IMG_3967_optimized.mp4';
 import liveCodingImg1 from 'url:../../assets/interactive/live/live-coding/IMG_4146.webp';
-import liveCodingVideo5 from 'url:../../assets/interactive/live/live-coding/IMG_4177_optimized.mp4';
 
-import surveillYourselfVideo1 from 'url:../../assets/interactive/live/surveil-yourself/IMG_0288_optimized.mp4';
-import surveillYourselfVideo2 from 'url:../../assets/interactive/live/surveil-yourself/IMG_2945_optimized.mp4';
-import surveillYourselfVideo3 from 'url:../../assets/interactive/live/surveil-yourself/IMG_5186_optimized.mp4';
 import surveillYourselfImg1 from 'url:../../assets/interactive/live/surveil-yourself/IMG_8834.webp';
 import surveillYourselfImg2 from 'url:../../assets/interactive/live/surveil-yourself/IMG_8851.webp';
 import surveillYourselfImg3 from 'url:../../assets/interactive/live/surveil-yourself/PXL_20231217_012002019.webp';
@@ -36,15 +20,12 @@ import surveillYourselfImg4 from 'url:../../assets/interactive/live/surveil-your
 
 import theReaderImg1 from 'url:../../assets/interactive/live/the-reader/reader-6293.webp';
 import theReaderImg2 from 'url:../../assets/interactive/live/the-reader/reader-6302.webp';
-import theReaderVideo from 'url:../../assets/interactive/live/the-reader/the-reader-video_optimized.mp4';
 
 import wePlayImg1 from 'url:../../assets/interactive/live/we-play/IMG_7201.webp';
 import wePlayImg2 from 'url:../../assets/interactive/live/we-play/IMG_7205.webp';
-import wePlayVideo from 'url:../../assets/interactive/live/we-play/IMG_7210_optimized.mp4';
 import wePlayImg3 from 'url:../../assets/interactive/live/we-play/IMG_7218.webp';
 import wePlayImg4 from 'url:../../assets/interactive/live/we-play/IMG_7219.webp';
 
-import lw131Video from 'url:../../assets/interactive/live/lw-13-1/LW13-1_comp_optimized.mp4';
 import lw131Img1 from 'url:../../assets/interactive/live/lw-13-1/lw13_1-1.webp';
 import lw131Img2 from 'url:../../assets/interactive/live/lw-13-1/lw13_1-14.webp';
 import lw131Img3 from 'url:../../assets/interactive/live/lw-13-1/lw13_1-15.webp';
@@ -82,31 +63,23 @@ import liveCodingPreview from 'url:../../assets/interactive/live/preview-thumbs/
 import birdConductorPreview from 'url:../../assets/interactive/live/preview-thumbs/bird-conductor.webp';
 import surveillYourselfPreview from 'url:../../assets/interactive/live/preview-thumbs/surveil-yourself.webp';
 
-import oscmotoV1Video from 'url:../../assets/interactive/live/oscmoto-v1/oscmoto-v1-5799_optimized.mp4';
 import oscmotoV1VideoThumb from 'url:../../assets/interactive/live/oscmoto-v1/thumbnails/oscmoto-v1-5799_optimized_thumb.jpg';
 import oscmotoV1Img1 from 'url:../../assets/interactive/live/oscmoto-v1/oscmoto-v1-1972.webp';
 import oscmotoV2Img1 from 'url:../../assets/interactive/live/oscmoto-v2/oscmoto-v2-5956.webp';
 import oscmotoV2Img2 from 'url:../../assets/interactive/live/oscmoto-v2/oscmoto-v2-5957.webp';
-import shapeshiftersVideo from 'url:../../assets/interactive/live/distributed-shapeshifters/ds6_optimized.mp4';
 import shapeshiftersVideoThumb from 'url:../../assets/interactive/live/distributed-shapeshifters/thumbnails/ds6_optimized_thumb.jpg';
 import shapeshiftersImg1 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds1.webp';
 import shapeshiftersImg2 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds2.webp';
 import shapeshiftersImg3 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds3.webp';
 import shapeshiftersImg4 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds4.webp';
 import shapeshiftersImg5 from 'url:../../assets/interactive/live/distributed-shapeshifters/ds5.webp';
-import rgboidsVideo from 'url:../../assets/interactive/live/rgboids/rgboids_optimized.mp4';
 import rgboidsVideoThumb from 'url:../../assets/interactive/live/rgboids/thumbnails/rgboids_optimized_thumb.jpg';
 import rgboidsImg1 from 'url:../../assets/interactive/live/rgboids/rgboids-1.webp';
 
-import avLabVideo2 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-2_optimized.mp4';
 import avLabVideo2Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-2_optimized_thumb.jpg';
-import avLabVideo3 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-3_optimized.mp4';
 import avLabVideo3Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-3_optimized_thumb.jpg';
-import avLabVideo5 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-5_optimized.mp4';
 import avLabVideo5Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-5_optimized_thumb.jpg';
-import avLabVideo6 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-6_optimized.mp4';
 import avLabVideo6Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-6_optimized_thumb.jpg';
-import avLabVideo7 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-7_optimized.mp4';
 import avLabVideo7Thumb from 'url:../../assets/interactive/live/av-lab-surreal/thumbnails/av-lab-7_optimized_thumb.jpg';
 import avLabImg1 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-1.webp';
 import avLabImg4 from 'url:../../assets/interactive/live/av-lab-surreal/av-lab-4.webp';
@@ -116,6 +89,35 @@ import oscmotoV2Preview from 'url:../../assets/interactive/live/preview-thumbs/o
 import shapeshiftersPreview from 'url:../../assets/interactive/live/preview-thumbs/distributed-shapeshifters.webp';
 import rgboidsPreview from 'url:../../assets/interactive/live/preview-thumbs/rgboids.webp';
 import avLabPreview from 'url:../../assets/interactive/live/preview-thumbs/av-lab-surreal.webp';
+import { hosted } from '../../media-host.js';
+
+const birdConductorVideo = hosted('works/bird-conductor/IMG_1681_optimized.mp4');
+const sketchingFlockVideo1 = hosted('works/sketching-flock/IMG_6871_optimized.mp4');
+const sketchingFlockVideo2 = hosted('works/sketching-flock/sketching-flock-3_optimized.mp4');
+const blindSpotsVideo1 = hosted('works/blind-spots/IMG_6319_optimized.mp4');
+const blindSpotsVideo2 = hosted('works/blind-spots/IMG_6321_optimized.mp4');
+const gameSetMatchVideo1 = hosted('works/game-set-match/IMG_2907_optimized.mp4');
+const gameSetMatchVideo2 = hosted('works/game-set-match/IMG_2908_optimized.mp4');
+const gameSetMatchVideo3 = hosted('works/game-set-match/IMG_2918_optimized.mp4');
+const liveCodingVideo1 = hosted('works/live-coding/A001_03021904_C157_optimized.mp4');
+const liveCodingVideo2 = hosted('works/live-coding/IMG_2870_optimized.mp4');
+const liveCodingVideo3 = hosted('works/live-coding/IMG_2871_optimized.mp4');
+const liveCodingVideo4 = hosted('works/live-coding/IMG_3967_optimized.mp4');
+const liveCodingVideo5 = hosted('works/live-coding/IMG_4177_optimized.mp4');
+const surveillYourselfVideo1 = hosted('works/surveil-yourself/IMG_0288_optimized.mp4');
+const surveillYourselfVideo2 = hosted('works/surveil-yourself/IMG_2945_optimized.mp4');
+const surveillYourselfVideo3 = hosted('works/surveil-yourself/IMG_5186_optimized.mp4');
+const theReaderVideo = hosted('works/the-reader/the-reader-video_optimized.mp4');
+const wePlayVideo = hosted('works/we-play/IMG_7210_optimized.mp4');
+const lw131Video = hosted('works/long-winter-13-1/LW13-1_comp_optimized.mp4');
+const oscmotoV1Video = hosted('works/oscmoto-v1/oscmoto-v1-5799_optimized.mp4');
+const shapeshiftersVideo = hosted('works/distributed-shapeshifters/ds6_optimized.mp4');
+const rgboidsVideo = hosted('works/rgboids/rgboids_optimized.mp4');
+const avLabVideo2 = hosted('works/av-lab-surreal/av-lab-2_optimized.mp4');
+const avLabVideo3 = hosted('works/av-lab-surreal/av-lab-3_optimized.mp4');
+const avLabVideo5 = hosted('works/av-lab-surreal/av-lab-5_optimized.mp4');
+const avLabVideo6 = hosted('works/av-lab-surreal/av-lab-6_optimized.mp4');
+const avLabVideo7 = hosted('works/av-lab-surreal/av-lab-7_optimized.mp4');
 
 export const intro = "Everything here runs in realtime: installations, performances, and devices that respond to the people in front of them as it happens. I push emerging technologies like computer vision, networked hardware, and custom electronics toward their breaking points, looking for what they reveal about how we perceive, play, and are perceived.";
 
