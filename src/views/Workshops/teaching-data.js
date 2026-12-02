@@ -44,11 +44,6 @@ export const workshops = [
         ],
         bring: ['Laptop with TouchDesigner installed', 'Webcam (built-in is fine)', 'Headphones'],
         hostProvides: ['Projector or large screen', 'Tables and power for every participant', 'Reliable Wi-Fi'],
-        images: [
-            { placeholder: true, caption: 'Placeholder: photo from a past session' },
-            { placeholder: true, caption: 'Placeholder: participant work' },
-            { placeholder: true, caption: 'Placeholder: setup or room' },
-        ],
     },
     {
         slug: 'sensor-to-screen',
@@ -83,11 +78,6 @@ export const workshops = [
             { title: 'Into TouchDesigner', detail: 'Default states, smoothing, remapping and Constants as presets, driving a VJ-style procedural visual system.' },
         ],
         bring: ['Laptop with TouchDesigner installed and an internet connection', 'Phone or tablet with TouchOSC, on the same Wi-Fi network as your laptop', 'Protokol (free) installed on your laptop'],
-        images: [
-            { placeholder: true, caption: 'Placeholder: photo from a past session' },
-            { placeholder: true, caption: 'Placeholder: participant work' },
-            { placeholder: true, caption: 'Placeholder: setup or room' },
-        ],
     },
     {
         slug: 'views-from-the-machine',
@@ -170,11 +160,6 @@ export const workshops = [
             'Optional: webcam, microphone, sensors or controllers',
         ],
         hostProvides: ['Projector and screen', 'Whiteboard, paper, markers and sticky notes', 'Reliable, fast Wi-Fi', 'Power outlets throughout the room'],
-        images: [
-            { placeholder: true, caption: 'Placeholder: photo from a past session' },
-            { placeholder: true, caption: 'Placeholder: participant work' },
-            { placeholder: true, caption: 'Placeholder: setup or room' },
-        ],
     },
     {
         slug: 'we-have-ai-at-home',
@@ -214,11 +199,6 @@ export const workshops = [
         ],
         bring: ['Laptop (Windows, Apple silicon Mac, or Linux) with 20 GB free, fully charged, and its charger', 'LM Studio installed, with the recommended models already downloaded', 'Optional: TouchDesigner, p5.js, Max or another creative tool'],
         hostProvides: ['Projector and screen', 'Power outlets for every participant'],
-        images: [
-            { placeholder: true, caption: 'Placeholder: photo from a past session' },
-            { placeholder: true, caption: 'Placeholder: participant work' },
-            { placeholder: true, caption: 'Placeholder: setup or room' },
-        ],
     },
     {
         slug: 'internet-canvas',

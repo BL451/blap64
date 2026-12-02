@@ -146,7 +146,7 @@ Framed section pages (Works, TouchDesigner Reel, Photo, Links, Web Experiences) 
 | Secondary action | `.ws-btn.wd-ghost` | Same shape, grey border, light text, no fill |
 | Close | `.x-btn` | Square (`--x-size`, default 40 px), `--c-control` fill, 1 px light border, X drawn with two 2 px CSS lines (always centred); hover turns border and X accent. Never use a "×" text glyph |
 | Arrow (prev/next) | `.wc-arrow` | 35 px square, `rgba(23,23,23,.78)` fill, 2 px light border, ◀ ▶; `:disabled` at 25% opacity |
-| Scroll rail | `.wc-rail` | For a horizontal strip on desktop: 28 px arrows either side of a track (1 px line with ticks every 40 px) and a thumb with 2 px accent ends and accent fill. Click or drag the track to seek. Shown only when the strip overflows; hidden on mobile, where swiping works |
+| Scroll rail | `.wc-rail` | Rendered by the `GalleryRail` controller (`src/views/elements/gallery-rail.js`), used by the Works card and workshop detail galleries. For a horizontal strip on desktop: 28 px arrows either side of a track (1 px line with ticks every 40 px) and a thumb with 2 px accent ends and accent fill. Click or drag the track to seek. Shown only when the strip overflows; hidden on mobile, where swiping works |
 | Toggle | `.cv-toggle-button` | Bordered, BPdots 16 px; active = accent text + two-corner brackets |
 | Format cell | `.ws-formats span` | Information, not a control: BPdots 700 15 px (13 mobile) caps, white text on `rgba(accent, .1)` fill, 3 px accent left edge, no border. Keep it visibly heavier than the chips that follow it |
 | Filter chip | `.ws-chip` | BPdots 13 px caps, 1 px border, optional 8 px colour square; `.on` = accent border, white text; must set `aria-pressed` |
@@ -228,7 +228,7 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
   - Gallery strips keep each item's own aspect ratio at a fixed row height (`object-fit: contain`, width auto). Give videos a `poster` so they have the right shape before they load. A vertical wheel over a horizontal strip scrolls it sideways until it reaches an end. A strip that doesn't fill its width is centred (auto margins on the first and last item, which never clip when it overflows).
   - Only videos in view play: use an IntersectionObserver or a capped selection (the reel caps at 10 desktop, 4 mobile).
   - Pause every video on teardown.
-- **Placeholders:** use a dashed-border frame with a dim BPdots `PHOTO` label (`.wd-shot-empty`), not a grey box.
+- **No photos:** leave the gallery out entirely rather than showing placeholder frames.
 - **Credits:** a partner or collective credit sits under the description as `.wd-credit`: dim 14px text with a 2px accent rule on the left. Use it for "with support from…" lines, not a separate section.
 
 ---

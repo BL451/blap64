@@ -4,10 +4,11 @@ import { topics, workshops } from "./teaching-data.js";
 import { workshopNeighbors } from "./teaching.js";
 import { photos } from "./workshop-media.js";
 import { trapTab } from "../elements/dialog-focus.js";
+import { GalleryRail } from "../elements/gallery-rail.js";
 
 const EMAIL = 'null@blap64.com';
 const FADE_MS = 300;
-const withSrc = (images = []) => images.map((img) => ({ ...img, src: img.photo ? photos[img.photo] : undefined }));
+const shotsOf = (images = []) => images.map((img) => ({ ...img, src: img.photo ? photos[img.photo] : undefined })).filter((img) => img.src);
 const rgb = (c) => `rgb(${c[0]}, ${c[1]}, ${c[2]})`;
 
 const levelDots = (level) => html`
@@ -27,6 +28,7 @@ export class WorkshopDetail extends LitElement {
         this.slug = '';
         this.lightbox = null;
         this.onKey = this.onKey.bind(this);
+        this.rail = new GalleryRail(this, '.wd-gallery');
     }
 
     createRenderRoot() {
@@ -109,7 +111,7 @@ export class WorkshopDetail extends LitElement {
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
             const delta = e.key === 'ArrowLeft' ? -1 : 1;
             if (this.lightbox !== null) {
-                const shots = withSrc(w.images).filter((i) => i.src);
+                const shots = shotsOf(w.images);
                 this.lightbox = (this.lightbox + delta + shots.length) % shots.length;
             } else {
                 const [prev, next] = workshopNeighbors(workshops, w.slug);
@@ -125,6 +127,7 @@ export class WorkshopDetail extends LitElement {
         if (changed.has('slug') && changed.get('slug') !== undefined) {
             const panel = this.querySelector('.wd-backdrop');
             if (panel) panel.scrollTop = 0;
+            this.rail.reset();
         }
     }
 
@@ -134,8 +137,7 @@ export class WorkshopDetail extends LitElement {
         const t = topics.find((x) => x.id === w.topic);
         const [prev, next] = workshopNeighbors(workshops, w.slug);
         const subject = encodeURIComponent(`Workshop enquiry: ${w.title}`);
-        const images = withSrc(w.images);
-        const shots = images.filter((i) => i.src);
+        const shots = shotsOf(w.images);
         return html`
             <div class="wd-backdrop" @click=${(e) => { if (e.target === e.currentTarget) this.close(); }}>
                 <article class="wd-panel hud-frame" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="wd-title">
@@ -153,15 +155,14 @@ export class WorkshopDetail extends LitElement {
                         <button class="x-btn wd-close" aria-label="Close" @click=${() => this.close()}></button>
                     </header>
 
-                    ${images.length ? html`
-                        <div class="wd-gallery">
-                            ${images.map((img) => img.src
-                                ? html`<button class="wd-shot" @click=${() => { this.lightbox = shots.indexOf(img); }}>
-                                        <img src=${img.src} alt=${img.alt || img.caption || ''} loading="lazy">
-                                        ${img.caption ? html`<span>${img.caption}</span>` : nothing}
-                                    </button>`
-                                : html`<div class="wd-shot wd-shot-empty"><b>PHOTO</b>${img.caption ? html`<span>${img.caption}</span>` : nothing}</div>`)}
+                    ${shots.length ? html`
+                        <div class="wd-gallery" @wheel=${this.rail.wheel} @scroll=${this.rail.sync} @load=${this.rail.load}>
+                            ${shots.map((img, i) => html`<button class="wd-shot" @click=${() => { this.lightbox = i; }}>
+                                <img src=${img.src} alt=${img.alt || img.caption || ''} loading="lazy">
+                                ${img.caption ? html`<span>${img.caption}</span>` : nothing}
+                            </button>`)}
                         </div>
+                        ${this.rail.render()}
                     ` : nothing}
 
                     <div class="wd-body">

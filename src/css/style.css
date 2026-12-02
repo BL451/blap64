@@ -2376,8 +2376,21 @@ signal-wall {
     display: flex;
     gap: 12px;
     overflow-x: auto;
+    overscroll-behavior-x: contain;
     scrollbar-width: none;
     margin: 28px 0 8px;
+}
+
+.wd-gallery > :first-child {
+    margin-left: auto;
+}
+
+.wd-gallery > :last-child {
+    margin-right: auto;
+}
+
+.wd-gallery:has(+ .wc-rail) {
+    margin-bottom: 10px;
 }
 
 .wd-gallery::-webkit-scrollbar {
@@ -2388,7 +2401,7 @@ signal-wall {
     position: relative;
     flex: 0 0 auto;
     height: 240px;
-    min-width: 200px;
+    min-width: 60px;
     padding: 0;
     margin: 0;
     background: #101010;
@@ -2401,6 +2414,7 @@ signal-wall {
     display: block;
     height: 100%;
     width: auto;
+    object-fit: contain;
 }
 
 .wd-shot span {
@@ -2414,22 +2428,6 @@ signal-wall {
     font-size: 13px;
     color: #d6d6d6;
     text-align: left;
-}
-
-.wd-shot-empty {
-    width: 320px;
-    border-style: dashed;
-    cursor: default;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.wd-shot-empty b {
-    font-family: "BPdotsSquareVF";
-    font-size: 14px;
-    letter-spacing: 0.1em;
-    color: #555;
 }
 
 .wd-body {
@@ -2668,11 +2666,11 @@ signal-wall {
 
     .wd-shot {
         height: 180px;
-        min-width: 150px;
     }
 
-    .wd-shot-empty {
-        width: 240px;
+    .wd-gallery,
+    .wd-gallery:has(+ .wc-rail) {
+        margin-bottom: 8px;
     }
 
     .wd-body {
