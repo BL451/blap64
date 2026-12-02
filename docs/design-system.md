@@ -92,6 +92,10 @@ Rules:
 - Prefer `px` for new HTML views. The older About page uses `vmin`, which gets too small on wide, short windows, so don't copy it.
 - Labels go in BPdots caps. Anything someone reads as a sentence goes in ZxGamut.
 - Counters use BPdots 600 at 16 px, e.g. `2 / 13`.
+- **BPdots doesn't centre in a box on its own.** Its caps sit high in the line box, and `letter-spacing` adds a gap after the last letter, so equal padding leaves the text high and a little left. Wherever BPdots must look centred in a bordered or filled box (buttons, toggles, marks), add more top padding than bottom, and when there is letter spacing, more left than right:
+  - Small button with `letter-spacing: .08em` at 11 px: `.rv-mute` uses `padding: 9px 9px 5px 11px` instead of `7px 10px`.
+  - Square glyph mark: `.pm` uses `box-sizing: border-box; padding: 0.32em 0 0 0.13em`, in em so it scales with the font size.
+  - Check it by measuring rather than by eye: screenshot the element at `deviceScaleFactor: 4`, find the text's ink box, and compare the space on each side (within about 0.5 CSS px is right). `.x-btn` avoids the problem by drawing its X with CSS lines instead of a glyph.
 
 ---
 
