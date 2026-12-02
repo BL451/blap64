@@ -4,7 +4,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { buildManifest, hostedPaths } from '../scripts/media-manifest.mjs';
+import { buildManifest, hostedPaths, notSdr } from '../scripts/media-manifest.mjs';
 
 test('buildManifest lists each mp4 with its size, hash and colour transfer', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'media-'));
@@ -40,4 +40,9 @@ test('every hosted Works video has a thumbnail', () => {
   const names = [...src.matchAll(/const (\w+) = hosted\(/g)].map((m) => m[1]);
   assert.ok(names.length > 0, 'no hosted videos found');
   for (const n of names) assert.ok(src.includes(`[${n}]:`), `${n} has no thumbnails entry`);
+});
+test('notSdr lists entries that are not bt709, so media:sync can stop before uploading', () => {
+  const m = [{ path: 'works/a/ok.mp4', color_transfer: 'bt709' }, { path: 'works/a/hdr.mp4', color_transfer: 'arib-std-b67' }, { path: 'works/a/u.mp4', color_transfer: 'unknown' }];
+  assert.deepEqual(notSdr(m), ['works/a/hdr.mp4 (arib-std-b67)', 'works/a/u.mp4 (unknown)']);
+  assert.deepEqual(notSdr([]), []);
 });

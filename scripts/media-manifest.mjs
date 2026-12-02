@@ -37,8 +37,17 @@ export function hostedPaths(source) {
     return [...source.matchAll(/hosted\(\s*(['"])([^'"]+)\1/g)].map((m) => m[2]);
 }
 
+export function notSdr(manifest) {
+    return manifest.filter((e) => e.color_transfer !== 'bt709').map((e) => `${e.path} (${e.color_transfer})`);
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const manifest = await buildManifest('media');
+    const bad = notSdr(manifest);
+    if (bad.length) {
+        console.error(`Not SDR bt709, so nothing was uploaded. Tone-map these first (CLAUDE.md, Video Loading Strategy):\n${bad.join('\n')}`);
+        process.exit(1);
+    }
     await writeFile('media/manifest.json', `${JSON.stringify(manifest, null, 2)}\n`);
     console.log(`media/manifest.json: ${manifest.length} file(s)`);
 }
