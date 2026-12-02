@@ -33,9 +33,9 @@ const artistCv = () => html`
                 <dl class="main-paragraph cv-grid cv-grid--years">
                     <dt class="cv-year-start">2026</dt><dd><a href="#/interactive/works/oscmoto-v2"><em>OSCMOTO V2</em></a>, Cool New Instruments Night #11, Tranzac Club (Toronto, Canada)</dd>
                     <dt class="cv-year-cont">2026</dt><dd><em>SWANS</em>, MULTIfest 2026, Noxte.app x Sky Fine Foods, STACKT (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd><em>RGBoids</em>, ${ext("https://www.interaccess.org/exhibitions/flashdrive-fundraiser-2026", "flashDRIVE Digital Arts Fundraiser Exhibition")}, InterAccess (Toronto, Canada)<span class="cv-note">Curated by Miriam Arbus</span></dd>
+                    <dt class="cv-year-cont">2026</dt><dd><a href="#/interactive/works/rgboids"><em>RGBoids</em></a>, ${ext("https://www.interaccess.org/exhibitions/flashdrive-fundraiser-2026", "flashDRIVE Digital Arts Fundraiser Exhibition")}, InterAccess (Toronto, Canada)<span class="cv-note">Curated by Miriam Arbus</span></dd>
                     <dt class="cv-year-cont">2026</dt><dd><em>ATTN_0</em>, Open HDMI x Long Winter x Geary Art Crawl, Geary Factory Lofts (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>${ext("https://youtu.be/0ivtij7zndM", html`<em>OSCMOTO</em>`)}, Cool New Instruments Night #7, Tranzac Club (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2026</dt><dd><a href="#/interactive/works/oscmoto-v1"><em>OSCMOTO</em></a>, Cool New Instruments Night #7, Tranzac Club (Toronto, Canada)</dd>
                     <dt class="cv-year-start">2025</dt><dd><em>IA Flow Fields</em>, ${ext("https://www.interaccess.org/exhibitions/flashdrive-digital-arts-fundraiser-exhibition", "flashDRIVE Digital Arts Fundraiser Exhibition")}, InterAccess (Toronto, Canada)<span class="cv-note">Curated by Miriam Arbus</span></dd>
                     <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/sketching-flock"><em>Sketching Flock</em></a>, Farewell to The Bridge, UKAI Projects, The Bridge (Toronto, Canada)</dd>
                     <dt class="cv-year-cont">2025</dt><dd><em>Zen Flock</em>, LW13.5 x Open HDMI, Long Winter x InterAccess, St. Anne's Parish Hall (Toronto, Canada)</dd>
@@ -53,19 +53,19 @@ const artistCv = () => html`
             <div class="cv-section">
                 <h2>Teaching & Lectures</h2>
                 <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt class="cv-year-start">2026</dt><dd>"Sensor to Screen" TouchDesigner and OSC workshop, independent, Andrew Sun's Discord server (online)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>"TouchDesigner 101", "Reactive Space", "Internet Canvas", and "Synthetic Worlds" workshops, ${ext("https://softlaunch.net/", "soft_launch")} (Program Lead), New Stadium and InterAccess (Toronto, Canada)</dd>
+                    <dt class="cv-year-start">2026</dt><dd><a href="#/workshops/sensor-to-screen">"Sensor to Screen" TouchDesigner and OSC workshop</a>, independent, Andrew Sun's Discord server (online)</dd>
+                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/td101">"TouchDesigner 101"</a>, "Reactive Space", <a href="#/workshops/internet-canvas">"Internet Canvas"</a>, and "Synthetic Worlds" workshops, ${ext("https://softlaunch.net/", "soft_launch")} (Program Lead), New Stadium and InterAccess (Toronto, Canada)</dd>
                     <dt class="cv-year-cont">2026</dt><dd>"Cultural Fermentation & Other Messy Practices of Illegibility" workshop, OCAD University, Onsite Gallery (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>CTRL+SHIFT Vol. 11 Canvas & Code speaker, CTRL+SHIFT, FITC, Canvas & Code Gallery (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>"Views from the Machine" computer perception workshop, UKAI Projects, Remote Gallery (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>"Wayfinding: Art" panelist with ${ext("https://sundogg.substack.com/", "Michelle Jia")}, moderated by ${ext("https://www.sholis.com/", "Brian Sholis")}, 1RG (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>"The Art of Building Tiny Infrastructures" presentation and facilitated conversation, UKAI Projects (online)</dd>
-                    <dt class="cv-year-start">2025</dt><dd>${ext("https://www.interaccess.org/workshop/digital-bridges-networking-tools-for-collaborative-creation", '"Digital Bridges" new media workshop')}, UKAI Projects, InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd>${ext("https://www.interaccess.org/workshop/we-have-ai-at-home-building-our-creative-ai-ecosystem", '"We Have AI At Home" workshop')}, UKAI Projects, Cultural Technologies Lab, InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd>"Digital Bridges" new media workshop, UKAI Projects, Cultural Technologies Lab, Accton Arts Foundation, Art Site of Railway Warehouse (Hsinchu, Taiwan)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd>${ext("https://lu.ma/voey52i4", "PROGRAM09: MEDIAPIPE workshop")}, ${ext("https://www.youtube.com/@programislive", "PROGRAM")}, New Stadium (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/speaking">"Perceiving Perception" talk</a>, CTRL+SHIFT Vol. 11 Canvas & Code, FITC, Canvas & Code Gallery (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/views-from-the-machine">"Views from the Machine" computer perception workshop</a>, UKAI Projects, Remote Gallery (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/speaking">"Wayfinding: Art" panelist</a> with ${ext("https://sundogg.substack.com/", "Michelle Jia")}, moderated by ${ext("https://www.sholis.com/", "Brian Sholis")}, 1RG (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/speaking">"The Art of Building Tiny Infrastructures" presentation and facilitated conversation</a>, UKAI Projects (online)</dd>
+                    <dt class="cv-year-start">2025</dt><dd><a href="#/workshops/digital-bridges">"Digital Bridges" new media workshop</a>, UKAI Projects, InterAccess (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/we-have-ai-at-home">"We Have AI At Home" workshop</a>, UKAI Projects, Cultural Technologies Lab, InterAccess (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/digital-bridges">"Digital Bridges" new media workshop</a>, UKAI Projects, Cultural Technologies Lab, Accton Arts Foundation, Art Site of Railway Warehouse (Hsinchu, Taiwan)</dd>
+                    <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/speaking">"PROGRAM09: MediaPipe" talk, demo and mentoring session</a>, ${ext("https://www.youtube.com/@programislive", "PROGRAM")}, New Stadium (Toronto, Canada)</dd>
                     <dt class="cv-year-cont">2025</dt><dd>1:1 Code Art Mentorship program (online)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd>"We Have AI At Home" workshop, UKAI Projects, The Bridge (Toronto, Canada)</dd>
+                    <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/we-have-ai-at-home">"We Have AI At Home" workshop</a>, UKAI Projects, The Bridge (Toronto, Canada)</dd>
                     <dt>2017</dt><dd>${ext("https://outreach.engineering.utoronto.ca/files/2016/12/DEEP-Leadership-Camp-2017-Instructor-Job-Description.pdf", "Da Vinci Engineering Enrichment Program Camp Instructor")}, University of Toronto (Minden, Canada)</dd>
                     <dt>2014-2016</dt><dd>Astrophotography workshops and lectures, Royal Astronomical Society of Canada (${ext("https://rascto.ca/content/recreational-astronomy-night-16", "Toronto")}, ${ext("https://rascto.ca/news/astrophoto-editing-lightroom-and-photoshop", "Richmond Hill")}, ${ext("https://www.youtube.com/watch?v=hzHWC9LJT8U", "The Blue Mountains")}, Canada)</dd>
                 </dl>
@@ -86,7 +86,7 @@ const artistCv = () => html`
             <div class="cv-section">
                 <h2>Grants & Funding</h2>
                 <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt>2025</dt><dd>Multi and Inter Arts Projects, Ontario Arts Council - "Distributed Shapeshifters"</dd>
+                    <dt>2025</dt><dd>Multi and Inter Arts Projects, Ontario Arts Council - <a href="#/interactive/works/distributed-shapeshifters">"Distributed Shapeshifters"</a></dd>
                 </dl>
             </div>
 
