@@ -291,10 +291,15 @@ export class WorksTree extends LitElement {
         const b = box.getBoundingClientRect();
         const c = scroller.getBoundingClientRect();
         const top = Math.max(c.top + 4, 0);
-        const bottom = Math.min(c.bottom, window.innerHeight) - 8;
+        let bottom = Math.min(c.bottom, window.innerHeight) - 8;
+        for (const sel of ['.breadcrumb-nav', '.links-button', '.contact-button']) {
+            const el = document.querySelector(sel);
+            const r = el && el.getBoundingClientRect();
+            if (r && r.width && r.height && r.right > b.left && r.left < b.right && r.top < bottom) bottom = r.top - 8;
+        }
         let shift = 0;
-        if (b.top < top) shift = top - b.top;
-        else if (b.bottom > bottom) shift = bottom - b.bottom;
+        if (b.bottom > bottom) shift = bottom - b.bottom;
+        if (b.top + shift < top) shift = top - b.top;
         if (shift) box.style.marginTop = `${shift}px`;
     }
 
