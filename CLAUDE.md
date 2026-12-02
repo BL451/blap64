@@ -3,7 +3,7 @@
 ## Project Overview
 **blap64** is the personal portfolio website of Benjamin Lappalainen, a Toronto-based creative technologist and interactive media artist. This is a custom-built Single Page Application showcasing interactive media installations, photography collections, and creative coding projects.
 
-**Live Site**: https://blap64.xyz/  
+**Live Site**: https://blap64.com/ (blap64.xyz permanently redirects here)  
 **Repository**: Custom SPA built from scratch (no frameworks like React/Vue)
 
 ## Technology Stack
@@ -218,7 +218,7 @@ python3 optimize_photos.py  # Process new images from import folders
 - **File Location**: `public/og-image.webp` (1200x630, 25KB)
 - **Build Integration**: Added to `package.json` predeploy script with `cp public/og-image.webp ./dist`
 - **Meta Tags**: Complete OpenGraph implementation with dimensions and alt text
-- **Deployment**: File copied to root during build for `https://blap64.xyz/og-image.webp` access
+- **Deployment**: File copied to root during build for `https://blap64.com/og-image.webp` access
 
 ### Physics and Visual Separation Pattern
 - **Independent Parameters**: When creating interactive UI elements with physics, separate physics calculations from visual presentation
@@ -267,8 +267,8 @@ python3 optimize_photos.py  # Process new images from import folders
 - **Structure**: For each SPA route like `/#/links`, create corresponding directory with `index.html` at `/links/index.html`
 - **Template Requirements**: Each redirect page must include:
   - `<meta name="theme-color" content="#171717">` to match site theme and prevent white flash
-  - `<meta http-equiv="refresh" content="0; url=https://blap64.xyz/#/[ROUTE]">` for instant redirect
-  - `<script>window.location.href = "https://blap64.xyz/#/[ROUTE]";</script>` as JavaScript fallback
+  - `<meta http-equiv="refresh" content="0; url=https://blap64.com/#/[ROUTE]">` for instant redirect
+  - `<script>window.location.href = "https://blap64.com/#/[ROUTE]";</script>` as JavaScript fallback
   - CSS styling: `body { background-color: #171717; color: #fff; font-family: sans-serif; margin: 0; padding: 20px; }`
   - Manual fallback link for users with JavaScript disabled
 - **Current Implementation**: Redirect pages exist for `/links`, `/links/learn`, `/links/learn/workshops`, `/links/workshops` (legacy, points to `/links/learn/workshops`), `/about`, `/about/resume`, `/interactive`, `/interactive/works`, `/interactive/web`, `/interactive/live` (points to `/interactive/works`), `/interactive/workshops` (points to `/workshops`), `/workshops`, `/workshops/speaking`, and `/photo`
