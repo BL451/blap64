@@ -21,12 +21,14 @@ export class SignalWall extends LitElement {
         viewer: { state: true },
         size: { state: true },
         shot: { state: true },
+        muted: { state: true },
     };
 
     constructor() {
         super();
         this.viewer = null;
         this.shot = null;
+        this.muted = false;
         this.size = { w: window.innerWidth, h: window.innerHeight };
         this.rowState = [];
         this.layoutKey = '';
@@ -265,10 +267,15 @@ export class SignalWall extends LitElement {
             <div class="rv-stage">
                 <div class="rv-frame hud-corners accent" style="aspect-ratio:${RATIO[c.aspect]}">
                     ${it.kind === 'image' ? this.renderImage(it, c) : this.renderVideo(it)}
+                </div>
+                <div class="rv-controls">
                     ${items.length > 1 ? html`
-                        <button class="wc-arrow rv-shot rv-shot-prev" aria-label="Previous" @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => { e.stopPropagation(); this.moveShot(c, -1); }}>◀</button>
-                        <button class="wc-arrow rv-shot rv-shot-next" aria-label="Next" @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => { e.stopPropagation(); this.moveShot(c, 1); }}>▶</button>
+                        <button class="wc-arrow rv-shot" aria-label="Previous" @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => { e.stopPropagation(); this.moveShot(c, -1); }}>◀</button>
                         <div class="rv-dots" aria-label="${i + 1} of ${items.length}">${items.map((_, k) => html`<i class=${k === i ? 'on' : ''}></i>`)}</div>
+                        <button class="wc-arrow rv-shot" aria-label="Next" @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => { e.stopPropagation(); this.moveShot(c, 1); }}>▶</button>
+                    ` : nothing}
+                    ${it.kind === 'video' ? html`
+                        <button class="rv-mute ${this.muted ? '' : 'on'}" aria-pressed=${String(!this.muted)} @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => this.toggleSound(e)}>SOUND ${this.muted ? 'OFF' : 'ON'}</button>
                     ` : nothing}
                 </div>
             </div>
@@ -282,12 +289,11 @@ export class SignalWall extends LitElement {
     renderVideo(it) {
         const full = fullUrl(mediaBase, it.full);
         return html`
-            <video class="rv-video rv-preview" .muted=${false} playsinline loop autoplay poster=${posterOf(it)} src=${previewOf(it)}
+            <video class="rv-video rv-preview" .muted=${this.muted} playsinline loop autoplay poster=${posterOf(it)} src=${previewOf(it)}
                 @timeupdate=${(e) => this.progress(e)}></video>
             ${full ? html`<video class="rv-video rv-full" .muted=${true} playsinline loop preload="auto" src=${full}
                 @playing=${(e) => this.swapFull(e)}></video>` : nothing}
             <span class="rv-loading" hidden>LOADING FULL CLIP</span>
-            <button class="rv-sound" hidden @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => this.enableSound(e)}>TAP FOR SOUND</button>
             <div class="rv-progress"><i></i></div>
         `;
     }
@@ -337,9 +343,8 @@ export class SignalWall extends LitElement {
             const label = frame.querySelector('.rv-loading');
             if (label) label.hidden = true;
         };
-        if (preview && preview.muted) {
+        if (this.muted) {
             finish();
-            this.showSound(frame);
             return;
         }
         full.muted = false;
@@ -352,7 +357,7 @@ export class SignalWall extends LitElement {
                 full.muted = true;
                 full.play().catch(() => {});
                 finish();
-                this.showSound(frame);
+                this.muted = true;
             });
     }
 
@@ -360,23 +365,17 @@ export class SignalWall extends LitElement {
         if (!err || err.name !== 'NotAllowedError' || video.muted) return;
         video.muted = true;
         video.play().catch(() => {});
-        this.showSound(frame);
+        this.muted = true;
     }
 
-    showSound(frame) {
-        const button = frame.querySelector('.rv-sound');
-        if (button) button.hidden = false;
-    }
-
-    enableSound(e) {
+    toggleSound(e) {
         e.stopPropagation();
-        const button = e.currentTarget;
-        const frame = button.closest('.rv-frame');
-        const v = frame.querySelector(frame.dataset.swapped ? '.rv-full' : '.rv-preview');
+        this.muted = !this.muted;
+        const frame = this.querySelector('.rv-frame');
+        const v = frame && frame.querySelector(frame.dataset.swapped ? '.rv-full' : '.rv-preview');
         if (!v) return;
-        v.muted = false;
+        v.muted = this.muted;
         v.play().catch(() => {});
-        button.hidden = true;
     }
 
     shotOf(c) {

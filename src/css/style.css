@@ -2039,14 +2039,16 @@ html.page-locked body {
 
 .rv-stage {
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
+    gap: 12px;
     height: 80vh;
 }
 
 .rv-frame {
     position: relative;
-    height: 100%;
+    height: calc(100% - 48px);
     max-width: min(60vw, 1100px);
     background: #000;
 }
@@ -2063,31 +2065,55 @@ html.page-locked body {
     opacity: 0;
 }
 
+.rv-controls {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    align-self: stretch;
+    height: 36px;
+}
+
 .rv-shot {
-    position: absolute;
-    top: 50%;
-    z-index: 3;
-    transform: translateY(-50%);
-}
-
-.rv-shot-prev {
-    left: 10px;
-}
-
-.rv-shot-next {
-    right: 10px;
+    width: 30px;
+    height: 30px;
+    font-size: 11px;
 }
 
 .rv-dots {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 12px;
-    z-index: 3;
     display: flex;
-    justify-content: center;
     gap: 6px;
     pointer-events: none;
+}
+
+.rv-mute {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: 7px 10px;
+    background: rgba(0, 0, 0, 0.7);
+    border: 1px solid #555;
+    color: #8a9096;
+    font-family: "BPdotsSquareVF";
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: color var(--fade-out) ease, border-color var(--fade-out) ease;
+}
+
+.rv-mute.on {
+    border-color: var(--c-accent);
+    color: var(--c-accent);
+}
+
+@media (hover: hover) {
+    .rv-mute:hover {
+        border-color: var(--c-accent-hover);
+        color: var(--c-accent-hover);
+        transition-duration: var(--fade-in);
+    }
 }
 
 .rv-dots i {
@@ -2221,13 +2247,20 @@ html.page-locked body {
     z-index: 3;
 }
 
+.reel-feed .rv-controls {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    right: 0;
+    z-index: 3;
+}
+
 .reel-feed .rv-shot {
     display: none;
 }
 
-.reel-feed .rv-dots {
-    top: 14px;
-    bottom: auto;
+.reel-feed .rv-mute {
+    right: 12px;
 }
 
 .rf-info {
@@ -2299,22 +2332,6 @@ html.page-locked body {
 
 .reel-static .reel-track {
     margin: 0 auto;
-}
-
-.rv-sound {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    z-index: 3;
-    padding: 10px 14px;
-    background: rgba(0, 0, 0, 0.7);
-    border: 1px solid #4a90e2;
-    color: #4a90e2;
-    font-family: "BPdotsSquareVF";
-    font-size: 12px;
-    letter-spacing: 0.08em;
-    cursor: pointer;
 }
 
 .ws-card {
