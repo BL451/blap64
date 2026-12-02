@@ -6,15 +6,19 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageOps
 
 ROOT = Path(__file__).resolve().parent
 IMPORT = ROOT / "import"
 PREVIEWS = ROOT / "previews"
 POSTERS = ROOT / "posters"
-FULL = ROOT / "full"
+IMAGES = ROOT / "images"
+FULL = ROOT.parents[2] / "media" / "reel"
 ORIGINALS = ROOT / "originals"
 VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm", ".mkv"}
+IMAGE_EXT = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".webp", ".heic", ".heif"}
+SRGB_PROFILE = "/System/Library/ColorSync/Profiles/sRGB Profile.icc"
+IMAGE_MAX = 1920
 
 
 def run(*args):
@@ -31,7 +35,8 @@ def probe_size(path):
 
 
 HDR_TRANSFERS = {"arib-std-b67", "smpte2084"}
-SDR_TAGS = ("-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709")
+SDR_TAGS = ("-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709",
+            "-bsf:v", "h264_metadata=colour_primaries=1:transfer_characteristics=1:matrix_coefficients=1")
 
 
 def probe_transfer(path):
@@ -91,14 +96,41 @@ def preview_scale(aspect):
     return "scale=-2:640" if aspect == "portrait" else "scale=-2:360"
 
 
-def process(src, slug):
+def poster_size(width, height, aspect):
+    target_h = 640 if aspect == "portrait" else 360
+    return max(1, round(width * target_h / height)), target_h
+
+
+def open_srgb(src, tmp):
+    if shutil.which("sips") and Path(SRGB_PROFILE).exists():
+        out = Path(tmp) / "srgb.png"
+        subprocess.run(["sips", "-s", "format", "png", "-m", SRGB_PROFILE, str(src), "--out", str(out)],
+                       check=True, capture_output=True)
+        return Image.open(out)
+    return Image.open(src)
+
+
+def process_image(src, key):
+    with tempfile.TemporaryDirectory() as tmp:
+        im = ImageOps.exif_transpose(open_srgb(src, tmp)).convert("RGB")
+        aspect = aspect_of(*im.size)
+        image = IMAGES / f"{key}.webp"
+        poster = POSTERS / f"{key}.webp"
+        im.resize(poster_size(*im.size, aspect), Image.LANCZOS).save(poster, quality=80)
+        full = im.copy()
+        full.thumbnail((IMAGE_MAX, IMAGE_MAX), Image.LANCZOS)
+        full.save(image, quality=85)
+    return aspect, image.stat().st_size
+
+
+def process_video(src, key):
     with tempfile.TemporaryDirectory() as tmp:
         source = sdr_source(src, tmp)
         width, height = probe_size(source)
         aspect = aspect_of(width, height)
-        preview = PREVIEWS / f"{slug}.mp4"
-        poster = POSTERS / f"{slug}.webp"
-        full = FULL / f"{slug}.mp4"
+        preview = PREVIEWS / f"{key}.mp4"
+        poster = POSTERS / f"{key}.webp"
+        full = FULL / f"{key}.mp4"
 
         run("-i", str(source), "-t", "5", "-an", "-vf", f"{preview_scale(aspect)},fps=24",
             "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", *SDR_TAGS, "-movflags", "+faststart", str(preview))
@@ -110,42 +142,70 @@ def process(src, slug):
         run("-i", str(source), "-vf", FULL_SCALE, "-c:v", "libx264", "-preset", "slow", "-crf", "23",
             "-pix_fmt", "yuv420p", *SDR_TAGS, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(full))
 
-    shutil.move(str(src), free_path(ORIGINALS, src.name))
     return aspect, preview.stat().st_size
 
 
+def media_files(folder):
+    return sorted(p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in VIDEO_EXT | IMAGE_EXT)
+
+
+def cards():
+    out = []
+    for path in sorted(IMPORT.iterdir()):
+        if path.is_dir():
+            files = media_files(path)
+            if files:
+                out.append((path, files))
+        elif path.suffix.lower() in VIDEO_EXT | IMAGE_EXT:
+            out.append((path, [path]))
+    return out
+
+
 def main():
-    for folder in (IMPORT, PREVIEWS, POSTERS, FULL, ORIGINALS):
-        folder.mkdir(exist_ok=True)
-    sources = sorted(p for p in IMPORT.iterdir() if p.suffix.lower() in VIDEO_EXT)
-    if not sources:
-        print(f"No videos in {IMPORT}")
+    for folder in (IMPORT, PREVIEWS, POSTERS, IMAGES, FULL, ORIGINALS):
+        folder.mkdir(parents=True, exist_ok=True)
+    found = cards()
+    if not found:
+        print(f"No videos or images in {IMPORT}")
         return 0
 
-    media_lines, data_entries = [], []
+    imports, entries, data_entries = [], [], []
     seen, used = set(), set()
-    for src in sources:
-        slug = slugify(src.stem)
+    for source, files in found:
+        slug = slugify(source.stem if source.is_file() else source.name)
         if not slug:
-            print(f"skipped {src.name}: no usable characters for a slug; rename it")
+            print(f"skipped {source.name}: no usable characters for a slug; rename it")
             continue
-        if slug in seen or (PREVIEWS / f"{slug}.mp4").exists():
-            print(f"skipped {src.name}: slug '{slug}' is already used; rename it")
+        keys = [slug] if len(files) == 1 else [f"{slug}-{n}" for n in range(1, len(files) + 1)]
+        if slug in seen or any((POSTERS / f"{k}.webp").exists() for k in keys):
+            print(f"skipped {source.name}: slug '{slug}' is already used; rename it")
             continue
         seen.add(slug)
+        items, aspect = [], None
         try:
-            aspect, size = process(src, slug)
+            for src, key in zip(files, keys):
+                still = src.suffix.lower() in IMAGE_EXT
+                item_aspect, size = process_image(src, key) if still else process_video(src, key)
+                aspect = aspect or item_aspect
+                name = identifier(key, used)
+                imports.append(f"import {name}Poster from 'url:../../assets/reel/posters/{key}.webp';")
+                if still:
+                    imports.append(f"import {name}Image from 'url:../../assets/reel/images/{key}.webp';")
+                    entries.append(f"    '{key}': {{ poster: {name}Poster, image: {name}Image }},")
+                    items.append(f"{{ image: '{key}' }}")
+                    print(f"{key}: {item_aspect} still, image {size // 1024} KB")
+                else:
+                    imports.append(f"import {name}Preview from 'url:../../assets/reel/previews/{key}.mp4';")
+                    entries.append(f"    '{key}': {{ preview: {name}Preview, poster: {name}Poster }},")
+                    items.append(f"{{ video: '{key}', full: '{key}.mp4' }}")
+                    print(f"{key}: {item_aspect}, preview {size // 1024} KB" + ("  (over 500 KB)" if size > 500 * 1024 else ""))
         except subprocess.CalledProcessError as err:
-            print(f"failed {src.name}: {Path(err.cmd[0]).name} exited with {err.returncode}; left in import/")
+            print(f"failed {source.name}: {Path(err.cmd[0]).name} exited with {err.returncode}; left in import/")
             continue
-        except RuntimeError as err:
-            print(f"failed {src.name}: {err}; left in import/")
+        except (RuntimeError, OSError) as err:
+            print(f"failed {source.name}: {err}; left in import/")
             continue
-        name = identifier(slug, used)
-        print(f"{slug}: {aspect}, preview {size // 1024} KB" + ("  (over 500 KB)" if size > 500 * 1024 else ""))
-        media_lines.append(f"import {name}Preview from 'url:../../assets/reel/previews/{slug}.mp4';")
-        media_lines.append(f"import {name}Poster from 'url:../../assets/reel/posters/{slug}.webp';")
-        media_lines.append(f"    '{slug}': {{ preview: {name}Preview, poster: {name}Poster }},")
+        shutil.move(str(source), free_path(ORIGINALS, source.name))
         data_entries.append(
             "    {\n"
             f"        slug: '{slug}',\n"
@@ -154,21 +214,19 @@ def main():
             f"        description: '',\n"
             f"        tags: [],\n"
             f"        aspect: '{aspect}',\n"
-            f"        preview: '{slug}',\n"
-            f"        poster: '{slug}',\n"
-            f"        full: '{slug}.mp4',\n"
+            f"        items: [{', '.join(items)}],\n"
             f"        instagram: '',\n"
             f"        tools: 'TouchDesigner',\n"
             "    },"
         )
 
     print("\nreel-media.js imports:\n")
-    print("\n".join(l for l in media_lines if l.startswith("import")))
+    print("\n".join(imports))
     print("\nreel-media.js entries:\n")
-    print("\n".join(l for l in media_lines if not l.startswith("import")))
+    print("\n".join(entries))
     print("\nreel-data.js entries (newest first):\n")
     print("\n".join(data_entries))
-    print(f"\nUpload the files in {FULL} to the media host.")
+    print(f"\nFull clips are in {FULL}. Run npm run media:sync to upload them, then commit media/manifest.json.")
     return 0
 
 

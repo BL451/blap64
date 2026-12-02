@@ -3,7 +3,7 @@ import { keyed } from "lit/directives/keyed.js";
 import { widthCheck } from "../../utils";
 import { clips, mediaBase } from "./reel-data.js";
 import { media } from "./reel-media.js";
-import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl } from "./reel-logic.js";
+import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl, itemsOf } from "./reel-logic.js";
 
 const SPEEDS = [16, -24, 12, -20];
 const RATIO = { portrait: 9 / 16, landscape: 16 / 9, square: 1 };
@@ -11,18 +11,22 @@ const PLAY_INTERVAL = 250;
 
 const FULL_TIMEOUT = 3000;
 
-const previewOf = (c) => (media[c.preview] || {}).preview;
-const posterOf = (c) => (media[c.poster] || {}).poster;
+const previewOf = (it) => (media[it.key] || {}).preview;
+const posterOf = (it) => (media[it.poster] || {}).poster;
+const imageOf = (it) => (media[it.key] || {}).image;
+const coverOf = (c) => itemsOf(c)[0];
 
 export class SignalWall extends LitElement {
     static properties = {
         viewer: { state: true },
         size: { state: true },
+        shot: { state: true },
     };
 
     constructor() {
         super();
         this.viewer = null;
+        this.shot = null;
         this.size = { w: window.innerWidth, h: window.innerHeight };
         this.rowState = [];
         this.layoutKey = '';
@@ -121,10 +125,15 @@ export class SignalWall extends LitElement {
     }
 
     tile(c, rowH, copy) {
+        const cover = coverOf(c);
+        const count = itemsOf(c).length;
         return html`
             <div class="reel-tile" data-slug=${c.slug} data-copy=${copy} style="width:${Math.round(rowH * RATIO[c.aspect])}px">
-                <video .muted=${true} playsinline loop preload="none" disablepictureinpicture
-                    poster=${posterOf(c)} src=${previewOf(c)}></video>
+                ${cover.kind === 'image'
+                    ? html`<img src=${posterOf(cover)} alt=${c.title} loading="lazy" decoding="async" draggable="false">`
+                    : html`<video .muted=${true} playsinline loop preload="none" disablepictureinpicture
+                        poster=${posterOf(cover)} src=${previewOf(cover)}></video>`}
+                ${count > 1 ? html`<span class="reel-count">1/${count}</span>` : nothing}
                 <span class="reel-tile-info"><b>${c.title}</b>${c.date}</span>
             </div>
         `;
@@ -145,7 +154,7 @@ export class SignalWall extends LitElement {
                 @pointerup=${(e) => this.feedUp(e)}
                 @pointercancel=${(e) => this.feedUp(e, true)}>
                 <div class="rf-slide">
-                    ${keyed(c.slug, this.renderStage(c))}
+                    ${keyed(`${c.slug}:${this.shotOf(c)}`, this.renderStage(c))}
                     <div class="rf-info" @click=${(e) => e.currentTarget.classList.toggle('open')}>
                         <span class="rv-count">${index + 1} / ${list.length} · ${c.date}</span>
                         <h2>${c.title}</h2>
@@ -159,7 +168,7 @@ export class SignalWall extends LitElement {
 
     feedDown(e) {
         if (e.button !== 0) return;
-        this.feedDrag = { y: e.clientY, last: e.clientY, lastT: performance.now(), v: 0, id: e.pointerId };
+        this.feedDrag = { x: e.clientX, y: e.clientY, last: e.clientY, lastT: performance.now(), v: 0, id: e.pointerId, axis: null };
         const slide = this.querySelector('.rf-slide');
         if (slide) slide.style.transition = 'none';
         try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {}
@@ -168,6 +177,17 @@ export class SignalWall extends LitElement {
     feedMove(e) {
         const d = this.feedDrag;
         if (!d || d.id !== e.pointerId) return;
+        const dx = e.clientX - d.x;
+        const dy = e.clientY - d.y;
+        if (!d.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 10) {
+            const c = this.viewer && this.viewer.list[this.viewer.index];
+            d.axis = Math.abs(dx) > Math.abs(dy) && c && itemsOf(c).length > 1 ? 'x' : 'y';
+        }
+        if (d.axis === 'x') {
+            const frame = this.querySelector('.reel-feed .rv-frame');
+            if (frame) frame.style.transform = `translate3d(${dx}px, 0, 0)`;
+            return;
+        }
         const now = performance.now();
         d.v = (e.clientY - d.last) / Math.max(1, now - d.lastT);
         d.last = e.clientY;
@@ -180,6 +200,14 @@ export class SignalWall extends LitElement {
         const d = this.feedDrag;
         if (!d || d.id !== e.pointerId) return;
         this.feedDrag = null;
+        if (d.axis === 'x') {
+            const frame = this.querySelector('.reel-feed .rv-frame');
+            if (frame) frame.style.transform = '';
+            const dx = e.clientX - d.x;
+            const c = this.viewer && this.viewer.list[this.viewer.index];
+            if (!cancelled && c && Math.abs(dx) > 50) this.moveShot(c, dx < 0 ? 1 : -1);
+            return;
+        }
         const dy = e.clientY - d.y;
         const slide = this.querySelector('.rf-slide');
         if (!slide) return;
@@ -214,12 +242,12 @@ export class SignalWall extends LitElement {
                         ${c.work ? html`<a href="#/interactive/works/${c.work}">PROJECT →</a>` : nothing}
                     </div>
                 </aside>
-                ${keyed(c.slug, this.renderStage(c))}
+                ${keyed(`${c.slug}:${this.shotOf(c)}`, this.renderStage(c))}
                 <aside class="rv-queue">
                     <span class="rv-count">UP NEXT</span>
                     ${queue.map((i) => html`
                         <button class="rv-next" @click=${() => this.jump(i)}>
-                            <img src=${posterOf(list[i])} alt="">
+                            <img src=${posterOf(coverOf(list[i]))} alt="">
                             <span><b>${list[i].title}</b>${list[i].date}</span>
                         </button>
                     `)}
@@ -230,19 +258,37 @@ export class SignalWall extends LitElement {
     }
 
     renderStage(c) {
-        const full = fullClipUrl(c);
+        const items = itemsOf(c);
+        const i = Math.min(this.shotOf(c), items.length - 1);
+        const it = items[i];
         return html`
             <div class="rv-stage">
                 <div class="rv-frame hud-corners accent" style="aspect-ratio:${RATIO[c.aspect]}">
-                    <video class="rv-video rv-preview" .muted=${false} playsinline loop autoplay poster=${posterOf(c)} src=${previewOf(c)}
-                        @timeupdate=${(e) => this.progress(e)}></video>
-                    ${full ? html`<video class="rv-video rv-full" .muted=${true} playsinline loop preload="auto" src=${full}
-                        @playing=${(e) => this.swapFull(e)}></video>` : nothing}
-                    <span class="rv-loading" hidden>LOADING FULL CLIP</span>
-                    <button class="rv-sound" hidden @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => this.enableSound(e)}>TAP FOR SOUND</button>
-                    <div class="rv-progress"><i></i></div>
+                    ${it.kind === 'image' ? this.renderImage(it, c) : this.renderVideo(it)}
+                    ${items.length > 1 ? html`
+                        <button class="wc-arrow rv-shot rv-shot-prev" aria-label="Previous" @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => { e.stopPropagation(); this.moveShot(c, -1); }}>◀</button>
+                        <button class="wc-arrow rv-shot rv-shot-next" aria-label="Next" @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => { e.stopPropagation(); this.moveShot(c, 1); }}>▶</button>
+                        <div class="rv-dots" aria-label="${i + 1} of ${items.length}">${items.map((_, k) => html`<i class=${k === i ? 'on' : ''}></i>`)}</div>
+                    ` : nothing}
                 </div>
             </div>
+        `;
+    }
+
+    renderImage(it, c) {
+        return html`<img class="rv-video rv-image" src=${imageOf(it)} alt=${c.title} draggable="false">`;
+    }
+
+    renderVideo(it) {
+        const full = fullUrl(mediaBase, it.full);
+        return html`
+            <video class="rv-video rv-preview" .muted=${false} playsinline loop autoplay poster=${posterOf(it)} src=${previewOf(it)}
+                @timeupdate=${(e) => this.progress(e)}></video>
+            ${full ? html`<video class="rv-video rv-full" .muted=${true} playsinline loop preload="auto" src=${full}
+                @playing=${(e) => this.swapFull(e)}></video>` : nothing}
+            <span class="rv-loading" hidden>LOADING FULL CLIP</span>
+            <button class="rv-sound" hidden @pointerdown=${(e) => e.stopPropagation()} @click=${(e) => this.enableSound(e)}>TAP FOR SOUND</button>
+            <div class="rv-progress"><i></i></div>
         `;
     }
 
@@ -331,6 +377,18 @@ export class SignalWall extends LitElement {
         v.muted = false;
         v.play().catch(() => {});
         button.hidden = true;
+    }
+
+    shotOf(c) {
+        return this.shot && this.shot.slug === c.slug ? this.shot.i : 0;
+    }
+
+    moveShot(c, delta) {
+        const n = itemsOf(c).length;
+        if (n < 2) return;
+        clearTimeout(this.fullTimer);
+        this.querySelectorAll('.rv-frame video').forEach((v) => v.pause());
+        this.shot = { slug: c.slug, i: stepIndex(this.shotOf(c), delta, n) };
     }
 
     jump(i) {
@@ -467,6 +525,7 @@ export class SignalWall extends LitElement {
         const chosen = new Set(pickPlaying(items, { left: 0, right: w, top: 0, bottom: window.innerHeight }, this.mobile ? 4 : 10));
         tiles.forEach((t, i) => {
             const v = t.querySelector('video');
+            if (!v) return;
             if (chosen.has(i)) {
                 if (v.paused) {
                     v.preload = 'auto';
@@ -484,6 +543,7 @@ export class SignalWall extends LitElement {
 
     openViewer(list, index) {
         this.pauseAll();
+        this.shot = null;
         if (!this.viewer) {
             this.setOverlay(true);
             window.addEventListener('keydown', this.onKey);
@@ -519,7 +579,5 @@ export class SignalWall extends LitElement {
         this.viewer = { list, index: stepIndex(index, delta, list.length) };
     }
 }
-
-export const fullClipUrl = (c) => fullUrl(mediaBase, c.full);
 
 customElements.define('signal-wall', SignalWall);

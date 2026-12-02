@@ -51,6 +51,15 @@ export function fullUrl(base, file) {
     return base.replace(/\/+$/, '') + '/' + file.replace(/^\/+/, '');
 }
 
+export function itemsOf(c) {
+    if (Array.isArray(c.items)) {
+        return c.items.map((it) => it.video
+            ? { kind: 'video', key: it.video, poster: it.video, full: it.full || '' }
+            : { kind: 'image', key: it.image, poster: it.image, full: '' });
+    }
+    return [{ kind: 'video', key: c.preview, poster: c.poster, full: c.full || '' }];
+}
+
 export function validateReel({ tags, clips }) {
     const errors = [];
     const tagIds = new Set(tags.map((t) => t.id));
@@ -61,6 +70,19 @@ export function validateReel({ tags, clips }) {
         if (!DATE_RE.test(c.date || '')) errors.push(`clip ${c.slug}: bad date ${c.date}`);
         if (!ASPECTS.includes(c.aspect)) errors.push(`clip ${c.slug}: aspect ${c.aspect} is not ${ASPECTS.join('|')}`);
         for (const t of c.tags || []) if (!tagIds.has(t)) errors.push(`clip ${c.slug}: unknown tag ${t}`);
+        if (c.items !== undefined) {
+            if (!Array.isArray(c.items) || !c.items.length) {
+                errors.push(`clip ${c.slug}: items must be a non-empty list`);
+                continue;
+            }
+            c.items.forEach((it, i) => {
+                const at = `clip ${c.slug}: item ${i + 1}`;
+                if (it.video && it.image) errors.push(`${at} has both a video and an image`);
+                else if (!it.video && !it.image) errors.push(`${at} needs a video or an image key`);
+                else if (it.image && it.full) errors.push(`${at}: full is only for videos`);
+            });
+            continue;
+        }
         if (!c.preview) errors.push(`clip ${c.slug}: missing preview`);
         if (!c.poster) errors.push(`clip ${c.slug}: missing poster`);
     }

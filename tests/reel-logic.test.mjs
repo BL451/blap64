@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl, validateReel } from '../src/views/TDReel/reel-logic.js';
+import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl, validateReel, itemsOf } from '../src/views/TDReel/reel-logic.js';
 import * as data from '../src/views/TDReel/reel-data.js';
 
 test('dealRows deals round-robin', () => {
@@ -52,4 +52,38 @@ test('real reel data validates and is newest first', () => {
   assert.deepEqual(validateReel(data), []);
   const d = data.clips.map(c => c.date);
   assert.deepEqual(d, [...d].sort().reverse());
+});
+test('itemsOf reads a mixed list of video and image items', () => {
+  const c = { slug: 's', items: [{ video: 'v1', full: 'v1.mp4' }, { image: 'i1' }, { video: 'v2' }] };
+  assert.deepEqual(itemsOf(c), [
+    { kind: 'video', key: 'v1', poster: 'v1', full: 'v1.mp4' },
+    { kind: 'image', key: 'i1', poster: 'i1', full: '' },
+    { kind: 'video', key: 'v2', poster: 'v2', full: '' },
+  ]);
+});
+test('itemsOf treats a clip without items as one video', () => {
+  assert.deepEqual(itemsOf({ slug: 'p', preview: 'ph-01', poster: 'ph-02', full: '' }), [{ kind: 'video', key: 'ph-01', poster: 'ph-02', full: '' }]);
+});
+test('validateReel accepts item lists of videos, images or both', () => {
+  const base = { date: '2026-12-01', aspect: 'square', tags: [] };
+  assert.deepEqual(validateReel({ tags: [], clips: [
+    { ...base, slug: 'a', items: [{ image: 'a' }] },
+    { ...base, slug: 'b', items: [{ video: 'b-1', full: 'b-1.mp4' }, { video: 'b-2', full: 'b-2.mp4' }] },
+    { ...base, slug: 'c', items: [{ video: 'c-1' }, { image: 'c-2' }] },
+  ] }), []);
+});
+test('validateReel flags bad item lists', () => {
+  const base = { date: '2026-12-01', aspect: 'square', tags: [] };
+  const msgs = validateReel({ tags: [], clips: [
+    { ...base, slug: 'a', items: [] },
+    { ...base, slug: 'b', items: [{}] },
+    { ...base, slug: 'c', items: [{ video: 'c', image: 'c' }] },
+    { ...base, slug: 'd', items: [{ image: 'd', full: 'd.mp4' }] },
+  ] });
+  assert.deepEqual(msgs, [
+    'clip a: items must be a non-empty list',
+    'clip b: item 1 needs a video or an image key',
+    'clip c: item 1 has both a video and an image',
+    'clip d: item 1: full is only for videos',
+  ]);
 });

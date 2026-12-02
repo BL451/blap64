@@ -1885,7 +1885,8 @@ html.page-locked body {
     cursor: pointer;
 }
 
-.reel-tile video {
+.reel-tile video,
+.reel-tile img {
     display: block;
     width: 100%;
     height: 100%;
@@ -2062,6 +2063,57 @@ html.page-locked body {
     opacity: 0;
 }
 
+.rv-shot {
+    position: absolute;
+    top: 50%;
+    z-index: 3;
+    transform: translateY(-50%);
+}
+
+.rv-shot-prev {
+    left: 10px;
+}
+
+.rv-shot-next {
+    right: 10px;
+}
+
+.rv-dots {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: none;
+}
+
+.rv-dots i {
+    width: 6px;
+    height: 6px;
+    background: rgba(255, 255, 255, 0.45);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.rv-dots i.on {
+    background: var(--c-accent);
+}
+
+.reel-count {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    padding: 2px 5px;
+    background: rgba(0, 0, 0, 0.6);
+    font-family: "BPdotsSquareVF";
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: #d6d6d6;
+    pointer-events: none;
+}
+
 .rv-full.on {
     opacity: 1;
 }
@@ -2167,6 +2219,15 @@ html.page-locked body {
 
 .reel-feed .rv-progress {
     z-index: 3;
+}
+
+.reel-feed .rv-shot {
+    display: none;
+}
+
+.reel-feed .rv-dots {
+    top: 14px;
+    bottom: auto;
 }
 
 .rf-info {
