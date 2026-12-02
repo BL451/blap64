@@ -79,7 +79,7 @@ export const workshopsView = () => {
     const resources = ['tube', 'patreon', 'discord'].map((id) => findLink(id)).filter(Boolean);
     return {
         intro: html`
-        <p class="ws-lead">I teach artists, students and technologists to build realtime systems with TouchDesigner, sensors, computer vision, networks and AI. Sessions are hands-on and playful, because moving your body through a system is the fastest way to understand it.</p>
+        <p class="ws-lead">I teach artists, technologists and the curious to build realtime systems with TouchDesigner, sensors, computer vision, networks and AI. Sessions are hands-on and playful, because moving your body through a system is the fastest way to understand it.</p>
         `,
         aside: html`
         <section class="ws-sec ws-side-sec">

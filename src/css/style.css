@@ -1240,6 +1240,7 @@ body.contact-active .contact-popup {
     position: fixed;
     inset: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: none;
 }
 
@@ -1304,7 +1305,7 @@ body.contact-active .contact-popup {
         min-height: 0;
         overflow-y: auto;
         scrollbar-width: none;
-        padding: 48px 8px 120px;
+        padding: 40px 8px 120px;
         margin: 0 -8px;
     }
 
@@ -1318,7 +1319,23 @@ body.contact-active .contact-popup {
     }
 
     .ws-aside .ws-sec:first-child {
+        margin-top: 28px;
+    }
+
+    .ws-page .ws-sec {
         margin-top: 36px;
+    }
+
+    .ws-page .ws-topics li {
+        padding: 14px 0;
+    }
+
+    .ws-page .ws-main > .ws-sec:first-child {
+        margin-top: 0;
+    }
+
+    .ws-page .ws-aside .ws-sec:first-child {
+        margin-top: 28px;
     }
 }
 
@@ -2362,6 +2379,7 @@ html.page-locked body {
     inset: 0;
     z-index: 9000;
     overflow-y: auto;
+    overscroll-behavior: contain;
     scrollbar-width: none;
     background: rgba(0, 0, 0, 0.88);
     padding: 48px 24px 64px;
@@ -2495,6 +2513,10 @@ html.page-locked body {
 
 .wd-gallery:has(+ .wc-rail) {
     margin-bottom: 10px;
+}
+
+.ps-strip {
+    margin-top: 0;
 }
 
 .wd-gallery::-webkit-scrollbar {

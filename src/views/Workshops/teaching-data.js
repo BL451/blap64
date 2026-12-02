@@ -295,11 +295,11 @@ export const talks = {
     ],
     formats: ['Artist talk', 'Panel', 'Guest lecture', 'Keynote', 'Facilitated conversation'],
     photos: [
-        { photo: 'talk-viewsfromthemachine', alt: 'Benjamin gestures while explaining a projected slide to two seated participants', caption: 'Views from the Machine, Remote Gallery' },
         { photo: 'talk-ctrlshift-1', alt: 'A packed audience faces a projected slide in a brick-walled gallery', caption: 'Perceiving Perception, CTRL+SHIFT' },
         { photo: 'talk-program-1', alt: 'Participants with laptops around long tables listen to a talk projected at the front of a bright studio', caption: 'PROGRAM09, New Stadium' },
         { photo: 'talk-program-2', alt: 'Benjamin stands among participants at laptops during a hands-on build session', caption: 'PROGRAM09, mentoring the build' },
         { photo: 'talk-ctrlshift-2', alt: 'Benjamin talks with a small group of attendees around a high table after the talk', caption: 'CTRL+SHIFT, after the talk' },
+        { photo: 'talk-viewsfromthemachine', alt: 'Benjamin gestures while explaining a projected slide to two seated participants', caption: 'Views from the Machine, Remote Gallery' },
     ],
     history: [
         { year: '2026', title: 'Artist Talk, MULTIfest 2026', role: 'Featured artist, with Emily Switzer', place: 'Noxte.app x Sky Fine Foods exhibit, STACKT, Toronto' },

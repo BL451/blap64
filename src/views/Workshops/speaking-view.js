@@ -1,6 +1,5 @@
 import { html, nothing } from "lit-html";
 import { talks } from "./teaching-data.js";
-import { openContactPopup } from "../elements/contact-button.js";
 import { talkPhotos } from "./talk-media.js";
 import "../elements/photo-strip.js";
 
@@ -26,7 +25,7 @@ export const speakingView = () => {
                         <p>Festivals, conferences, schools and galleries. Send the date, audience and format, and I'll reply within 48 hours.</p>
                     </div>
                     <div class="ws-acts">
-                        <button class="ws-btn" @click=${() => openContactPopup()}>INVITE ME TO SPEAK</button>
+                        <a class="ws-btn" href="mailto:${EMAIL}?subject=${encodeURIComponent('Speaking invitation')}">INVITE ME TO SPEAK</a>
                         <a class="ws-mail" href="mailto:${EMAIL}?subject=${encodeURIComponent('Speaking invitation')}">${EMAIL}</a>
                     </div>
                 </div>
