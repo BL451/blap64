@@ -1,3 +1,4 @@
+import hashlib
 import json
 import re
 import shutil
@@ -68,6 +69,7 @@ def aspect_of(width, height):
 
 
 SDR_PARAMS = "setparams=color_primaries=bt709:color_trc=bt709:colorspace=bt709"
+FULL_RATE = ("-maxrate", "8M", "-bufsize", "16M", "-g", "60", "-keyint_min", "30")
 FULL_SCALE = "scale='if(gt(iw,ih),-2,min(1080,trunc(iw/2)*2))':'if(gt(iw,ih),min(1080,trunc(ih/2)*2),-2)'"
 
 
@@ -134,7 +136,7 @@ def process_image(src, key):
         full = im.copy()
         full.thumbnail((IMAGE_MAX, IMAGE_MAX), Image.LANCZOS)
         full.save(image, quality=85)
-    return aspect, image.stat().st_size
+    return aspect, image.stat().st_size, None
 
 
 def process_video(src, key):
@@ -144,7 +146,6 @@ def process_video(src, key):
         aspect = aspect_of(width, height)
         preview = PREVIEWS / f"{key}.mp4"
         poster = POSTERS / f"{key}.webp"
-        full = FULL / f"{key}.mp4"
 
         run("-i", str(source), "-t", "5", "-an", "-vf", f"{preview_scale(aspect)},fps=24,{SDR_PARAMS}",
             "-c:v", "libx264", "-preset", "slow", "-crf", "30", "-pix_fmt", "yuv420p", *SDR_TAGS, "-movflags", "+faststart", str(preview))
@@ -153,10 +154,19 @@ def process_video(src, key):
         run("-ss", "0.5", "-i", str(preview), "-frames:v", "1", str(frame))
         Image.open(frame).convert("RGB").save(poster, quality=80)
 
-        run("-i", str(source), "-vf", f"{FULL_SCALE},{SDR_PARAMS}", "-c:v", "libx264", "-preset", "slow", "-crf", "23",
-            "-pix_fmt", "yuv420p", *SDR_TAGS, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(full))
+        full = encode_full(source, key, tmp)
 
-    return aspect, preview.stat().st_size
+    return aspect, preview.stat().st_size, full
+
+
+def encode_full(source, key, tmp):
+    out = Path(tmp) / "full.mp4"
+    run("-i", str(source), "-vf", f"{FULL_SCALE},{SDR_PARAMS}", "-c:v", "libx264", "-preset", "slow", "-crf", "23",
+        *FULL_RATE, "-pix_fmt", "yuv420p", *SDR_TAGS, "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out))
+    digest = hashlib.sha256(out.read_bytes()).hexdigest()[:8]
+    name = f"{key}-{digest}.mp4"
+    shutil.move(str(out), FULL / name)
+    return name
 
 
 def media_files(folder):
@@ -199,7 +209,7 @@ def main():
         try:
             for src, key in zip(files, keys):
                 still = src.suffix.lower() in IMAGE_EXT
-                item_aspect, size = process_image(src, key) if still else process_video(src, key)
+                item_aspect, size, full = process_image(src, key) if still else process_video(src, key)
                 aspect = aspect or item_aspect
                 name = identifier(key, used)
                 imports.append(f"import {name}Poster from 'url:../../assets/reel/posters/{key}.webp';")
@@ -211,7 +221,7 @@ def main():
                 else:
                     imports.append(f"import {name}Preview from 'url:../../assets/reel/previews/{key}.mp4';")
                     entries.append(f"    '{key}': {{ preview: {name}Preview, poster: {name}Poster }},")
-                    items.append(f"{{ video: '{key}', full: '{key}.mp4' }}")
+                    items.append(f"{{ video: '{key}', full: '{full}' }}")
                     print(f"{key}: {item_aspect}, preview {size // 1024} KB" + ("  (over 500 KB)" if size > 500 * 1024 else ""))
         except subprocess.CalledProcessError as err:
             print(f"failed {source.name}: {Path(err.cmd[0]).name} exited with {err.returncode}; left in import/")

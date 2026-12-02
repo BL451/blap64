@@ -348,7 +348,6 @@ export class SignalWall extends LitElement {
         frame.dataset.swapped = '1';
         clearTimeout(this.fullTimer);
         const preview = frame.querySelector('.rv-preview');
-        if (preview && preview.currentTime) full.currentTime = preview.currentTime;
         const finish = () => {
             if (!full.isConnected) return;
             if (preview) {
