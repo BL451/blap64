@@ -3112,7 +3112,7 @@ works-tree {
 
 .wt-m .wt-lenses {
     gap: 6px;
-    justify-content: flex-start;
+    justify-content: center;
 }
 
 .wt-m .wt-lens {
