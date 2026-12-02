@@ -1,4 +1,4 @@
-export const MAX_SPIN = 0.005;
+export const MAX_SPIN = 0.007;
 
 const wrap = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 
