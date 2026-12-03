@@ -27,6 +27,6 @@
         "@parcel/transformer-glsl": "^2.15.4",
         "@parcel/transformer-jsonld": "^2.15.4",
         "@parcel/transformer-webmanifest": "^2.13.3",
-        "playwright": "^1.49.1"
+        "playwright": "1.49.1"
     }
 }

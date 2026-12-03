@@ -23,15 +23,25 @@ src/
 ├── router/               # Custom hash-based routing system
 ├── views/                # Page components with p5.js sketches
 │   ├── Home/            # Interactive landing page
-│   ├── CodeArt/         # Interactive media showcase  
+│   ├── CodeArt/         # Interactive hub (WORKS / TOUCHDESIGNER REEL)
 │   ├── Photo/           # Photography collections (4 collections)
-│   ├── Works/           # Interactive works lineage tree
-│   ├── About/           # Biography and CV
-│   └── elements/        # Reusable UI components
-└── assets/              # Optimized media assets
-    ├── fonts/           # Variable fonts
+│   ├── Works/           # Interactive works lineage tree and project cards
+│   ├── TDReel/          # TouchDesigner Reel (signal wall, viewer, feed)
+│   ├── Workshops/       # Workshops and Speaking pages, workshop detail
+│   ├── About/           # Biography, artist CV (cv-data.js) and technical resume
+│   └── elements/        # Reusable UI components (gallery-rail, photo-strip, …)
+├── media-host.js         # media.blap64.com base URL and hosted() helper
+└── assets/              # Optimized media assets (photos, thumbnails, previews)
+    ├── fonts/           # Variable fonts (BPdotsSquareVF, ZxGamut)
     ├── photos/          # Photo collections with import workflow
-    └── interactive/     # Installation documentation
+    ├── interactive/     # Works photos and thumbnails (videos are hosted)
+    ├── reel/            # Reel previews, posters, stills, optimize_reel.py
+    ├── workshops/       # Workshop photos
+    └── talks/           # Speaking photos
+scripts/                  # media-manifest/sync/check, cv-pdf.mjs
+media/                    # Upload staging for media.blap64.com (gitignored except manifest.json)
+tests/                    # Node tests (npm test)
+content-inbox/            # Drop zone for new content and notes (gitignored)
 ```
 
 ### Key Technical Patterns
@@ -150,8 +160,18 @@ When creating navigation elements, match existing patterns:
 
 ### Development Commands
 ```bash
-npm run dev        # Start development server (port 4321)
-npm run deploy     # Build and deploy to GitHub Pages
+npm run dev            # Start development server (port 4321)
+npm test               # Node tests (data validation, layout maths, CV, media manifest)
+npm run cv:pdf         # Preview the artist CV PDF in dist/cv/ (deploys generate it automatically)
+npm run media:sync     # Rebuild media/manifest.json (refuses non-SDR video) and upload media/ to R2
+npm run media:check    # HEAD-check every hosted file on media.blap64.com
+npm run deploy         # Build (incl. the dated CV PDF) and deploy to GitHub Pages
+```
+Stop the dev server before `npm run deploy`: both write to `dist/`, and the build starts by deleting it. If the dev server shows odd or stale pages, stop it, delete `.parcel-cache` and start it again. Playwright is pinned to exactly 1.49.1 so it matches the Chromium already installed for it (used for the CV PDF and for browser checks)
+
+### Adding TouchDesigner Reel content
+```bash
+python3 src/assets/reel/optimize_reel.py   # videos and stills from src/assets/reel/import/
 ```
 
 ### Asset Optimization Workflow
@@ -163,6 +183,10 @@ python3 optimize_photos.py  # Process new images from import folders
 ### Key Files to Watch
 - `/src/views/Photo/photo-collections.js` - Photo collection definitions
 - `/src/views/Works/works-data.js` - Works tree data
+- `/src/views/About/cv-data.js` - Artist CV (site page and generated PDF)
+- `/src/views/Workshops/teaching-data.js` - Workshops, past sessions, talks and speaking photos
+- `/src/views/TDReel/reel-data.js` / `reel-media.js` - Reel cards and their media keys
+- `/src/media-host.js` - Hosted media base URL
 - `/src/utils.js` - Core utilities and UI components  
 - `/src/router/Router.js` - Navigation and routing logic
 
