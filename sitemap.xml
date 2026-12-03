@@ -20,21 +20,27 @@
     </url>
     <url>
         <loc>https://blap64.com/interactive</loc>
-        <lastmod>2026-03-20</lastmod>
+        <lastmod>2026-11-25</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://blap64.com/interactive/live</loc>
-        <lastmod>2026-03-20</lastmod>
+        <loc>https://blap64.com/interactive/works</loc>
+        <lastmod>2026-11-25</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
     </url>
     <url>
-        <loc>https://blap64.com/interactive/web</loc>
-        <lastmod>2026-03-20</lastmod>
+        <loc>https://blap64.com/workshops</loc>
+        <lastmod>2026-11-27</lastmod>
         <changefreq>monthly</changefreq>
         <priority>0.8</priority>
+    </url>
+    <url>
+        <loc>https://blap64.com/workshops/speaking</loc>
+        <lastmod>2026-11-27</lastmod>
+        <changefreq>monthly</changefreq>
+        <priority>0.6</priority>
     </url>
     <url>
         <loc>https://blap64.com/photo</loc>
