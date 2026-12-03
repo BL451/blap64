@@ -86,10 +86,10 @@ Scale (desktop / mobile, in px):
 | Label / chip / meta | 12–13 / 11–12 | BPdots 600–700, `letter-spacing: .06–.08em` | Never below 11 px |
 | Lead paragraph | 17–19 / 15–16 | ZxGamut 400 | `--c-text-strong`, max ~760 px wide |
 | Body | 15–16 / 14–15 | ZxGamut 400, line-height 1.45–1.55 | |
-| Small body | 13–14 | ZxGamut | Captions and "taught at" lines only |
+| Small body | 13–14 | ZxGamut | Captions and past-session lines only |
 
 Rules:
-- Prefer `px` for new HTML views. The older About page uses `vmin`, which gets too small on wide, short windows, so don't copy it.
+- Use `px` for type and spacing in HTML views, never `vmin`/`vw`, which shrink on wide, short windows and phones. The About page was converted in Dec 2026 (scoped `.about-container` sizes: name 36/26, section heading 24/19, body 16/14 at line-height 1.5); the global `h1`/`h2`/`h3` and `.main-paragraph` rules still use `vmin`, so always set explicit sizes (see §12).
 - Labels go in BPdots caps. Anything someone reads as a sentence goes in ZxGamut.
 - Counters use BPdots 600 at 16 px, e.g. `2 / 13`.
 - **BPdots doesn't centre in a box on its own.** Its caps sit high in the line box, and `letter-spacing` adds a gap after the last letter, so equal padding leaves the text high and a little left. Wherever BPdots must look centred in a bordered or filled box (buttons, toggles, marks), add more top padding than bottom, and when there is letter spacing, more left than right:
@@ -228,7 +228,7 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
 - **Images:** WebP, optimised by the scripts in `src/assets/**` (see CLAUDE.md). Thumbnails are square crops. Use `loading="lazy"` in HTML.
 - **Video:**
   - Silent, muted, `playsinline` previews may autoplay on every device.
-  - Sound only after a user tap, inside a viewer. If the browser refuses unmuted play, fall back to muted playback with a **TAP FOR SOUND** button.
+  - Sound only after a user tap, inside a viewer, with a visible SOUND ON / SOUND OFF toggle (`.rv-mute`) whose choice carries across clips. If the browser refuses unmuted play, play muted and show SOUND OFF. On iOS, reuse one `<video>` element for sound-bearing playback: Safari unlocks sound per element, so a fresh element per clip gets refused.
   - Works gallery videos autoplay only on desktop (`isDesktopOnly()`). Mobile shows thumbnails and plays in the lightbox with controls.
   - Gallery strips keep each item's own aspect ratio at a fixed row height (`object-fit: contain`, width auto). Give videos a `poster` so they have the right shape before they load. A vertical wheel over a horizontal strip scrolls it sideways until it reaches an end. A strip that doesn't fill its width is centred (auto margins on the first and last item, which never clip when it overflows).
   - Only videos in view play: use an IntersectionObserver or a capped selection (the reel caps at 10 desktop, 4 mobile).
@@ -283,7 +283,7 @@ The global stylesheet styles some elements broadly. Inside new components, reset
 ## 14. Known inconsistencies (fix as you touch them)
 
 - **Many hard-coded colours predate the tokens** (`#9aa0a6`, `#8f959b`, `#a5abb1` and `#7d838a` are all "dim text"). Move them to `--c-text-dim` when editing nearby code.
-- **About page type** uses `vmin` sizes; new pages use `px`.
+- **Global `vmin` type** remains on the breadcrumb (`.breadcrumb-nav`), the corner buttons (`.links-button`, `.contact-button`), the contact popup, and the unscoped `h1`/`h2`/`h3`/`.main-paragraph` defaults, so these shrink on wide, short windows. Convert them to `px` when you next touch them.
 - **Contact popup** has its own colour family (orange) and a softer card style; it is intentionally distinct but predates the frame primitive.
 - **Workshop topic colours** (`teaching-data.js`) and **Works pillar colours** (`works-data.js`) are separate palettes with different greens. Keep them separate unless the categories merge.
 - **Bracket colour transitions** on nodes snap rather than fade, because the custom property isn't registered with `@property`.

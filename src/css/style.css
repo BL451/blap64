@@ -309,13 +309,13 @@ h3 {
 }
 
 .cv-section {
-    margin-bottom: 2vmin;
+    margin-bottom: 20px;
 }
 
 .cv-toggle {
     display: flex;
     gap: 12px;
-    margin-bottom: 2vmin;
+    margin-bottom: 20px;
 }
 
 .cv-toggle-button {
@@ -380,7 +380,7 @@ h3 {
 a.cv-download {
     display: inline-block;
     width: auto;
-    margin: 1vmin 0 0.5vmin 0;
+    margin: 10px 0 4px 0;
     font-size: 14px;
     font-weight: 600;
     text-align: left;
@@ -415,7 +415,7 @@ a.cv-download[target="_blank"]:hover .cv-icon {
     grid-template-columns: minmax(9em, 13em) 1fr;
     column-gap: 1.5em;
     row-gap: 0.9em;
-    margin-top: 1.5vmin;
+    margin-top: 14px;
 }
 
 .cv-grid--years {
@@ -481,8 +481,8 @@ a.cv-download[target="_blank"]:hover .cv-icon {
 }
 
 .cv-entry {
-    margin-top: 1.5vmin;
-    margin-bottom: 3vmin;
+    margin-top: 14px;
+    margin-bottom: 26px;
 }
 
 .cv-role {
@@ -1197,7 +1197,7 @@ body.contact-active .contact-popup {
 
 .about-egg {
     display: block;
-    margin: 2vmin 0 0;
+    margin: 18px 0 0;
     padding: 4px 0;
     background: none;
     border: none;
@@ -1223,14 +1223,62 @@ body.contact-active .contact-popup {
     margin: 1.5em 0 0.5em;
 }
 
+.about-container h1 {
+    font-size: 36px;
+}
+
+.about-container h3.about-header {
+    margin: 4px 0 0;
+    font-size: 15px;
+}
+
+.about-container h2 {
+    margin: 16px 0 6px;
+    padding: 8px 0;
+    font-size: 24px;
+}
+
+.about-container h3 {
+    margin: 4px 0;
+    font-size: 18px;
+}
+
+.about-container .main-paragraph {
+    margin: 6px 0 0;
+    font-size: 16px;
+    line-height: 1.5;
+}
+
 .about-egg-note .main-paragraph {
     color: inherit;
-    font-size: 1.6vmin;
+    font-size: 14px;
 }
 
 @media (max-width: 768px) {
+    .about-container h1 {
+        font-size: 26px;
+    }
+
+    .about-container h3.about-header {
+        font-size: 13px;
+    }
+
+    .about-container h2 {
+        margin: 12px 0 4px;
+        font-size: 19px;
+    }
+
+    .about-container h3 {
+        font-size: 16px;
+    }
+
+    .about-container .main-paragraph {
+        margin: 10px 0 0;
+        font-size: 14px;
+    }
+
     .about-egg-note .main-paragraph {
-        font-size: 10px;
+        font-size: 13px;
     }
 }
 
