@@ -1,7 +1,7 @@
-import { readFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, mkdirSync, copyFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { cvContact, cvSections, parseRich, absoluteHref } from '../src/views/About/cv-data.js';
+import { cvContact, cvSections, parseRich, absoluteHref, cvMonth, cvFileName } from '../src/views/About/cv-data.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const DEFAULT_OUT = 'dist/cv/benjamin-lappalainen-artist-cv.pdf';
@@ -17,7 +17,7 @@ export function richHtml(text) {
 
 const font = (file, type) => `data:${type};base64,${readFileSync(resolve(ROOT, 'src/assets/fonts', file)).toString('base64')}`;
 
-export function cvHtml() {
+export function cvHtml(month = cvMonth()) {
     const body = cvSections.map((s) => {
         const rows = s.roles
             ? s.roles.map((r) => `<p class="entry">${esc(r.years)} - ${esc(r.role)}, ${richHtml(r.org)}</p>${r.bullets.map((b) => `<p class="note">${richHtml(b)}</p>`).join('')}`).join('')
@@ -25,7 +25,7 @@ export function cvHtml() {
         return `<section><h2>${esc(s.title)}</h2>${rows}</section>`;
     }).join('');
     const contact = cvContact.map((c) => (c.href ? `<a href="${esc(c.href)}">${esc(c.text)}</a>` : esc(c.text))).join('');
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Benjamin Lappalainen - Artist CV</title><style>
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Benjamin Lappalainen - Artist CV (${month})</title><style>
 @font-face { font-family: "BPdots"; src: url(${font('BPdotsSquareVF.ttf', 'font/ttf')}) format("truetype"); font-weight: 0 1000; }
 @font-face { font-family: "ZxGamut"; src: url(${font('ZxGamut-Variable.woff2', 'font/woff2')}) format("woff2"); font-weight: 100 900; }
 @page { size: Letter; margin: 40pt 42.52pt 36pt 42.52pt; }
@@ -44,23 +44,25 @@ p { margin: 0 0 1pt; break-inside: avoid; }
 </style></head><body><h1>Benjamin Lappalainen</h1><p class="contact">${contact}</p>${body}</body></html>`;
 }
 
-export async function renderCv(out = DEFAULT_OUT) {
+export async function renderCv(out = DEFAULT_OUT, month = process.env.CV_MONTH || cvMonth()) {
     const { chromium } = await import('playwright');
     const target = resolve(ROOT, out);
     mkdirSync(dirname(target), { recursive: true });
     const browser = await chromium.launch();
     try {
         const page = await browser.newPage();
-        await page.setContent(cvHtml(), { waitUntil: 'load' });
+        await page.setContent(cvHtml(month), { waitUntil: 'load' });
         await page.evaluate(() => document.fonts.ready);
         await page.pdf({ path: target, preferCSSPageSize: true, printBackground: true });
     } finally {
         await browser.close();
     }
-    return target;
+    const dated = resolve(dirname(target), cvFileName(month));
+    copyFileSync(target, dated);
+    return [target, dated];
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-    const target = await renderCv(process.argv[2] || DEFAULT_OUT);
-    console.log(`wrote ${target}`);
+    const written = await renderCv(process.argv[2] || DEFAULT_OUT);
+    for (const f of written) console.log(`wrote ${f}`);
 }

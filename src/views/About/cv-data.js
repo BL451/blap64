@@ -1,5 +1,13 @@
 export const SITE = 'https://blap64.com/';
 
+export function cvMonth(date = new Date()) {
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+}
+
+export function cvFileName(month) {
+    return `Benjamin Lappalainen Artist CV - ${month}.pdf`;
+}
+
 export const cvContact = [
     { text: 'null@blap64.com', href: 'mailto:null@blap64.com' },
     { text: 'blap64.com', href: SITE },

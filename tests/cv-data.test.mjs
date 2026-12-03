@@ -52,3 +52,9 @@ test('the printable CV includes every section and absolute links', async () => {
   assert.ok(html.includes('href="https://blap64.com/publications/ecaade2020_393.pdf"'));
   assert.doesNotMatch(html, /href="#\//);
 });
+test('the dated CV file name ends with the year and month', async () => {
+  const { cvMonth, cvFileName } = await import('../src/views/About/cv-data.js');
+  assert.equal(cvMonth(new Date(2026, 11, 3)), '2026-12');
+  assert.equal(cvMonth(new Date(2027, 0, 1)), '2027-01');
+  assert.equal(cvFileName('2026-12'), 'Benjamin Lappalainen Artist CV - 2026-12.pdf');
+});

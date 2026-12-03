@@ -1,5 +1,5 @@
 import { html, svg, nothing } from "lit-html";
-import { cvSections, parseRich, yearClasses, spanParts } from "./cv-data.js";
+import { cvSections, parseRich, yearClasses, spanParts, cvMonth, cvFileName } from "./cv-data.js";
 import profileImage from 'url:../../assets/about/2026-04-27_BL.webp';
 import technicalResumePdf from 'url:../../../public/cv/Benjamin Lappalainen Technical Resume - 2026-10.pdf';
 
@@ -23,6 +23,8 @@ const cvToggle = (showResume) => html`
         <button class="cv-toggle-button ${showResume ? 'active' : ''}" @click=${() => window.appRouter.navigate('/about/resume', { instant: true })}>TECHNICAL RESUME</button>
     </div>
 `;
+
+const artistCvFile = cvFileName(process.env.CV_MONTH || cvMonth());
 
 const rich = (text) => parseRich(text).map((p) => {
     if (p.type === 'text') return p.text;
@@ -65,7 +67,7 @@ const cvSection = (section) => {
 };
 
 const artistCv = () => html`
-            <a class="cv-download" href="/cv/benjamin-lappalainen-artist-cv.pdf" download="Benjamin Lappalainen Artist CV.pdf">${downArrow}DOWNLOAD PDF</a>
+            <a class="cv-download" href="${encodeURI(`/cv/${artistCvFile}`)}" download="${artistCvFile}">${downArrow}DOWNLOAD PDF</a>
             ${cvSections.map(cvSection)}
 `;
 
