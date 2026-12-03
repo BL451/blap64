@@ -1,7 +1,6 @@
-import { html, svg } from "lit-html";
+import { html, svg, nothing } from "lit-html";
+import { cvSections, parseRich, yearClasses, spanParts } from "./cv-data.js";
 import profileImage from 'url:../../assets/about/2026-04-27_BL.webp';
-import ecaadePdf from 'url:../../../public/publications/ecaade2020_393.pdf';
-import artistCvPdf from 'url:../../../public/cv/Benjamin Lappalainen Artist CV - 2026-10.pdf';
 import technicalResumePdf from 'url:../../../public/cv/Benjamin Lappalainen Technical Resume - 2026-10.pdf';
 
 const dotIcon = (rows) => html`<svg class="cv-icon" viewBox="0 0 5 5" aria-hidden="true">${rows.flatMap((row, y) => [...row].map((cell, x) => cell === '#' ? svg`<rect x="${x + 0.1}" y="${y + 0.1}" width="0.8" height="0.8" />` : null))}</svg>`;
@@ -25,138 +24,49 @@ const cvToggle = (showResume) => html`
     </div>
 `;
 
+const rich = (text) => parseRich(text).map((p) => {
+    if (p.type === 'text') return p.text;
+    if (p.type === 'em') return html`<em>${p.text}</em>`;
+    const label = p.em ? html`<em>${p.text}</em>` : p.text;
+    return p.href.startsWith('#/') ? html`<a href="${p.href}">${label}</a>` : ext(p.href, label);
+});
+
+const yearCell = (year, cls) => {
+    const span = spanParts(year);
+    if (!span) return html`<dt class="${cls || nothing}">${year}</dt>`;
+    const label = `${year.split('-')[0]} to ${span[0] === 'NOW' ? 'present' : span[0]}`;
+    return html`<dt class="cv-span" aria-label="${label}"><span>${span[0]}</span><span>${span[1]}</span></dt>`;
+};
+
+const cvSection = (section) => {
+    if (section.roles) {
+        return html`
+            <div class="cv-section">
+                <h2>${section.title}</h2>
+                ${section.roles.map((r) => html`
+                    <div class="main-paragraph cv-entry">
+                        <div class="cv-role">${r.role}</div>
+                        <div class="cv-meta">${rich(r.org)} · ${r.years}</div>
+                        <ul class="cv-bullets">${r.bullets.map((b) => html`<li>${rich(b)}</li>`)}</ul>
+                    </div>
+                `)}
+            </div>
+        `;
+    }
+    const classes = yearClasses(section.entries);
+    return html`
+        <div class="cv-section">
+            <h2>${section.title}</h2>
+            <dl class="main-paragraph cv-grid cv-grid--years">
+                ${section.entries.map((e, i) => html`${yearCell(e.year, classes[i])}<dd>${rich(e.text)}${e.note ? html`<span class="cv-note">${rich(e.note)}</span>` : nothing}</dd>`)}
+            </dl>
+        </div>
+    `;
+};
+
 const artistCv = () => html`
-            <a class="cv-download" href="${artistCvPdf}" download="Benjamin Lappalainen Artist CV - 2026-10.pdf">${downArrow}DOWNLOAD PDF</a>
-
-            <div class="cv-section">
-                <h2>Selected New Media Exhibitions & Performances</h2>
-                <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt class="cv-year-start">2026</dt><dd><a href="#/interactive/works/oscmoto-v2"><em>OSCMOTO V2</em></a>, Cool New Instruments Night #11, Tranzac Club (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd><em>SWANS</em>, MULTIfest 2026, Noxte.app x Sky Fine Foods, STACKT (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd><a href="#/interactive/works/rgboids"><em>RGBoids</em></a>, ${ext("https://www.interaccess.org/exhibitions/flashdrive-fundraiser-2026", "flashDRIVE Digital Arts Fundraiser Exhibition")}, InterAccess (Toronto, Canada)<span class="cv-note">Curated by Miriam Arbus</span></dd>
-                    <dt class="cv-year-cont">2026</dt><dd><em>ATTN_0</em>, Open HDMI x Long Winter x Geary Art Crawl, Geary Factory Lofts (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd><a href="#/interactive/works/oscmoto-v1"><em>OSCMOTO</em></a>, Cool New Instruments Night #7, Tranzac Club (Toronto, Canada)</dd>
-                    <dt class="cv-year-start">2025</dt><dd><em>IA Flow Fields</em>, ${ext("https://www.interaccess.org/exhibitions/flashdrive-digital-arts-fundraiser-exhibition", "flashDRIVE Digital Arts Fundraiser Exhibition")}, InterAccess (Toronto, Canada)<span class="cv-note">Curated by Miriam Arbus</span></dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/sketching-flock"><em>Sketching Flock</em></a>, Farewell to The Bridge, UKAI Projects, The Bridge (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd><em>Zen Flock</em>, LW13.5 x Open HDMI, Long Winter x InterAccess, St. Anne's Parish Hall (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/sketching-flock"><em>Sketching Flock</em></a>, "Goodbye Dupont" Open HDMI, InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/blind-spots"><em>Blind Spots</em></a>, Aberrant AI Open Studio, UKAI Projects, The Bridge (Toronto, Canada)<span class="cv-note">Collaboration with ${ext("https://www.ryankelln.com/", "Ryan Kelln")}</span></dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/interactive/works/the-reader"><em>The Reader</em></a>, Aberrant AI Open Studio, UKAI Projects, The Bridge (Toronto, Canada)</dd>
-                    <dt class="cv-year-start">2024</dt><dd><a href="#/interactive/works/long-winter-13-1">Live VJ Set</a>, LW13.1, Long Winter, Allan Gardens Children's Conservatory (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2024</dt><dd><a href="#/interactive/works/game-set-match"><em>Game, Set, Match</em></a>, ${ext("https://www.interaccess.org/news/ia-gateway-2024-selected-artists", "IA Gateway 2024")}, InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2024</dt><dd><a href="#/interactive/works/bird-conductor"><em>Bird Conductor</em></a>, LW12.3, Long Winter, The Bridge (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2024</dt><dd><a href="#/interactive/works/live-coding">Open HDMI: Spring 2024</a>, InterAccess (Toronto, Canada)</dd>
-                    <dt>2023</dt><dd><a href="#/interactive/works/surveil-yourself"><em>Surveil Yourself</em></a>, P2P 2023 InterAccess Member Showcase, InterAccess (Toronto, Canada)<span class="cv-note">Collaboration with ${ext("https://circle-4.net/", "Asucena Di Giovanni")}</span></dd>
-                </dl>
-            </div>
-
-            <div class="cv-section">
-                <h2>Teaching & Lectures</h2>
-                <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt class="cv-year-start">2026</dt><dd><a href="#/workshops/sensor-to-screen">"Sensor to Screen" TouchDesigner and OSC workshop</a>, independent, Andrew Sun's Discord server (online)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/td101">"TouchDesigner 101"</a>, "Reactive Space", <a href="#/workshops/internet-canvas">"Internet Canvas"</a>, and "Synthetic Worlds" workshops, ${ext("https://softlaunch.net/", "soft_launch")} (Program Lead), New Stadium and InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>"Cultural Fermentation & Other Messy Practices of Illegibility" workshop, OCAD University, Onsite Gallery (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/speaking">"Perceiving Perception" talk</a>, CTRL+SHIFT Vol. 11 Canvas & Code, FITC, Canvas & Code Gallery (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/views-from-the-machine">"Views from the Machine" computer perception workshop</a>, UKAI Projects, Remote Gallery (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/speaking">"Wayfinding: Art" panelist</a> with ${ext("https://sundogg.substack.com/", "Michelle Jia")}, moderated by ${ext("https://www.sholis.com/", "Brian Sholis")}, 1RG (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd><a href="#/workshops/speaking">"The Art of Building Tiny Infrastructures" presentation and facilitated conversation</a>, UKAI Projects (online)</dd>
-                    <dt class="cv-year-start">2025</dt><dd><a href="#/workshops/digital-bridges">"Digital Bridges" new media workshop</a>, UKAI Projects, InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/we-have-ai-at-home">"We Have AI At Home" workshop</a>, UKAI Projects, Cultural Technologies Lab, InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/digital-bridges">"Digital Bridges" new media workshop</a>, UKAI Projects, Cultural Technologies Lab, Accton Arts Foundation, Art Site of Railway Warehouse (Hsinchu, Taiwan)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/speaking">"PROGRAM09: MediaPipe" talk, demo and mentoring session</a>, ${ext("https://www.youtube.com/@programislive", "PROGRAM")}, New Stadium (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd>1:1 Code Art Mentorship program (online)</dd>
-                    <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/we-have-ai-at-home">"We Have AI At Home" workshop</a>, UKAI Projects, The Bridge (Toronto, Canada)</dd>
-                    <dt>2017</dt><dd>${ext("https://outreach.engineering.utoronto.ca/files/2016/12/DEEP-Leadership-Camp-2017-Instructor-Job-Description.pdf", "Da Vinci Engineering Enrichment Program Camp Instructor")}, University of Toronto (Minden, Canada)</dd>
-                    <dt class="cv-span" aria-label="2014 to 2016"><span>2016</span><span>2014</span></dt><dd>Astrophotography workshops and lectures, Royal Astronomical Society of Canada (${ext("https://rascto.ca/content/recreational-astronomy-night-16", "Toronto")}, ${ext("https://rascto.ca/news/astrophoto-editing-lightroom-and-photoshop", "Richmond Hill")}, ${ext("https://www.youtube.com/watch?v=hzHWC9LJT8U", "The Blue Mountains")}, Canada)</dd>
-                </dl>
-            </div>
-
-            <div class="cv-section">
-                <h2>Organizing & Facilitation</h2>
-                <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt class="cv-year-start">2026</dt><dd>"Parallel Playground" artist research residency, UKAI Projects, World Creation Studio (Montreal, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>soft_launch Spring Intensives Student Showcase, Doors Open Toronto, InterAccess (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>"Digital Bridges" artist research residency, UKAI Projects, New Stadium (Toronto, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>"Goblin Market", UKAI Projects, Centre For Art Tapes (Halifax, Canada)</dd>
-                    <dt class="cv-year-cont">2026</dt><dd>"The Funeral", UKAI Projects, Unit 2 Community Space (Toronto, Canada)</dd>
-                    <dt>2025</dt><dd>"Goblin Market", UKAI Projects, Art Site of Railway Warehouse in Hsinchu, General Village (Hsinchu, Taiwan)</dd>
-                </dl>
-            </div>
-
-            <div class="cv-section">
-                <h2>Grants & Funding</h2>
-                <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt>2025</dt><dd>Multi and Inter Arts Projects, Ontario Arts Council - <a href="#/interactive/works/distributed-shapeshifters">"Distributed Shapeshifters"</a></dd>
-                </dl>
-            </div>
-
-            <div class="cv-section">
-                <h2>Work Experience</h2>
-                <div class="main-paragraph cv-entry">
-                    <div class="cv-role">Program Lead</div>
-                    <div class="cv-meta">${ext("https://softlaunch.net/", "soft_launch")} · 2025-Present</div>
-                    <ul class="cv-bullets">
-                        <li>Teaching creative technology skills through hands-on educational intensives</li>
-                    </ul>
-                </div>
-                <div class="main-paragraph cv-entry">
-                    <div class="cv-role">XR Development Lead</div>
-                    <div class="cv-meta">${ext("https://www.ukaiprojects.com/", "UKAI Projects")} · 2025-Present</div>
-                    <ul class="cv-bullets">
-                        <li>Cultural research, exhibitions, immersive installations, publishing, and workshops</li>
-                    </ul>
-                </div>
-                <div class="main-paragraph cv-entry">
-                    <div class="cv-role">AAASeed Software and Installation Development</div>
-                    <div class="cv-meta">${ext("https://www.artcast4d.eu/", "Artcast4D")} · 2024-2025</div>
-                    <ul class="cv-bullets">
-                        <li>Building installations for showcase in Europe and contributing to software development for ${ext("https://aaaseed.org/", "AAASeed")}, a realtime engine for 2D/3D graphics and interactive installations. Contributing to foundational architecture, core feature development, and UX design, progressing towards taking the software open source for use by artists, developers, and businesses.</li>
-                    </ul>
-                </div>
-                <div class="main-paragraph cv-entry">
-                    <div class="cv-role">Product Manager</div>
-                    <div class="cv-meta">${ext("https://us-shop.nanoleaf.me/", "Nanoleaf")} · 2020-2024</div>
-                    <ul class="cv-bullets">
-                        <li>Creator and lead developer of Nanoleaf Screen Mirror technology</li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="cv-section">
-                <h2>Residencies</h2>
-                <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt>2025</dt><dd>${ext("https://aafoundation.tw/", "Art Site of Railway Warehouse in Hsinchu")}, Accton Arts Foundation (Hsinchu, Taiwan)</dd>
-                    <dt>2024</dt><dd>Aberrant AI - AI through the lens of Horror, UKAI Projects (Toronto, Canada)</dd>
-                </dl>
-            </div>
-
-            <div class="cv-section">
-                <h2>Independent Projects</h2>
-                <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt>2026</dt><dd>"Peripherous" - open source machine perception toolkit</dd>
-                    <dt>2025</dt><dd>${ext("/newsletter/", "Code Art Corner educational newsletter")}</dd>
-                    <dt class="cv-span" aria-label="2023 to present"><span>NOW</span><span>2023</span></dt><dd>${ext("https://openprocessing.org/user/424615/?o=40&view=sketches", "Open Source Code Art Sketches")}</dd>
-                </dl>
-            </div>
-
-            <div class="cv-section">
-                <h2>Education & Training</h2>
-                <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt class="cv-year-start">2024</dt><dd>Mentored by digital artist, designer, and technologist Priam Givord</dd>
-                    <dt class="cv-year-cont">2024</dt><dd>${ext("https://www.aimetaphorsworkshop.com/", '"AI Metaphors" Workshop')}, University of Toronto, UKAI Projects, InterAccess</dd>
-                    <dt class="cv-year-cont">2024</dt><dd>${ext("https://ukaiprojects.com/pages/festival", '"Carnival of Shipwreck"')} Cultural Philosophy and New Media workshop series, UKAI Projects</dd>
-                    <dt class="cv-year-cont">2024</dt><dd>${ext("https://labs.hxouse.com/", '"Habitats"')} Unreal Engine 5 & Cultural Philosophy Workshop, HXOUSE LABS</dd>
-                    <dt class="cv-span" aria-label="2015 to 2020"><span>2020</span><span>2015</span></dt><dd>BASc., Engineering Science, University of Toronto</dd>
-                </dl>
-            </div>
-
-            <div class="cv-section">
-                <h2>Publications</h2>
-                <dl class="main-paragraph cv-grid cv-grid--years">
-                    <dt>2025</dt><dd>${ext("https://museum.eecs.yorku.ca/anielewicz", "Interview with Will Anielewicz")}, Zbigniew Stachniak and Mark Hayward, York University Computer Museum website</dd>
-                    <dt>2020</dt><dd>${ext(ecaadePdf, "eCAADe Conference Proceedings Volume 1")}, Education and research in Computer Aided Architectural Design in Europe</dd>
-                </dl>
-            </div>
+            <a class="cv-download" href="/cv/benjamin-lappalainen-artist-cv.pdf" download="Benjamin Lappalainen Artist CV.pdf">${downArrow}DOWNLOAD PDF</a>
+            ${cvSections.map(cvSection)}
 `;
 
 const technicalResume = () => html`

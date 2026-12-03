@@ -14,17 +14,19 @@
     "scripts": {
         "predev": "rm -rf .parcel-cache",
         "dev": "parcel index.html sketch-runner/index.html --port 4321",
-        "predeploy": "rm -rf dist && parcel build index.html sketch-runner/index.html --public-url https://blap64.com && cp CNAME ./dist && cp public/og-image.webp ./dist && cp robots.txt ./dist && cp sitemap.xml ./dist && cp src/assets/favicon/favicon.ico ./dist && cp src/assets/favicon/favicon-32x32.png ./dist && cp src/assets/favicon/favicon-16x16.png ./dist && cp -r links about interactive photo contact workshops dist/ && cp -r public/publications ./dist && if [ -d newsletter/output ]; then cp -r newsletter/output dist/newsletter; fi",
+        "predeploy": "rm -rf dist && parcel build index.html sketch-runner/index.html --public-url https://blap64.com && cp CNAME ./dist && cp public/og-image.webp ./dist && cp robots.txt ./dist && cp sitemap.xml ./dist && cp src/assets/favicon/favicon.ico ./dist && cp src/assets/favicon/favicon-32x32.png ./dist && cp src/assets/favicon/favicon-16x16.png ./dist && cp -r links about interactive photo contact workshops dist/ && cp -r public/publications ./dist && if [ -d newsletter/output ]; then cp -r newsletter/output dist/newsletter; fi && cp public/publications/ecaade2020_393.pdf dist/ecaade2020_393.3197c0f5.pdf && node scripts/cv-pdf.mjs",
         "deploy": "gh-pages -d dist",
         "test": "node --test \"tests/**/*.test.mjs\"",
         "media:manifest": "node scripts/media-manifest.mjs",
         "media:sync": "sh scripts/media-sync.sh",
-        "media:check": "node scripts/media-check.mjs"
+        "media:check": "node scripts/media-check.mjs",
+        "cv:pdf": "node scripts/cv-pdf.mjs"
     },
     "devDependencies": {
         "@parcel/packager-raw-url": "^2.13.3",
         "@parcel/transformer-glsl": "^2.15.4",
         "@parcel/transformer-jsonld": "^2.15.4",
-        "@parcel/transformer-webmanifest": "^2.13.3"
+        "@parcel/transformer-webmanifest": "^2.13.3",
+        "playwright": "^1.49.1"
     }
 }

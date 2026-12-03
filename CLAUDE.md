@@ -298,16 +298,15 @@ python3 optimize_photos.py  # Process new images from import folders
 - **Shader Creation**: Use `p.createShader(vertSource, fragSource)` directly with imported string content
 - **p5.js 2.0.3 Pattern**: No preload function - use async setup with direct imports for immediate access to shader strings
 
-### CV & Resume Sync Workflow
-- **Source of Truth**: Benjamin maintains the artist CV and technical resume in Pages documents. The About page HTML mirrors them; the Pages docs win on any conflict
-- **PDF Location**: `public/cv/Benjamin Lappalainen Artist CV - YYYY-MM.pdf` and `public/cv/Benjamin Lappalainen Technical Resume - YYYY-MM.pdf`, imported in `src/views/About/about.js` via `url:` (same pattern as `ecaadePdf`). Filenames are dated, so a new export means updating both the import path and the matching `download="..."` attribute (which gives the downloaded file a clean name without Parcel's hash), then deleting the old PDF
-- **Routes**: `#/about` shows the artist CV, `#/about/resume` shows the technical resume. The toggle buttons at the top of the CV column switch between them; the bio column is shared
-- **Sync Request**: When asked to "sync the CV" or "sync the resume", read the PDF, diff it against the corresponding HTML section in `about.js`, update only what changed, and show the diff before committing
-- **Intentional Omissions**: The resume's summary paragraph is left off the site on purpose (the bio sits beside it). Only the headline line is shown, in normal paragraph font, with the LinkedIn link next to the download link
+### CV & Resume Workflow
+- **Artist CV: the site is the source of truth.** All entries live in `src/views/About/cv-data.js` (`cvSections`: `{ title, entries: [{ year, text, note? }] }` or `{ title, roles: [{ years, role, org, bullets }] }`, plus `cvContact`). Text uses a tiny markup: `[label](href)` for links, `*text*` for titles, `[*title*](href)` for both; `#/…` routes become `https://blap64.com/#/…` in the PDF. Year spans are written `2014-2016` / `2023-Present`: the page stacks them latest first (NOW for present), the PDF prints them inline. Entries stay newest first (tests check this and that every internal link points at a real work, workshop or the speaking page)
+- **PDF**: `scripts/cv-pdf.mjs` renders the same data with Playwright (Chromium) into a US Letter PDF that matches the old Pages export: BPdots weight 1000 for the name (22 pt, caps) and headings (14 pt), ZxGamut weight 300 at 10 pt / 13.2 pt for entries (2 pt between), 8 pt contact line, #171717 text, small #F3B329 arrowheads before notes and work bullets, underlined clickable links, 15 mm side margins. Work titles are plain in the PDF (italic only on the site)
+- **Deploys**: `predeploy` runs `node scripts/cv-pdf.mjs`, writing `dist/cv/benjamin-lappalainen-artist-cv.pdf`; the About page's DOWNLOAD PDF links there (download name `Benjamin Lappalainen Artist CV.pdf`). `npm run cv:pdf` writes the same file locally for preview (the dev server serves it). Stop the dev server before `npm run predeploy`, since both use `dist/`
+- **Technical resume: Pages stays the source of truth.** PDF at `public/cv/Benjamin Lappalainen Technical Resume - YYYY-MM.pdf`, imported in `about.js` via `url:`; a new export means updating the import path and the matching `download="..."`, then deleting the old PDF. When asked to "sync the resume", read the PDF, diff it against the resume HTML in `about.js`, update only what changed, and show the diff before committing. The summary paragraph is left off on purpose (only the headline line shows, with the LinkedIn link beside the download link)
+- **Publications**: `public/publications/` is copied to `dist/publications/` on deploy, so papers have fixed URLs (`https://blap64.com/publications/ecaade2020_393.pdf`). The old hashed path `ecaade2020_393.3197c0f5.pdf` is also copied for links in older PDFs
 - **Do Not Read .pages Files**: Ask for a PDF export instead
-- **Website-Only Links**: The HTML version links entries to internal project pages (e.g., `#/interactive/live/...`) and external sites not present in the PDF. Preserve existing links during sync; propose links for new entries where a matching project page exists
-- **Privacy Check**: Before committing a new PDF, confirm it contains no phone number or home address
-- **Duplicate Check**: After syncing, verify each `<h2>` CV section heading appears only once
+- **Privacy Check**: no phone number or home address in the CV data or any committed PDF
+- **Website-Only Links**: link entries to their works, workshop or speaking pages wherever one exists
 
 ---
 
