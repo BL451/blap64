@@ -299,6 +299,7 @@ python3 optimize_photos.py  # Process new images from import folders
 - **p5.js 2.0.3 Pattern**: No preload function - use async setup with direct imports for immediate access to shader strings
 
 ### CV & Resume Workflow
+- **Routes**: `#/about` shows the artist CV, `#/about/resume` the technical resume, switched with the toggle buttons at the top of the CV column; the bio column is shared
 - **Artist CV: the site is the source of truth.** All entries live in `src/views/About/cv-data.js` (`cvSections`: `{ title, entries: [{ year, text, note? }] }` or `{ title, roles: [{ years, role, org, bullets }] }`, plus `cvContact`). Text uses a tiny markup: `[label](href)` for links, `*text*` for titles, `[*title*](href)` for both; `#/…` routes become `https://blap64.com/#/…` in the PDF. Year spans are written `2014-2016` / `2023-Present`: the page stacks them latest first (NOW for present), the PDF prints them inline. Entries stay newest first (tests check this and that every internal link points at a real work, workshop or the speaking page)
 - **PDF**: `scripts/cv-pdf.mjs` renders the same data with Playwright (Chromium) into a US Letter PDF that matches the old Pages export: BPdots weight 1000 for the name (22 pt, caps) and headings (14 pt), ZxGamut weight 300 at 10 pt / 13.2 pt for entries (2 pt between), 8 pt contact line, #171717 text, small #F3B329 arrowheads before notes and work bullets, underlined clickable links, 15 mm side margins. Work titles are plain in the PDF (italic only on the site)
 - **Deploys**: `predeploy` runs `node scripts/cv-pdf.mjs`, writing `dist/cv/benjamin-lappalainen-artist-cv.pdf`; the About page's DOWNLOAD PDF links there (download name `Benjamin Lappalainen Artist CV.pdf`). `npm run cv:pdf` writes the same file locally for preview (the dev server serves it). Stop the dev server before `npm run predeploy`, since both use `dist/`
@@ -307,6 +308,7 @@ python3 optimize_photos.py  # Process new images from import folders
 - **Do Not Read .pages Files**: Ask for a PDF export instead
 - **Privacy Check**: no phone number or home address in the CV data or any committed PDF
 - **Website-Only Links**: link entries to their works, workshop or speaking pages wherever one exists
+- **Duplicate Check**: after syncing the resume, verify each `<h2>` section heading appears only once
 
 ---
 
