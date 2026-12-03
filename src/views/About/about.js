@@ -67,7 +67,7 @@ const artistCv = () => html`
                     <dt class="cv-year-cont">2025</dt><dd>1:1 Code Art Mentorship program (online)</dd>
                     <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/we-have-ai-at-home">"We Have AI At Home" workshop</a>, UKAI Projects, The Bridge (Toronto, Canada)</dd>
                     <dt>2017</dt><dd>${ext("https://outreach.engineering.utoronto.ca/files/2016/12/DEEP-Leadership-Camp-2017-Instructor-Job-Description.pdf", "Da Vinci Engineering Enrichment Program Camp Instructor")}, University of Toronto (Minden, Canada)</dd>
-                    <dt>2014-2016</dt><dd>Astrophotography workshops and lectures, Royal Astronomical Society of Canada (${ext("https://rascto.ca/content/recreational-astronomy-night-16", "Toronto")}, ${ext("https://rascto.ca/news/astrophoto-editing-lightroom-and-photoshop", "Richmond Hill")}, ${ext("https://www.youtube.com/watch?v=hzHWC9LJT8U", "The Blue Mountains")}, Canada)</dd>
+                    <dt class="cv-span" aria-label="2014 to 2016"><span>2014</span><span>2016</span></dt><dd>Astrophotography workshops and lectures, Royal Astronomical Society of Canada (${ext("https://rascto.ca/content/recreational-astronomy-night-16", "Toronto")}, ${ext("https://rascto.ca/news/astrophoto-editing-lightroom-and-photoshop", "Richmond Hill")}, ${ext("https://www.youtube.com/watch?v=hzHWC9LJT8U", "The Blue Mountains")}, Canada)</dd>
                 </dl>
             </div>
 
@@ -135,7 +135,7 @@ const artistCv = () => html`
                 <dl class="main-paragraph cv-grid cv-grid--years">
                     <dt>2026</dt><dd>"Peripherous" - open source machine perception toolkit</dd>
                     <dt>2025</dt><dd>${ext("/newsletter/", "Code Art Corner educational newsletter")}</dd>
-                    <dt>2023-Present</dt><dd>${ext("https://openprocessing.org/user/424615/?o=40&view=sketches", "Open Source Code Art Sketches")}</dd>
+                    <dt class="cv-span" aria-label="2023 to present"><span>2023</span><span>NOW</span></dt><dd>${ext("https://openprocessing.org/user/424615/?o=40&view=sketches", "Open Source Code Art Sketches")}</dd>
                 </dl>
             </div>
 
@@ -146,7 +146,7 @@ const artistCv = () => html`
                     <dt class="cv-year-cont">2024</dt><dd>${ext("https://www.aimetaphorsworkshop.com/", '"AI Metaphors" Workshop')}, University of Toronto, UKAI Projects, InterAccess</dd>
                     <dt class="cv-year-cont">2024</dt><dd>${ext("https://ukaiprojects.com/pages/festival", '"Carnival of Shipwreck"')} Cultural Philosophy and New Media workshop series, UKAI Projects</dd>
                     <dt class="cv-year-cont">2024</dt><dd>${ext("https://labs.hxouse.com/", '"Habitats"')} Unreal Engine 5 & Cultural Philosophy Workshop, HXOUSE LABS</dd>
-                    <dt>2015-2020</dt><dd>BASc., Engineering Science, University of Toronto</dd>
+                    <dt class="cv-span" aria-label="2015 to 2020"><span>2015</span><span>2020</span></dt><dd>BASc., Engineering Science, University of Toronto</dd>
                 </dl>
             </div>
 
@@ -241,7 +241,7 @@ export default (props) => html`
                 <br>
                 Benjamin Lappalainen is a Toronto-based creative technologist, artist, and educator. Through interactive installations, live audiovisual performance, and kinetic sculpture, he interrogates and misuses technologies like computer vision and machine learning to expose their breaking points and expressive range. He has shown work and taught at venues and festivals including InterAccess, OCAD University, and Long Winter. His educational practice, spanning workshops, intensives, and one-on-one mentorship, bridges technical skill-building with experimental arts practice.
                 <br><br>
-                As XR Development Lead at UKAI Projects, a cultural research and development organization that imagines and produces “culture for what’s coming,”, Benjamin leads Digital Bridges, a peer-to-peer networking program for building collaborative artist systems, and has delivered machine perception workshops in Toronto and Hsinchu, Taiwan. He also co-leads soft_launch, a creative technology education collective, in partnership with InterAccess.
+                As XR Development Lead at UKAI Projects, a cultural research and development organization that imagines and produces “culture for what’s coming”, Benjamin leads Digital Bridges, a peer-to-peer networking program for building collaborative artist systems, and has delivered machine perception workshops in Toronto and Hsinchu, Taiwan. He also co-leads soft_launch, a creative technology education collective, in partnership with InterAccess.
                 <br><br>
                 Trained as an engineer (Bachelor of Applied Science, Engineering Science, University of Toronto), Benjamin focuses his current research on developing software and hardware for interactive media. Working across TouchDesigner, networked systems, and custom electronics, he builds accessible tools that support artist communities in realizing technically ambitious projects.
                 <br><br>

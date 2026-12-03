@@ -427,6 +427,22 @@ a.cv-download[target="_blank"]:hover .cv-icon {
 .cv-grid--years dt {
     position: relative;
     justify-self: start;
+    width: 4.2ch;
+    font-variant-numeric: tabular-nums;
+}
+
+.cv-span span {
+    display: block;
+    text-align: center;
+}
+
+.cv-span span + span::before {
+    content: '';
+    display: block;
+    width: 1px;
+    height: 0.6em;
+    margin: 0.15em auto;
+    background: #444;
 }
 
 .cv-grid--years dd {
