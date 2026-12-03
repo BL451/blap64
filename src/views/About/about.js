@@ -67,7 +67,7 @@ const artistCv = () => html`
                     <dt class="cv-year-cont">2025</dt><dd>1:1 Code Art Mentorship program (online)</dd>
                     <dt class="cv-year-cont">2025</dt><dd><a href="#/workshops/we-have-ai-at-home">"We Have AI At Home" workshop</a>, UKAI Projects, The Bridge (Toronto, Canada)</dd>
                     <dt>2017</dt><dd>${ext("https://outreach.engineering.utoronto.ca/files/2016/12/DEEP-Leadership-Camp-2017-Instructor-Job-Description.pdf", "Da Vinci Engineering Enrichment Program Camp Instructor")}, University of Toronto (Minden, Canada)</dd>
-                    <dt class="cv-span" aria-label="2014 to 2016"><span>2014</span><span>2016</span></dt><dd>Astrophotography workshops and lectures, Royal Astronomical Society of Canada (${ext("https://rascto.ca/content/recreational-astronomy-night-16", "Toronto")}, ${ext("https://rascto.ca/news/astrophoto-editing-lightroom-and-photoshop", "Richmond Hill")}, ${ext("https://www.youtube.com/watch?v=hzHWC9LJT8U", "The Blue Mountains")}, Canada)</dd>
+                    <dt class="cv-span" aria-label="2014 to 2016"><span>2016</span><span>2014</span></dt><dd>Astrophotography workshops and lectures, Royal Astronomical Society of Canada (${ext("https://rascto.ca/content/recreational-astronomy-night-16", "Toronto")}, ${ext("https://rascto.ca/news/astrophoto-editing-lightroom-and-photoshop", "Richmond Hill")}, ${ext("https://www.youtube.com/watch?v=hzHWC9LJT8U", "The Blue Mountains")}, Canada)</dd>
                 </dl>
             </div>
 
@@ -135,7 +135,7 @@ const artistCv = () => html`
                 <dl class="main-paragraph cv-grid cv-grid--years">
                     <dt>2026</dt><dd>"Peripherous" - open source machine perception toolkit</dd>
                     <dt>2025</dt><dd>${ext("/newsletter/", "Code Art Corner educational newsletter")}</dd>
-                    <dt class="cv-span" aria-label="2023 to present"><span>2023</span><span>NOW</span></dt><dd>${ext("https://openprocessing.org/user/424615/?o=40&view=sketches", "Open Source Code Art Sketches")}</dd>
+                    <dt class="cv-span" aria-label="2023 to present"><span>NOW</span><span>2023</span></dt><dd>${ext("https://openprocessing.org/user/424615/?o=40&view=sketches", "Open Source Code Art Sketches")}</dd>
                 </dl>
             </div>
 
@@ -146,7 +146,7 @@ const artistCv = () => html`
                     <dt class="cv-year-cont">2024</dt><dd>${ext("https://www.aimetaphorsworkshop.com/", '"AI Metaphors" Workshop')}, University of Toronto, UKAI Projects, InterAccess</dd>
                     <dt class="cv-year-cont">2024</dt><dd>${ext("https://ukaiprojects.com/pages/festival", '"Carnival of Shipwreck"')} Cultural Philosophy and New Media workshop series, UKAI Projects</dd>
                     <dt class="cv-year-cont">2024</dt><dd>${ext("https://labs.hxouse.com/", '"Habitats"')} Unreal Engine 5 & Cultural Philosophy Workshop, HXOUSE LABS</dd>
-                    <dt class="cv-span" aria-label="2015 to 2020"><span>2015</span><span>2020</span></dt><dd>BASc., Engineering Science, University of Toronto</dd>
+                    <dt class="cv-span" aria-label="2015 to 2020"><span>2020</span><span>2015</span></dt><dd>BASc., Engineering Science, University of Toronto</dd>
                 </dl>
             </div>
 

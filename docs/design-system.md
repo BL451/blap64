@@ -168,7 +168,7 @@ All buttons are `<button>` or `<a>`, never clickable `<div>`s, except whole card
 `.ws-sec-h`: heading on the left, small dim caps label on the right, and a 1 px accent rule underneath.
 
 ### Lists of history
-Use a `<dl>` grid with the year in a fixed four-digit BPdots column (`.cv-grid--years dt` is `4.2ch`, so every section lines up); a span stacks its two years with a short connecting line (`<dt class="cv-span"><span>2014</span><span>2016</span></dt>`, with "NOW" for present) and the entry in ZxGamut, bold title first and the rest dimmed (`.ws-hist`, `.cv-grid--years`).
+Use a `<dl>` grid with the year in a fixed four-digit BPdots column (`.cv-grid--years dt` is `4.2ch`, so every section lines up); a span stacks its two years, latest on top, with a short connecting line (`<dt class="cv-span"><span>2016</span><span>2014</span></dt>`, with "NOW" for present) and the entry in ZxGamut, bold title first and the rest dimmed (`.ws-hist`, `.cv-grid--years`).
 
 ---
 
