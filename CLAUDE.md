@@ -240,10 +240,10 @@ python3 optimize_photos.py  # Process new images from import folders
 - **iPadOS Detection**: Modern iPads (iOS 13+) report user agent as "Macintosh" instead of "iPad" - must check for `navigator.maxTouchPoints > 1` to properly detect touch-capable devices and prevent video autoplay
 
 ### OpenGraph Integration
-- **File Location**: `public/og-image.webp` (1200x630, 25KB)
-- **Build Integration**: Added to `package.json` predeploy script with `cp public/og-image.webp ./dist`
+- **File Location**: `public/og-image-2026-12.png` (1200x630, 3KB, pure black and white: the BLAP64 bitplate glyphs above "BLAP64" in BPdots weight 1000 at 100 px, aliased so its dot grid lands on whole pixels; everything fits the centre 600 px so square crops keep it). Give a new image a new filename, since scrapers cache hard
+- **Build Integration**: Added to `package.json` predeploy script with `cp public/og-image-2026-12.png ./dist`
 - **Meta Tags**: Complete OpenGraph implementation with dimensions and alt text
-- **Deployment**: File copied to root during build for `https://blap64.com/og-image.webp` access
+- **Deployment**: File copied to root during build for `https://blap64.com/og-image-2026-12.png` access
 
 ### Physics and Visual Separation Pattern
 - **Independent Parameters**: When creating interactive UI elements with physics, separate physics calculations from visual presentation
