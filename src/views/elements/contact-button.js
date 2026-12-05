@@ -15,19 +15,7 @@ function toggleContactPopup(event) {
     if (!popup || !overlay) return;
 
     if (isPopupOpen) {
-        // Close popup
-        popup.classList.remove('contact-popup-open');
-        overlay.classList.remove('contact-overlay-open');
-        document.body.classList.remove('contact-active');
-        // Clear global flag to re-enable p5.js interactions
-        window.contactPopupOpen = false;
-        isPopupOpen = false;
-
-        // Restore original theme color for iOS status bar
-        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeColorMeta) {
-            themeColorMeta.content = '#171717'; // Back to original dark theme
-        }
+        closeContactPopup();
     } else {
         // Open popup
         popup.classList.add('contact-popup-open');
@@ -42,6 +30,31 @@ function toggleContactPopup(event) {
         if (themeColorMeta) {
             themeColorMeta.content = '#000000'; // Dark color to match overlay
         }
+    }
+}
+
+function closeContactPopup() {
+    const popup = document.getElementById('contact-popup');
+    const overlay = document.getElementById('contact-overlay');
+    if (!popup || !overlay) return;
+
+    popup.classList.remove('contact-popup-open');
+    overlay.classList.remove('contact-overlay-open');
+    document.body.classList.remove('contact-active');
+    // Clear global flag to re-enable p5.js interactions
+    window.contactPopupOpen = false;
+    isPopupOpen = false;
+
+    // Restore original theme color for iOS status bar
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+    if (themeColorMeta) {
+        themeColorMeta.content = '#171717'; // Back to original dark theme
+    }
+}
+
+function handleContentClick(event) {
+    if (isPopupOpen && event.target.closest('a[href^="#"]')) {
+        closeContactPopup();
     }
 }
 
@@ -78,7 +91,7 @@ export const createContactButton = () => {
                     <h2>CONTACT & SERVICES</h2>
                     <button class="x-btn contact-popup-close" aria-label="Close" @click=${toggleContactPopup}></button>
                 </div>
-                <div class="contact-popup-content">
+                <div class="contact-popup-content" @click=${handleContentClick}>
                     ${contactConfig.map(section => html`
                         <div class="contact-section">
                             <div class="contact-section-title">${section.title}</div>
