@@ -7,7 +7,7 @@ function updateMetaTags(path) {
     const routes = {
         '/': {
             title: 'Benjamin Lappalainen - BLAP64',
-            description: 'Portfolio site of Creative Technologist, Educator, and Artist Benjamin Lappalainen. Interactive media installations, photography collections, and creative coding projects.',
+            description: 'Benjamin Lappalainen is a Toronto-based creative technologist, artist, and educator: interactive installations, live audiovisual performance, kinetic sculpture, photography, and workshops.',
             canonical: 'https://blap64.com/'
         },
         '/about': {
@@ -27,7 +27,7 @@ function updateMetaTags(path) {
         },
         '/interactive/works': {
             title: 'Works - Benjamin Lappalainen',
-            description: 'Interactive installations, performances, and kinetic devices by Benjamin Lappalainen, mapped as a lineage of works across networking, computer vision, and electronics.',
+            description: 'Interactive installations, performances, and kinetic devices by Benjamin Lappalainen: realtime work built on computer vision, machine learning, and networked hardware. Available for commissions and venue installation.',
             canonical: 'https://blap64.com/interactive/works'
         },
         '/interactive/web': {
