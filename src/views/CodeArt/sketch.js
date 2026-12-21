@@ -1,5 +1,10 @@
 import { getViewportSize, UITriangleButton, easeInCubic, smoothFollow, updateCursor, widthCheck } from "../../utils";
 import { turnToward } from "./spin.js";
+import { createTap } from "../elements/tap.js";
+import { hubLayout, labelZone, inZone } from "./hub-layout.js";
+
+const ROUTES = ['/interactive/works', '/interactive/td-reel'];
+const LABELS = ["WORKS", "TOUCHDESIGNER\nREEL"];
 
 export const sketch = function (p) {
     let ui = [];
@@ -9,6 +14,9 @@ export const sketch = function (p) {
     let mobile = false;
     let cx, cy, r;
     let spin = null;
+    let zones = [];
+    let navigating = null;
+    const tap = createTap();
 
     p.setup = function setup() {
         p.noCanvas();
@@ -19,8 +27,8 @@ export const sketch = function (p) {
         short = p.min(s.width, s.height);
         cx = 0.5 * p.width;
         cy = 0.5 * p.height;
-        r = 0.2 * short;
         layoutUI();
+        document.documentElement.classList.add('page-locked');
         p.background(23);
         p.textAlign(p.CENTER, p.CENTER);
         p.strokeCap(p.PROJECT);
@@ -28,6 +36,12 @@ export const sketch = function (p) {
         let bg = document.getElementById("bg");
         let loading_div = bg.shadowRoot.getElementById("p5_loading");
         if (loading_div) loading_div.remove();
+        const canvas = bg.shadowRoot.querySelector('canvas');
+        if (canvas) canvas.style.touchAction = 'none';
+    };
+
+    p.cleanupSketch = function cleanupSketch() {
+        document.documentElement.classList.remove('page-locked');
     };
 
     p.draw = function draw() {
@@ -36,21 +50,21 @@ export const sketch = function (p) {
             smoothX = smoothFollow(p.mouseX, smoothX, 0.003*p.deltaTime);
             smoothY = smoothFollow(p.mouseY, smoothY, 0.003*p.deltaTime);
         } else {
-            smoothX = p.width*0.5 + 0.2 * short * p.cos(-p.PI/2 + 0.001 * p.millis());
-            smoothY = p.height*0.5 + 0.2 * short * p.sin(-p.PI / 2 + 0.001 * p.millis());
+            smoothX = p.width*0.5 + r * p.cos(-p.PI/2 + 0.001 * p.millis());
+            smoothY = p.height*0.5 + r * p.sin(-p.PI / 2 + 0.001 * p.millis());
         }
 
         p.noFill();
         p.stroke(230);
         p.strokeWeight(1);
-        ui.forEach((ui_element) => {
+        ui.forEach((ui_element, index) => {
             const d = ui_element.dist(smoothX, smoothY);
             ui_element.cs.x = easeInCubic(p.map(d, 0, 0.5*p.width, 1, 0));
             ui_element.cs.y = easeInCubic(p.map(d, 0, 0.5*p.width, 1, 0));
             //p.strokeWeight(1 + 0.015*short*easeInCubic(p.map(l, 0, 0.5*p.width, 1, 0, true)));
             p.noFill();
 
-            const isHovered = ui_element.contains(p.mouseX, p.mouseY);
+            const isHovered = mobile ? (navigating ?? tap.pressed()) === index : ui_element.contains(p.mouseX, p.mouseY);
             const strokeColor = ui_element.getColor(isHovered);
             p.stroke(...strokeColor);
             ui_element.renderTriangle();
@@ -78,51 +92,53 @@ export const sketch = function (p) {
         short = p.min(s.width, s.height);
         cx = 0.5*p.width;
         cy = 0.5 * p.height;
-        r = 0.2 * short;
         layoutUI();
     };
 
+    function targetAt(x, y) {
+        const i = mobile ? zones.findIndex((z) => inZone(z, x, y)) : ui.findIndex((u) => u.contains(x, y));
+        return i === -1 ? null : i;
+    }
+
     p.mousePressed = function(event){
-        if (event && event.button !== 0) {
+        if (event && (event.button !== 0 || event.isPrimary === false)) return;
+        if (window.helpPopupOpen || window.contactPopupOpen || navigating !== null) {
+            tap.cancel();
             return;
         }
-        
-        // Block all interactions if help popup is open
-        if (window.helpPopupOpen || window.contactPopupOpen) {
-            return;
-        }
-        const ANIMATION_DELAY = 500;
-        ui.forEach((ui_element, index) => {
-		if (ui_element.contains(p.mouseX, p.mouseY)){
-			// Navigate based on which UI element was clicked
-			if (window.appRouter) {
-				switch(index) {
-					case 0:
-					    setTimeout(() => {
- 							window.appRouter.navigate('/interactive/works');
-  						}, ANIMATION_DELAY);
-						break;
-					case 1:
-					    setTimeout(() => {
- 							window.appRouter.navigate('/interactive/td-reel');
-  						}, ANIMATION_DELAY);
-						break;
-				}
-			}
-                return;
-		}
-        });
-	}
+        tap.down(p.mouseX, p.mouseY, targetAt(p.mouseX, p.mouseY));
+    };
+
+    p.mouseDragged = function(){
+        tap.move(p.mouseX, p.mouseY);
+        return false;
+    };
+
+    p.mouseReleased = function(event){
+        if (event && (event.button !== 0 || event.isPrimary === false)) return;
+        const index = tap.up(p.mouseX, p.mouseY, targetAt);
+        if (index === null || !window.appRouter) return;
+        navigating = index;
+        setTimeout(() => window.appRouter.navigate(ROUTES[index]), 500);
+    };
 
     function layoutUI(){
         ui.length = 0;
-        const s_font = mobile ? 18 : Math.max(0.022*p.width, 32);
+        const layout = hubLayout(p.width, p.height, mobile);
+        r = layout.r;
+        const { size, font } = layout;
 
-        ui.push(new UITriangleButton(p, cx, cy - r, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, -0.5*p.PI, "WORKS", s_font));
-        ui[0].setTextOffset(0, -0.9*r + 0.8*s_font);
+        ui.push(new UITriangleButton(p, cx, cy - r, size, size, 0.01*p.width, 0.01*p.width, -0.5*p.PI, LABELS[0], font));
+        ui[0].setTextOffset(0, -0.9*r + 0.8*font);
 
-        ui.push(new UITriangleButton(p, cx, cy + r, 0.1*short, 0.1*short, 0.01*p.width, 0.01*p.width, 0.5*p.PI, "TOUCHDESIGNER\nREEL", s_font));
+        ui.push(new UITriangleButton(p, cx, cy + r, size, size, 0.01*p.width, 0.01*p.width, 0.5*p.PI, LABELS[1], font));
         ui[1].setTextOffset(0, 0.9*r);
+
+        zones = ui.map((u, i) => {
+            const lines = LABELS[i].split('\n');
+            const chars = Math.max(...lines.map((l) => l.length));
+            return labelZone(u.p.x, u.p.y, u.textWriter.p.y, lines.length, font, chars, size, i === 0);
+        });
     }
 
     function renderDecor(){

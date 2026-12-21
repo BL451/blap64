@@ -254,6 +254,7 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
 - Stroke `230`, background `23`, accent `[74,144,230]`. "Coming soon" uses an amber label `[220,160,0]`.
 - Use `getViewportSize()` and `widthCheck()`, and redo the layout in `windowResized`.
 - Before handling input, check `window.contactPopupOpen` (and the legacy `window.helpPopupOpen`).
+- Buttons fire on release, not press, and only for a tap: use `createTap` (`src/views/elements/tap.js`, 10 px slop, must release on the button it went down on), so a drag or attempted scroll never triggers one. On mobile, make tap zones cover the label as well as the shape, and at least 44 px across. A full-screen canvas menu that shouldn't scroll adds `page-locked` to `<html>` and removes it in `cleanupSketch`.
 - Implement `p.cleanupSketch()`. Restore anything you changed on the document: theme colour, corner chrome, body styles.
 
 ---
