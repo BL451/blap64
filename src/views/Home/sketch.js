@@ -1,5 +1,8 @@
 import { smoothFollow, easeInCubic, mobileCheck, safeAreaInsets, loadGoogleFontSet, injectFontLink, getViewportSize, AnimationManager, UICornerBoxButton, UIArcButton, UITriangleButton, UIHexButton, UILinesButton, TextWriter, updateCursor } from "../../utils";
 import { homeLayout } from "./home-layout.js";
+import { createTap } from "../elements/tap.js";
+
+const ROUTES = ['/interactive', '/photo', '/workshops', '/about'];
 
 // Home sketch with animation support
 // options.skipAnimations: boolean - when true, skips intro animations and shows final state immediately
@@ -17,6 +20,8 @@ export const sketch = function (p, options = {}) {
     let mobile = false;
     let skipAnimations = options.skipAnimations || false;
     let layout;
+    let navigating = false;
+    const tap = createTap();
 
 	p.setup = async function() {
         p.noCanvas();
@@ -270,19 +275,12 @@ export const sketch = function (p, options = {}) {
 	}
 
 	p.mousePressed = function(event){
-	    if (event && event.button !== 0) {
-            return;
-        }
+	    if (event && (event.button !== 0 || event.isPrimary === false)) return;
+        tap.cancel();
+        if (window.helpPopupOpen || window.contactPopupOpen || navigating) return;
 
-        // Block all interactions if help popup is open
-        if (window.helpPopupOpen || window.contactPopupOpen) {
-            return;
-        }
-
-        // Skip intro animations if they're still running
         if (ui_opacity < 128 && !skipAnimations) {
             skipAnimations = true;
-            // Set final states immediately
             intro_texts[0].t = "BLAP64";
             intro_texts[1].t = "I play many roles:";
             intro_texts[2].t = "CREATIVE TECHNOLOGIST\nARTIST\nEDUCATOR";
@@ -291,46 +289,26 @@ export const sketch = function (p, options = {}) {
             animation_manager.t = 999999;
             return;
         }
+	    if (ui_opacity < 128) return;
+        tap.down(p.mouseX, p.mouseY, targetAt(p.mouseX, p.mouseY));
+	};
 
-	    if (ui_opacity < 128){
-            return;
-		}
-        const ANIMATION_DELAY = 500;
-        ui.forEach((ui_element, index) => {
-			if (ui_element.contains(p.mouseX, p.mouseY)){
-				// Navigate based on which UI element was clicked
-				if (window.appRouter) {
-					switch(index) {
-						case 0: // First button - INTERACTIVE
-						    setTimeout(() => {
-    							window.appRouter.navigate('/interactive');
-    						}, ANIMATION_DELAY);
-							break;
-						case 1: // Second button - PHOTO
-							setTimeout(() => {
-								window.appRouter.navigate('/photo');
-							}, ANIMATION_DELAY);
-							break;
-						case 2: // Third button - WORKSHOPS
-    						setTimeout(() => {
-    							window.appRouter.navigate('/workshops');
-    						}, ANIMATION_DELAY);
-							break;
-                        case 3: // Fourth button - ABOUT
-                            setTimeout(() => {
-                                window.appRouter.navigate('/about');
-                            }, ANIMATION_DELAY);
-                            break;
-                        // case 4: // Fifth button - BLOG (disabled - newsletter hidden from homepage)
-                        //     setTimeout(() => {
-                        //         window.location.href = '/newsletter/';
-                        //     }, ANIMATION_DELAY);
-					}
-				}
-                return;
-			}
-        });
-	}
+    p.mouseDragged = function() {
+        tap.move(p.mouseX, p.mouseY);
+    };
+
+    p.mouseReleased = function(event) {
+        if (event && (event.button !== 0 || event.isPrimary === false)) return;
+        const index = tap.up(p.mouseX, p.mouseY, targetAt);
+        if (index === null || !window.appRouter) return;
+        navigating = true;
+        setTimeout(() => window.appRouter.navigate(ROUTES[index]), 500);
+    };
+
+    function targetAt(x, y) {
+        const i = ui.findIndex((u) => u.contains(x, y));
+        return i === -1 ? null : i;
+    }
 
     p.touchStarted = function(event) {
         // Block all interactions if help popup is open
