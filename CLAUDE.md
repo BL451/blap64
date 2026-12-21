@@ -51,6 +51,7 @@ content-inbox/            # Drop zone for new content and notes (gitignored)
 - **Component System**: Custom UI classes (UICornerBoxButton, UIPlanetButton, etc.)
 - **Animation Manager**: Time-based animation sequencing with easing
 - **Mobile-First Design**: Responsive layouts with touch-friendly interactions
+- **Both orientations**: there is no rotate-to-portrait screen; every page must work in phone landscape (about 568–844 × 320–390). HTML pages do so naturally. p5 pages that pick a layout from width alone get the desktop layout in a very short window, so give them a short-landscape mode: Home's `homeLayout` (`src/views/Home/home-layout.js`, Node-tested) switches to `compact` when height ≤ 500 and width > height (intro on the left, doors in a 2 × 2 grid on the right). The viewport uses `viewport-fit=cover`, so in landscape the notch or Dynamic Island covers the left or right edge: canvas layouts must stay inside `safeAreaInsets()` (`src/utils.js`, reads `env(safe-area-inset-*)`), as `homeLayout` does. The corner chrome (breadcrumb, contact and links buttons) uses `max(…, env(safe-area-inset-left/right))` for the same reason; other HTML pages don't pad for it yet
 
 ## Photo Collections System
 

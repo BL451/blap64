@@ -252,7 +252,7 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
 
 - Use the shared UI classes in `src/utils.js`: `UICornerBoxButton`, `UIArcButton`, `UITriangleButton` (pass `rotation`, `-0.5π` = up, `0.5π` = down), `UIHexButton`, `UILinesButton`, `UIPlanetButton`, `UIWebButton`, and `TextWriter`.
 - Stroke `230`, background `23`, accent `[74,144,230]`. "Coming soon" uses an amber label `[220,160,0]`.
-- Use `getViewportSize()` and `widthCheck()`, and redo the layout in `windowResized`.
+- Use `getViewportSize()` and `widthCheck()`, and redo the layout in `windowResized`. Pages must also work in phone landscape (there is no rotate-to-portrait screen): if `widthCheck` alone would give a ≤ 500 px-tall window the desktop layout, add a short-landscape layout, as Home's `homeLayout` does, and keep it inside `safeAreaInsets()` (the notch or Dynamic Island covers a side edge in landscape, because the viewport uses `viewport-fit=cover`). Keep layout maths in a pure module with Node tests.
 - Before handling input, check `window.contactPopupOpen` (and the legacy `window.helpPopupOpen`).
 - Buttons fire on release, not press, and only for a tap: use `createTap` (`src/views/elements/tap.js`, 10 px slop, must release on the button it went down on), so a drag or attempted scroll never triggers one. On mobile, make tap zones cover the label as well as the shape, and at least 44 px across. A full-screen canvas menu that shouldn't scroll adds `page-locked` to `<html>` and removes it in `cleanupSketch`.
 - Implement `p.cleanupSketch()`. Restore anything you changed on the document: theme colour, corner chrome, body styles.

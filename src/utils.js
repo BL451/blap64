@@ -72,6 +72,16 @@ export const calculateMediaDimensions = (aspectRatio, maxWidth, maxHeight) => {
     return { width: mediaWidth, height: mediaHeight };
 };
 
+export const safeAreaInsets = () => {
+    const probe = document.createElement('div');
+    probe.style.cssText = 'position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+    document.body.appendChild(probe);
+    const cs = getComputedStyle(probe);
+    const insets = { top: parseFloat(cs.paddingTop) || 0, right: parseFloat(cs.paddingRight) || 0, bottom: parseFloat(cs.paddingBottom) || 0, left: parseFloat(cs.paddingLeft) || 0 };
+    probe.remove();
+    return insets;
+};
+
 export const getViewportSize = () => {
     let vw = Math.max(
         document.documentElement.clientWidth || 0,
