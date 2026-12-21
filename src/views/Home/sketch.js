@@ -1,6 +1,6 @@
 import { smoothFollow, easeInCubic, mobileCheck, safeAreaInsets, loadGoogleFontSet, injectFontLink, getViewportSize, AnimationManager, UICornerBoxButton, UIArcButton, UITriangleButton, UIHexButton, UILinesButton, TextWriter, updateCursor } from "../../utils";
 import { homeLayout } from "./home-layout.js";
-import { createTap } from "../elements/tap.js";
+import { createTap, blockTouchScroll } from "../elements/tap.js";
 
 const ROUTES = ['/interactive', '/photo', '/workshops', '/about'];
 
@@ -22,6 +22,7 @@ export const sketch = function (p, options = {}) {
     let layout;
     let navigating = false;
     const tap = createTap();
+    let unblockTouch = () => {};
 
 	p.setup = async function() {
         p.noCanvas();
@@ -29,6 +30,7 @@ export const sketch = function (p, options = {}) {
 		const renderer = p.createCanvas(s.width, s.height);
 		const canvas = p.canvas || renderer?.elt;
 		if (canvas) canvas.style.touchAction = 'none';
+		unblockTouch = blockTouchScroll(canvas);
 		document.documentElement.classList.add('page-locked');
 		layout = homeLayout(p.width, p.height, mobileCheck(), safeAreaInsets());
 		mobile = layout.mobile;
@@ -279,6 +281,7 @@ export const sketch = function (p, options = {}) {
 
     p.cleanupSketch = function cleanupSketch() {
         document.documentElement.classList.remove('page-locked');
+        unblockTouch();
     };
 
 	p.mousePressed = function(event){

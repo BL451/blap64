@@ -27,3 +27,10 @@ export function createTap(slop = TAP_SLOP) {
         },
     };
 }
+
+export function blockTouchScroll(el) {
+    if (!el) return () => {};
+    const stop = (e) => { if (e.cancelable) e.preventDefault(); };
+    el.addEventListener('touchmove', stop, { passive: false });
+    return () => el.removeEventListener('touchmove', stop);
+}

@@ -1,6 +1,6 @@
 import { getViewportSize, UITriangleButton, easeInCubic, smoothFollow, updateCursor, widthCheck } from "../../utils";
 import { turnToward } from "./spin.js";
-import { createTap } from "../elements/tap.js";
+import { createTap, blockTouchScroll } from "../elements/tap.js";
 import { hubLayout, labelZone, inZone } from "./hub-layout.js";
 
 const ROUTES = ['/interactive/works', '/interactive/td-reel'];
@@ -17,6 +17,8 @@ export const sketch = function (p) {
     let zones = [];
     let navigating = null;
     const tap = createTap();
+
+    let unblockTouch = () => {};
 
     p.setup = function setup() {
         p.noCanvas();
@@ -38,10 +40,12 @@ export const sketch = function (p) {
         if (loading_div) loading_div.remove();
         const canvas = bg.shadowRoot.querySelector('canvas');
         if (canvas) canvas.style.touchAction = 'none';
+        unblockTouch = blockTouchScroll(canvas);
     };
 
     p.cleanupSketch = function cleanupSketch() {
         document.documentElement.classList.remove('page-locked');
+        unblockTouch();
     };
 
     p.draw = function draw() {
