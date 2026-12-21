@@ -1,0 +1,101 @@
+# Benjamin Lappalainen (BLAP64)
+
+> Toronto-based creative technologist, artist, and educator working across interactive installations, live audiovisual performance, and kinetic sculpture. Available for commissions, installations, touring existing works, performances, workshops, and speaking.
+
+blap64.com is a client-rendered single-page app: most pages return a small HTML shell and render in the browser, at hash routes like https://blap64.com/#/interactive/works. This file is a plain-text index for AI agents. The main sections (works, workshops, speaking, about, photo, links) also have static HTML pages at the same path without the `#`, with the same content as text.
+
+## Contact and booking
+
+- Email: null@blap64.com ("null@" is the real address, not a parsing error)
+- Book a call: https://zcal.co/blap64 (free 30-minute discovery call)
+- Location: Toronto, Canada. Work is global; will travel and collaborate across timezones.
+- Response time: within 48 hours.
+
+## Services
+
+- Commissions & Installations: New realtime work for exhibitions, events and permanent spaces, built to respond to the people in front of it: computer vision, networked hardware, custom electronics and TouchDesigner.
+- Existing Works & Performances: Several pieces travel. Portable works can be installed at your venue, and performance works can be booked for an event. Both are marked on the Works page.
+- Workshops: Six hands-on workshops, from TouchDesigner 101 to running AI on your own machine, for schools, studios, festivals and teams.
+- Speaking: Artist talks and presentations: Perceiving Perception, Patch Notes, and Tiny Infrastructures.
+- Web Development: Custom websites and web applications with a focus on creative expression and unique user experiences.
+- Creative Technology Consulting: Technical guidance for artists, galleries, and cultural institutions. From concept development to implementation strategy.
+- Photography: Creative portrait photography and live performance documentation. Specializing in capturing authentic moments and dynamic energy in controlled and natural environments.
+
+## Works
+
+Index: https://blap64.com/#/interactive/works
+
+Everything here runs in realtime: installations, performances, and devices that respond to the people in front of them as it happens. I push emerging technologies like computer vision, networked hardware, and custom electronics toward their breaking points, looking for what they reveal about how we perceive, play, and are perceived.
+
+- [Distributed Shapeshifters](https://blap64.com/#/interactive/works/distributed-shapeshifters) (2026): Kinetic Sculpture, site-specific. A networked kinetic sculpture of blown glass that moves in response to live data. Exhibited: World Creation Studio, Montreal, September 2026.
+- [OSCMOTO V2](https://blap64.com/#/interactive/works/oscmoto-v2) (2026): Kinetic Device, portable, installable at your venue. A polyphonic mechanical synthesizer of stepper motors and bass pickups, played over MIDI and OSC. Exhibited: Cool New Instruments Night #11, the Tranzac, Toronto.
+- [OSCMOTO V1](https://blap64.com/#/interactive/works/oscmoto-v1) (2026): Kinetic Device, portable, installable at your venue. A biphonic mechanical synthesizer: DC motors and magnets spinning over a bass pickup. Exhibited: Cool New Instruments Night #7, the Tranzac, Toronto.
+- [RGBoids](https://blap64.com/#/interactive/works/rgboids) (2026): Physical Artifact, portable, installable at your venue. Three flocks of boids with their own personalities fly forever across an LED grid. Exhibited: InterAccess flashDRIVE 2026, Toronto, April–May 2026.
+- [A/V LAB: Surreal](https://blap64.com/#/interactive/works/av-lab-surreal) (2026): Live Visual Performance, performance, bookable for events. Live cyber-psychedelic audio-reactive visuals take over the dancefloor. Exhibited: A/V LAB: Surreal, Link Music Lab, Mooi Space, Toronto, Nov 2026.
+- [Sketching Flock](https://blap64.com/#/interactive/works/sketching-flock) (2025): Interactive Installation, site-specific. Lead a flock of boids with your hands to paint on the walls. Exhibited: InterAccess “Goodbye Dupont” Open HDMI, IA360, Mar 2025; UKAI Projects “Farewell to the Bridge”, The Bridge, Mar 2025.
+- [We Play In The World They Make](https://blap64.com/#/interactive/works/we-play) (2025): Role-Playing Game, site-specific. Five players compete for resources, advised by AI shrines and judged by a machine that rewards conformity. Exhibited: UKAI Projects “Farewell to the Bridge” 24-hour festival, Toronto, Mar 2025.
+- [Blind Spots](https://blap64.com/#/interactive/works/blind-spots) (2025): Interactive Installation, site-specific. A projection that vanishes when you look at it and only appears in the corner of your eye. Exhibited: The Bridge Open Studio, Aberrant AI residency (UKAI Projects), Jan 2025.
+- [The Reader](https://blap64.com/#/interactive/works/the-reader) (2025): Perceptive Installation, site-specific. The Reader is watching. The Reader is listening. The Reader tells a story. Exhibited: The Bridge Open Studio, Aberrant AI residency (UKAI Projects), Jan 2025.
+- [Bird Conductor](https://blap64.com/#/interactive/works/bird-conductor) (2024): Interactive Installation, site-specific. Conduct a flock of digital birds with your hands. Exhibited: Long Winter 12.3, The Bridge, Toronto, Mar 2024.
+- [Live Coding](https://blap64.com/#/interactive/works/live-coding) (2024): Live Visual Performance, performance, bookable for events. Visuals written from scratch, live, in time with the DJ. Exhibited: InterAccess Open HDMI, Toronto, Mar 2024; InterAccess Open HDMI, Toronto, May 2024.
+- [Long Winter 13.1](https://blap64.com/#/interactive/works/long-winter-13-1) (2024): Live Visual Performance, performance, bookable for events. Live music turned into reactive visuals, projected across the ceiling. Exhibited: Long Winter 13 opener, Toronto, Nov 2024.
+- [Game, Set, Match](https://blap64.com/#/interactive/works/game-set-match) (2024): Interactive Installation, site-specific. Step onto the court: a cartoon crowd follows your every move and cheers when you wave. Exhibited: InterAccess Gallery, IA Gateway, May 2024.
+- [Surveil Yourself](https://blap64.com/#/interactive/works/surveil-yourself) (2023): Interactive Installation, performance, bookable for events. Scan a QR code and your phone camera joins the wall of feeds watching the room. Exhibited: P2P 2023 Open HDMI, InterAccess (IA360), Toronto, Dec 2023.
+
+## Workshops
+
+Index: https://blap64.com/#/workshops. Upcoming sessions: https://blap64.com/#/links/learn/workshops
+
+Available to hire for art centres, schools, and studios, in person or online.
+
+- [TouchDesigner 101](https://blap64.com/#/workshops/td101): A hands-on weekend introduction: build from scratch with CHOPs, TOPs, POPs and COMPs, audio-reactive visuals and MediaPipe body tracking, and leave with a working prototype. Weekend, 2 × 4 h or gallery weekend, 2 × 4 h. In person or online. Groups of 6–20.
+- [Sensor to Screen](https://blap64.com/#/workshops/sensor-to-screen): Bring phones, microcontrollers and sensors into TouchDesigner over OSC and map them onto visuals. Workshop, 3 h or online, 3 h. Online or in person. Groups of 6–50.
+- [Views from the Machine](https://blap64.com/#/workshops/views-from-the-machine): A hands-on workshop on computer perception: draw, collage and make, then watch in real time what vision models pay attention to. Workshop, 3 h. In person. Groups of 8–20.
+- [Digital Bridges](https://blap64.com/#/workshops/digital-bridges): Peer-to-peer networks for collaborative art, using Tailscale and OSC to share live data between machines and cities. Workshop, 3 h or course, Multi-week. In person. Groups of 6–12.
+- [We Have AI At Home](https://blap64.com/#/workshops/we-have-ai-at-home): Build a creative AI toolkit that runs locally on your own machine, with no cloud subscription. Workshop, 2–3 h. In person. Groups of 6–12.
+- [Internet Canvas](https://blap64.com/#/workshops/internet-canvas): Net art with the browser as canvas: HTML, CSS and JavaScript, p5.js, Three.js and MediaPipe, publishing on GitHub, all grounded in net art history. Weekend, 2 days. In person. Groups of 6–20.
+
+Past sessions, newest first:
+
+- October 2026: Sensor to Screen, Online, on Andrew Sun's Discord server
+- July 2026: TouchDesigner 101, New Stadium, Toronto, with soft_launch
+- July 2026: Digital Bridges, New Stadium, Toronto (extended, 1 month), with UKAI Projects
+- April 2026: TouchDesigner 101, InterAccess, Toronto (as Reactive Space), with soft_launch
+- March 2026: Views from the Machine, Remote Gallery, Toronto, with UKAI Projects
+- March 2026: Internet Canvas, InterAccess, Toronto, with soft_launch
+- October 2025: Digital Bridges, InterAccess, Toronto, with UKAI Projects
+- September 2025: We Have AI At Home, InterAccess, Toronto, with UKAI Projects
+- August 2025: Digital Bridges, Art Site of Railway Warehouse, Hsinchu, Taiwan, with UKAI Projects and Accton Arts Foundation
+- March 2025: We Have AI At Home, The Bridge, Toronto, with UKAI Projects
+
+## Speaking
+
+Index: https://blap64.com/#/workshops/speaking
+
+- Perceiving Perception: What machines see when they look at us, and what we project back onto them: perceptive versus generative AI, why we anthropomorphise both, and what misusing computer vision reveals about each side.
+- Patch Notes: An artist talk on how the work gets made: the questions each piece starts from, the iterations and dead ends between versions, and the computer vision, networks and custom hardware that run them live.
+- Tiny Infrastructures: Homelabs, self-hosting and small networks as a way out of big tech: running your own tools, media and communities, what it takes, and what it makes possible.
+
+Formats: Artist talk, Panel, Guest lecture, Keynote, Facilitated conversation. Booking: null@blap64.com or https://zcal.co/blap64.
+
+Recent talks:
+
+- 2026: Artist Talk, MULTIfest 2026. Featured artist, with Emily Switzer, Noxte.app x Sky Fine Foods exhibit, STACKT, Toronto.
+- 2026: Perceiving Perception. Speaker, CTRL+SHIFT Vol. 11 — Canvas & Code, FITC, Canvas & Code Gallery, Toronto.
+- 2026: Wayfinding: Art. Panelist, with Michelle Jia, moderated by Brian Sholis, 1RG, Toronto.
+- 2026: The Art of Building Tiny Infrastructures. Presentation & facilitated conversation, UKAI Projects, online.
+- 2025: PROGRAM09: MediaPipe. Talk and demo, then mentoring participants through a hands-on build session, PROGRAM, New Stadium, Toronto.
+
+## About
+
+- Bio and artist CV: https://blap64.com/#/about
+- Artist CV (PDF, always the latest): https://blap64.com/cv/benjamin-lappalainen-artist-cv.pdf
+- Technical resume: https://blap64.com/#/about/resume
+
+Benjamin Lappalainen (he/him) is a Toronto-based creative technologist, artist, and educator. BASc Engineering Science, University of Toronto. Currently XR Development Lead at UKAI Projects and Program Lead at soft_launch. The work draws on Vera Molnár and Sol LeWitt: rule-based systems, artist-made machines, and instructions as material.
+
+## Other pages
+
+- Photography: https://blap64.com/#/photo
+- Links: https://blap64.com/#/links
+- Newsletter: https://blap64.com/newsletter/
