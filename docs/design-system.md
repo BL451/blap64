@@ -192,6 +192,11 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
 - Keys: Esc closes the innermost layer first (lightbox, then card); ←/→ step through items; ignore keys with modifiers, keys typed into inputs, and keys while the contact popup is open.
 - Use `role="dialog" aria-modal="true"` with a labelled title.
 
+**Lightboxes**
+- Never build one by hand: use `<media-viewer>` (`src/views/elements/media-viewer.js`). It already does the contract above, plus swiping.
+- Swipe rule, the same as the TD Reel feed: up/down moves to the next *thing*, left/right moves *within* a thing. A collection of separate photos is one group per photo; a gallery of one project is one group of items.
+- Mobile: count at the top, close 44 px bottom right, no arrows. Desktop: ◀ count ▶ under the media (`.wc-nav`), close top right.
+
 **Routing**
 - Detail views have deep links (`#/interactive/works/:slug`, `#/workshops/:slug`). Opening pushes a history entry. Prev/next and lineage links use `navigate(path, { instant: true, replace: true })` so Back leaves the overlay in one step. Closing navigates back to the list.
 - The router renders instantly (no page fade) when the new route uses the same view, so the list keeps its state under the overlay.
@@ -202,7 +207,7 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
 |---|---|
 | Page content | 1–5 |
 | Overlays (cards, viewers) | 9000 |
-| Lightbox inside an overlay | 9500 |
+| Lightbox (`<media-viewer>`), inside an overlay or not | 9500 |
 | Corner chrome (breadcrumb, buttons) | 9998 |
 | Contact popup | 99998–99999 |
 
@@ -229,7 +234,7 @@ Every detail view (Works card, workshop detail, reel viewer and phone feed, ligh
 - **Video:**
   - Silent, muted, `playsinline` previews may autoplay on every device.
   - Sound only after a user tap, inside a viewer, with a visible SOUND ON / SOUND OFF toggle (`.rv-mute`) whose choice carries across clips. If the browser refuses unmuted play, play muted and show SOUND OFF. On iOS, reuse one `<video>` element for sound-bearing playback: Safari unlocks sound per element, so a fresh element per clip gets refused.
-  - Works gallery videos autoplay only on desktop (`isDesktopOnly()`). Mobile shows thumbnails and plays in the lightbox with controls.
+  - Works gallery videos autoplay only on desktop (`isDesktopOnly()`). Mobile shows thumbnails and plays in the `<media-viewer>` with controls.
   - Gallery strips keep each item's own aspect ratio at a fixed row height (`object-fit: contain`, width auto). Give videos a `poster` so they have the right shape before they load. A vertical wheel over a horizontal strip scrolls it sideways until it reaches an end. A strip that doesn't fill its width is centred (auto margins on the first and last item, which never clip when it overflows).
   - Only videos in view play: use an IntersectionObserver or a capped selection (the reel caps at 10 desktop, 4 mobile).
   - Pause every video on teardown.

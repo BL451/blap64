@@ -49,7 +49,7 @@ export const speakingView = () => {
             ${talks.photos && talks.photos.length ? html`
                 <section class="ws-sec">
                     ${sectionHead('IN THE ROOM', `${talks.photos.length} PHOTOS`)}
-                    <photo-strip .photos=${talks.photos.map((p) => ({ ...p, src: talkPhotos[p.photo] }))}></photo-strip>
+                    <photo-strip label="In the room" .photos=${talks.photos.map((p) => ({ ...p, src: talkPhotos[p.photo] }))}></photo-strip>
                 </section>
             ` : nothing}
 

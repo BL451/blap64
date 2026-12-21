@@ -588,11 +588,6 @@ a.cv-download:hover {
     align-items: center;
 }
 
-/* Increase z-index when lightbox is active */
-body.lightbox-active .breadcrumb-nav {
-    z-index: 99999;
-}
-
 .breadcrumb-text {
     font-family: inherit;
     color: inherit;
@@ -694,11 +689,6 @@ body.lightbox-active .breadcrumb-nav {
     /* Smooth opacity transition */
     opacity: 1;
     transition: opacity 300ms ease-in-out;
-}
-
-.photo-gallery-container.lightbox-hidden {
-    opacity: 0;
-    pointer-events: none;
 }
 
 .photo-gallery-grid {
@@ -3606,13 +3596,84 @@ works-tree {
     color: #e6e6e6;
 }
 
-.wc-lightbox video {
-    max-width: 100%;
-    max-height: calc(100% - 100px);
+.mv {
+    padding: 40px 40px 28px;
+    overflow: hidden;
+    touch-action: pinch-zoom;
+    animation: reel-fade-in 0.3s ease;
+    transition: opacity 0.3s ease;
 }
 
-.wc-lightbox img {
-    max-height: calc(100% - 100px);
+.mv.closing {
+    opacity: 0;
+}
+
+.mv-slide {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+}
+
+.mv-frame {
+    flex: 1;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mv .mv-frame img,
+.mv .mv-frame video {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.mv .mv-caption {
+    font-family: "ZxGamut";
+    font-size: 14px;
+    color: #d6d6d6;
+    text-align: center;
+}
+
+@media (max-width: 768px) {
+    .mv {
+        padding: 56px 0 84px;
+    }
+
+    .mv .wc-arrow {
+        display: none;
+    }
+
+    .mv-nav {
+        position: absolute;
+        top: 14px;
+        left: 0;
+        right: 0;
+    }
+
+    .mv .mv-close {
+        top: auto;
+        right: 14px;
+        bottom: 18px;
+        --x-size: 44px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mv {
+        animation: none;
+        transition: none;
+    }
 }
 
 @media (max-width: 768px) {

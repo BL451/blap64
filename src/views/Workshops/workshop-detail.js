@@ -5,6 +5,7 @@ import { workshopNeighbors, pastLine } from "./teaching.js";
 import { photos } from "./workshop-media.js";
 import { trapTab } from "../elements/dialog-focus.js";
 import { GalleryRail } from "../elements/gallery-rail.js";
+import "../elements/media-viewer.js";
 
 const EMAIL = 'null@blap64.com';
 const FADE_MS = 300;
@@ -20,13 +21,11 @@ const list = (items) => html`<ul class="wd-list">${items.map((i) => html`<li>${i
 export class WorkshopDetail extends LitElement {
     static properties = {
         slug: { type: String },
-        lightbox: { state: true },
     };
 
     constructor() {
         super();
         this.slug = '';
-        this.lightbox = null;
         this.onKey = this.onKey.bind(this);
         this.rail = new GalleryRail(this, '.wd-gallery');
     }
@@ -56,7 +55,7 @@ export class WorkshopDetail extends LitElement {
     }
 
     willUpdate(changed) {
-        if (changed.has('slug') && changed.get('slug') !== undefined) this.lightbox = null;
+        if (changed.has('slug') && changed.get('slug') !== undefined) this.querySelector('media-viewer')?.dismiss();
     }
 
     get workshop() {
@@ -82,7 +81,6 @@ export class WorkshopDetail extends LitElement {
     }
 
     go(slug) {
-        this.lightbox = null;
         window.appRouter.navigate(`/workshops/${slug}`, { instant: true, replace: true });
     }
 
@@ -100,23 +98,17 @@ export class WorkshopDetail extends LitElement {
     onKey(e) {
         if (this.closing || window.contactPopupOpen) return;
         if (e.key === 'Tab') {
-            trapTab(e, this.querySelector(this.lightbox !== null ? '.wd-lightbox' : '.wd-backdrop'));
+            trapTab(e, this.querySelector('.wd-backdrop'));
             return;
         }
         const w = this.workshop;
         if (!w) return;
         if (e.key === 'Escape') {
-            if (this.lightbox !== null) this.lightbox = null;
-            else this.close();
+            this.close();
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
             const delta = e.key === 'ArrowLeft' ? -1 : 1;
-            if (this.lightbox !== null) {
-                const shots = shotsOf(w.images);
-                this.lightbox = (this.lightbox + delta + shots.length) % shots.length;
-            } else {
-                const [prev, next] = workshopNeighbors(workshops, w.slug);
-                this.go((delta < 0 ? prev : next).slug);
-            }
+            const [prev, next] = workshopNeighbors(workshops, w.slug);
+            this.go((delta < 0 ? prev : next).slug);
         } else {
             return;
         }
@@ -157,7 +149,7 @@ export class WorkshopDetail extends LitElement {
 
                     ${shots.length ? html`
                         <div class="wd-gallery" @wheel=${this.rail.wheel} @scroll=${this.rail.sync} @load=${this.rail.load}>
-                            ${shots.map((img, i) => html`<button class="wd-shot" @click=${() => { this.lightbox = i; }}>
+                            ${shots.map((img, i) => html`<button class="wd-shot" @click=${() => this.querySelector('media-viewer')?.show(0, i)}>
                                 <img src=${img.src} alt=${img.alt || img.caption || ''} loading="lazy">
                                 ${img.caption ? html`<span>${img.caption}</span>` : nothing}
                             </button>`)}
@@ -205,13 +197,7 @@ export class WorkshopDetail extends LitElement {
                     </footer>
                 </article>
 
-                ${this.lightbox !== null && shots[this.lightbox] ? html`
-                    <div class="wd-lightbox" @click=${(e) => { if (e.target === e.currentTarget) this.lightbox = null; }}>
-                        <img src=${shots[this.lightbox].src} alt=${shots[this.lightbox].alt || ''}>
-                        ${shots[this.lightbox].caption ? html`<span>${shots[this.lightbox].caption}</span>` : nothing}
-                        <button class="x-btn wd-close" aria-label="Close photo" @click=${() => { this.lightbox = null; }}></button>
-                    </div>
-                ` : nothing}
+                <media-viewer label=${`${w.title} photo`} .groups=${[{ items: shots.map((img) => ({ src: img.src, alt: img.alt || '', caption: img.caption })) }]}></media-viewer>
             </div>
         `;
     }

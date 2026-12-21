@@ -1,6 +1,9 @@
 import { html } from "lit-html";
 
 import { photoCollections, findCollectionBySlug } from './photo-collections';
+import '../elements/media-viewer.js';
+
+const openPhoto = (index) => document.querySelector('media-viewer.photo-viewer')?.show(index, 0);
 
 export default (props) => {
     const options = {};
@@ -29,14 +32,16 @@ export default (props) => {
                                 src="${imagePath}" 
                                 alt="${collection.name} ${index + 1}"
                                 class="photo-gallery-image"
-                                data-lightbox-index="${index}"
                                 loading="lazy"
                                 onload="this.classList.add('loaded');"
+                                @click=${() => openPhoto(index)}
                             />
                         </div>
                     `)}
                 </div>
             </div>
+            <media-viewer class="photo-viewer" label=${`${collection.name} photo`}
+                .groups=${collection.images.map((src, index) => ({ items: [{ src, alt: `${collection.name} ${index + 1}` }] }))}></media-viewer>
         ` : ''}
     `;
 };

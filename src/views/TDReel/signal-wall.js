@@ -4,6 +4,7 @@ import { widthCheck } from "../../utils";
 import { clips, mediaBase } from "./reel-data.js";
 import { media } from "./reel-media.js";
 import { dealRows, planRows, maxRowsForHeight, wrapOffset, pickPlaying, stepIndex, fullUrl, itemsOf, dialTicks } from "./reel-logic.js";
+import { lockAxis, swipeStep } from "../elements/swipe.js";
 
 const SPEEDS = [16, -24, 12, -20];
 const RATIO = { portrait: 9 / 16, landscape: 16 / 9, square: 1 };
@@ -209,10 +210,11 @@ export class SignalWall extends LitElement {
         if (!d || d.id !== e.pointerId) return;
         const dx = e.clientX - d.x;
         const dy = e.clientY - d.y;
-        if (!d.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 10) {
+        if (!d.axis) {
             const c = this.viewer && this.viewer.list[this.viewer.index];
-            d.axis = Math.abs(dx) > Math.abs(dy) && c && itemsOf(c).length > 1 ? 'x' : 'y';
+            d.axis = lockAxis(dx, dy, Boolean(c && itemsOf(c).length > 1));
         }
+        if (!d.axis) return;
         if (d.axis === 'x') {
             const frame = this.querySelector('.reel-feed .rv-frame');
             if (frame) frame.style.transform = `translate3d(${dx}px, 0, 0)`;
@@ -235,19 +237,19 @@ export class SignalWall extends LitElement {
             if (frame) frame.style.transform = '';
             const dx = e.clientX - d.x;
             const c = this.viewer && this.viewer.list[this.viewer.index];
-            if (!cancelled && c && Math.abs(dx) > 50) this.moveShot(c, dx < 0 ? 1 : -1);
+            const step = cancelled ? 0 : swipeStep('x', dx);
+            if (c && step) this.moveShot(c, step);
             return;
         }
         const dy = e.clientY - d.y;
         const slide = this.querySelector('.rf-slide');
         if (!slide) return;
-        const go = !cancelled && (Math.abs(dy) > 80 || Math.abs(d.v) > 0.5);
+        const dir = cancelled ? 0 : swipeStep('y', dy, d.v);
         slide.style.transition = 'transform 0.25s ease';
-        if (!go) {
+        if (!dir) {
             slide.style.transform = 'translate3d(0, 0, 0)';
             return;
         }
-        const dir = dy < 0 ? 1 : -1;
         slide.style.transform = `translate3d(0, ${dir > 0 ? '-100%' : '100%'}, 0)`;
         setTimeout(() => {
             if (!this.viewer) return;

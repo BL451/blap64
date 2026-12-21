@@ -3,8 +3,9 @@ import { widthCheck, getMediaPath, isVideoFile, isDesktopOnly } from "../../util
 import { findWork, getTreeOrder, getNeighbor, getParents, getChildren, galleryItems } from "./works-graph.js";
 import { works, pillars } from "./works-data.js";
 import { pillarMark } from "./pillar-mark.js";
-import { focusFirst, trapTab } from "../elements/dialog-focus.js";
+import { trapTab } from "../elements/dialog-focus.js";
 import { GalleryRail } from "../elements/gallery-rail.js";
+import "../elements/media-viewer.js";
 
 const FADE_MS = 300;
 const WORKS_PATH = '/interactive/works';
@@ -15,13 +16,11 @@ const treeOrder = getTreeOrder(works);
 export class WorkCard extends LitElement {
     static properties = {
         slug: { type: String },
-        lightbox: { state: true },
     };
 
     constructor() {
         super();
         this.slug = '';
-        this.lightbox = null;
         this.onKey = this.onKey.bind(this);
         this.rail = new GalleryRail(this, '.wc-gallery');
         this.observed = new WeakSet();
@@ -67,7 +66,7 @@ export class WorkCard extends LitElement {
     }
 
     willUpdate(changed) {
-        if (changed.has('slug') && changed.get('slug') !== undefined) this.lightbox = null;
+        if (changed.has('slug') && changed.get('slug') !== undefined) this.querySelector('media-viewer')?.dismiss();
     }
 
     get work() {
@@ -94,7 +93,6 @@ export class WorkCard extends LitElement {
     }
 
     go(slug) {
-        this.lightbox = null;
         window.appRouter.navigate(`${WORKS_PATH}/${slug}`, { instant: true, replace: true });
     }
 
@@ -112,7 +110,7 @@ export class WorkCard extends LitElement {
     onKey(e) {
         if (this.closing || window.contactPopupOpen) return;
         if (e.key === 'Tab') {
-            trapTab(e, this.querySelector(this.lightbox !== null ? '.wc-lightbox' : '.wc-backdrop'));
+            trapTab(e, this.querySelector('.wc-backdrop'));
             return;
         }
         if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
@@ -120,14 +118,10 @@ export class WorkCard extends LitElement {
         if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'VIDEO' || t.isContentEditable)) return;
         const w = this.work;
         if (!w) return;
-        const media = galleryItems(w.images);
         if (e.key === 'Escape') {
-            if (this.lightbox !== null) this.lightbox = null;
-            else this.close();
+            this.close();
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-            const dir = e.key === 'ArrowLeft' ? -1 : 1;
-            if (this.lightbox !== null && media.length > 1) this.lightbox = (this.lightbox + dir + media.length) % media.length;
-            else if (this.lightbox === null) this.go(getNeighbor(works, w.slug, dir));
+            this.go(getNeighbor(works, w.slug, e.key === 'ArrowLeft' ? -1 : 1));
         } else {
             return;
         }
@@ -141,13 +135,6 @@ export class WorkCard extends LitElement {
                 this.observer.observe(v);
             }
         });
-        if (changed.has('lightbox')) {
-            if (this.lightbox !== null && changed.get('lightbox') === null) focusFirst(this.querySelector('.wc-lightbox'), '.wd-close');
-            if (this.lightbox === null && changed.get('lightbox') !== null && changed.get('lightbox') !== undefined) {
-                const panel = this.querySelector('.wc-panel');
-                if (panel) panel.focus({ preventScroll: true });
-            }
-        }
         if (changed.has('slug') && changed.get('slug') !== undefined) {
             const panel = this.querySelector('.wc-panel');
             if (panel) panel.scrollTop = 0;
@@ -159,7 +146,7 @@ export class WorkCard extends LitElement {
 
     renderMedia(w, item, i) {
         const path = getMediaPath(item);
-        const open = () => { this.lightbox = i; };
+        const open = () => this.querySelector('media-viewer')?.show(0, i);
         if (isVideoFile(path)) {
             if (isDesktopOnly()) {
                 const poster = w.thumbnails && w.thumbnails[item];
@@ -177,27 +164,15 @@ export class WorkCard extends LitElement {
         </button>`;
     }
 
-    renderLightbox(w) {
-        const media = galleryItems(w.images);
-        const item = media[this.lightbox];
-        if (item === undefined) return nothing;
-        const path = getMediaPath(item);
-        const step = (dir) => { this.lightbox = (this.lightbox + dir + media.length) % media.length; };
-        return html`
-            <div class="wd-lightbox wc-lightbox" role="dialog" aria-modal="true" aria-label="${w.name} media ${this.lightbox + 1} of ${media.length}" @click=${(e) => { if (e.target === e.currentTarget) this.lightbox = null; }}>
-                ${isVideoFile(path)
-                    ? html`<video controls autoplay playsinline src=${path}></video>`
-                    : html`<img src=${path} alt="${w.name} ${this.lightbox + 1}">`}
-                ${media.length > 1 ? html`
-                    <div class="wc-nav">
-                        <button class="wc-arrow" aria-label="Previous" @click=${() => step(-1)}>◀</button>
-                        <span class="wc-count">${this.lightbox + 1} / ${media.length}</span>
-                        <button class="wc-arrow" aria-label="Next" @click=${() => step(1)}>▶</button>
-                    </div>
-                ` : nothing}
-                <button class="x-btn wd-close" aria-label="Close" @click=${() => { this.lightbox = null; }}></button>
-            </div>
-        `;
+    viewerGroups(w) {
+        return [{
+            items: galleryItems(w.images).map((item, i) => {
+                const src = getMediaPath(item);
+                return isVideoFile(src)
+                    ? { src, video: true, poster: w.thumbnails && w.thumbnails[item] }
+                    : { src, alt: `${w.name} ${i + 1}` };
+            }),
+        }];
     }
 
     render() {
@@ -248,7 +223,7 @@ export class WorkCard extends LitElement {
                     <button class="wc-arrow" aria-label="Next work" @click=${() => this.go(getNeighbor(works, w.slug, 1))}>▶</button>
                     <button class="x-btn wc-nav-close" aria-label="Close" @click=${() => this.close()}></button>
                 </div>
-                ${this.lightbox !== null ? this.renderLightbox(w) : nothing}
+                <media-viewer label=${`${w.name} media`} .groups=${this.viewerGroups(w)}></media-viewer>
             </div>
         `;
     }

@@ -22,25 +22,11 @@ export const sketch = function (p, options = {}) {
     let lastMouseX = 0;
     let lastMouseY = 0;
 
-    // Lightbox state
-    let lightboxOpen = false;
-    let lightboxImageIndex = 0;
-    let lightboxAlpha = 0;
-    let targetLightboxAlpha = 0;
-    let lightboxAnimating = false;
-    let lightboxAnimationStart = 0;
-    let lightboxImageLoadStart = 0;
-
     // Loaded media tracking
     let loadedImages = new Map();
 
     // Hash change handler
     let hashChangeHandler = null;
-
-    // Gallery event handlers
-    let touchStartHandler = null;
-    let touchMoveHandler = null;
-    let handleGalleryInteraction = null;
 
     // HUD data
     let sols = 0;
@@ -74,28 +60,6 @@ export const sketch = function (p, options = {}) {
             hashChangeHandler = null;
         }
 
-        // Clean up gallery event listeners
-        if (handleGalleryInteraction) {
-            document.removeEventListener('click', handleGalleryInteraction);
-            document.removeEventListener('touchend', handleGalleryInteraction);
-            document.removeEventListener('touchstart', touchStartHandler);
-            document.removeEventListener('touchmove', touchMoveHandler);
-        }
-
-        if (document.body.classList.contains('lightbox-active')) {
-            document.body.classList.remove('lightbox-active');
-            for (const id of ['links-container', 'contact-container']) {
-                const el = document.getElementById(id);
-                if (el) el.style.display = 'block';
-            }
-            const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-            if (themeColorMeta) themeColorMeta.content = '#171717';
-        }
-
-        // Clean up global reference
-        if (window.photoSketchInstance === p) {
-            window.photoSketchInstance = null;
-        }
     };
 
     function initializeLayout() {
@@ -141,80 +105,6 @@ export const sketch = function (p, options = {}) {
 
         initializeLayout();
         sols = daysSince('2011-07-22');
-
-        // Set up global reference for HTML gallery integration
-        window.photoSketchInstance = p;
-
-        // Add methods for HTML gallery integration
-        p.openLightbox = openLightbox;
-
-        // Track touch movement to distinguish taps from scrolls
-        let touchStartY = null;
-        let touchStartTime = null;
-        let wasTouchMoved = false;
-
-        touchStartHandler = (event) => {
-            if (event.target.classList.contains('photo-gallery-image')) {
-                touchStartY = event.touches[0].clientY;
-                touchStartTime = Date.now();
-                wasTouchMoved = false;
-            }
-        };
-
-        touchMoveHandler = (event) => {
-            if (event.target.classList.contains('photo-gallery-image') && touchStartY !== null) {
-                const currentY = event.touches[0].clientY;
-                const deltaY = Math.abs(currentY - touchStartY);
-                
-                // If touch moved more than 10px, consider it a scroll
-                if (deltaY > 10) {
-                    wasTouchMoved = true;
-                }
-            }
-        };
-
-        document.addEventListener('touchstart', touchStartHandler);
-        document.addEventListener('touchmove', touchMoveHandler);
-
-        // Add event delegation for gallery image clicks and touches
-        handleGalleryInteraction = (event) => {
-            if (event.target.classList.contains('photo-gallery-image')) {
-                // Prevent gallery interactions when lightbox is open
-                if (lightboxOpen) {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    event.stopImmediatePropagation();
-                    return;
-                }
-
-                // For touch events, ignore if it was a scroll gesture
-                if (event.type === 'touchend') {
-                    const touchDuration = Date.now() - touchStartTime;
-                    
-                    // Ignore if touch moved too much (scroll) or took too long
-                    if (wasTouchMoved || touchDuration > 500) {
-                        touchStartY = null;
-                        touchStartTime = null;
-                        wasTouchMoved = false;
-                        return;
-                    }
-                }
-                
-                const index = parseInt(event.target.getAttribute('data-lightbox-index'));
-                if (!isNaN(index) && mode === 'gallery') {
-                    console.log('Opening lightbox for image', index);
-                    openLightbox(index);
-                }
-
-                // Reset touch tracking
-                touchStartY = null;
-                touchStartTime = null;
-                wasTouchMoved = false;
-            }
-        };
-
-        document.addEventListener('click', handleGalleryInteraction);
-        document.addEventListener('touchend', handleGalleryInteraction);
 
         // Add hash change listener
         hashChangeHandler = function(event) {
@@ -263,27 +153,7 @@ export const sketch = function (p, options = {}) {
         const titleText = mode === 'collections' ? 'PHOTO' : (currentCollection ? currentCollection.name : 'GALLERY');
         renderHUDDecorations(titleText);
 
-        // Update lightbox animation
-        if (lightboxAnimating) {
-            const elapsed = p.millis() - lightboxAnimationStart;
-            const progress = p.constrain(elapsed / 300, 0, 1);
-            lightboxAlpha = p.lerp(lightboxAlpha, targetLightboxAlpha, progress);
-
-            if (progress >= 1) {
-                lightboxAnimating = false;
-                lightboxAlpha = targetLightboxAlpha;
-                if (targetLightboxAlpha === 0) {
-                    lightboxOpen = false;
-                }
-            }
-        }
-
         renderTitle(titleText);
-
-        // Render lightbox if open (on top of everything including title)
-        if (lightboxOpen || lightboxAlpha > 0) {
-            renderLightbox();
-        }
 
         // Update cursor
         updateCursor(p, p.mouseX, p.mouseY, ...getHoverTargets());
@@ -292,13 +162,7 @@ export const sketch = function (p, options = {}) {
         const mouseMoving = p.mouseX !== lastMouseX || p.mouseY !== lastMouseY;
         const hasActiveAnimations = updateFadeAnimations();
 
-        // Check if we're waiting for a lightbox image to load
-        const waitingForLightboxImage = lightboxOpen && currentCollection &&
-            lightboxImageIndex < currentCollection.images.length &&
-            (!loadedImages.get(currentCollection.images[lightboxImageIndex]) ||
-             !loadedImages.get(currentCollection.images[lightboxImageIndex]).loaded);
-
-        animating = lightboxAnimating || hasActiveAnimations || waitingForLightboxImage;
+        animating = hasActiveAnimations;
 
         // Update tracking variables
         lastMouseX = p.mouseX;
@@ -307,7 +171,6 @@ export const sketch = function (p, options = {}) {
 
         // Only pause loop after a few frames and if nothing is happening
         // Don't pause on mobile if we're in collections mode (for background images)
-        // Don't pause if we're waiting for a lightbox image to load
         if (!animating && !mouseMoving && frameCount > 10 && !(mobile && mode === 'collections')) {
             p.noLoop();
         }
@@ -343,12 +206,6 @@ export const sketch = function (p, options = {}) {
             return;
         }
 
-        // Handle lightbox clicks
-        if (lightboxOpen) {
-            handleLightboxClick();
-            return;
-        }
-
         if (mode === 'collections') {
             handleCollectionsClick();
         }
@@ -375,12 +232,6 @@ export const sketch = function (p, options = {}) {
     p.touchEnded = function touchEnded(event) {
         // Block all interactions if help popup is open
         if (window.helpPopupOpen) {
-            return false;
-        }
-
-        // Handle lightbox clicks
-        if (lightboxOpen) {
-            handleLightboxClick();
             return false;
         }
 
@@ -523,132 +374,6 @@ export const sketch = function (p, options = {}) {
 
 
 
-    function renderLightbox() {
-        if (!currentCollection || lightboxImageIndex >= currentCollection.images.length) return;
-
-        // Dark overlay
-        p.fill(0, 0, 0, 200 * (lightboxAlpha / 255));
-        p.noStroke();
-        p.rect(0, 0, p.width, p.height);
-
-        const imagePath = currentCollection.images[lightboxImageIndex];
-        const loadedImg = loadedImages.get(imagePath);
-
-        // Render image if loaded
-        if (loadedImg && loadedImg.loaded) {
-            // Calculate image size to fit screen
-            const maxWidth = p.width * 0.9;
-            const maxHeight = p.height * 0.8;
-            const aspectRatio = loadedImg.element.width / loadedImg.element.height;
-
-            let imgWidth, imgHeight;
-            if (aspectRatio > maxWidth / maxHeight) {
-                imgWidth = maxWidth;
-                imgHeight = maxWidth / aspectRatio;
-            } else {
-                imgHeight = maxHeight;
-                imgWidth = maxHeight * aspectRatio;
-            }
-
-            const imgX = (p.width - imgWidth) / 2;
-            const imgY = (p.height - imgHeight) / 2;
-
-            // Render image
-            p.push();
-            p.tint(255, lightboxAlpha);
-            p.image(loadedImg.element, imgX, imgY, imgWidth, imgHeight);
-            p.pop();
-        } else {
-            // Load image if not already loaded
-            loadImage(imagePath);
-
-            // Start timing if not already started for this image
-            if (lightboxImageLoadStart === 0) {
-                lightboxImageLoadStart = p.millis();
-            }
-
-            // Only show loading indicator after 1 second
-            const loadingTime = p.millis() - lightboxImageLoadStart;
-            if (loadingTime > 1000) {
-                // Show elegant loading indicator
-                const centerX = p.width / 2;
-                const centerY = p.height / 2;
-
-                // Animated loading dots
-                const dotCount = 3;
-                const dotSpacing = 20;
-                const dotRadius = 4;
-                const animSpeed = 0.003;
-                const totalWidth = (dotCount - 1) * dotSpacing;
-                const startX = centerX - totalWidth / 2;
-
-                p.noStroke();
-                for (let i = 0; i < dotCount; i++) {
-                    const phase = (p.millis() * animSpeed + i * 0.5) % (Math.PI * 2);
-                    const alpha = (Math.sin(phase) + 1) * 0.5; // Oscillate between 0 and 1
-                    const dotAlpha = (100 + alpha * 155) * (lightboxAlpha / 255);
-
-                    p.fill(230, dotAlpha);
-                    p.circle(startX + i * dotSpacing, centerY, dotRadius * 2);
-                }
-
-                // Loading text
-                p.fill(230, 120 * (lightboxAlpha / 255));
-                p.textAlign(p.CENTER, p.CENTER);
-                p.textFont('BPdotsSquareVF', { fontVariationSettings: `wght 600` });
-                p.textSize(14);
-                p.text('LOADING', centerX, centerY + 30);
-            }
-        }
-
-        // Always render UI elements (counter and arrows) - this prevents flickering
-        const staticY = p.height - 70;
-
-        // Image counter (centered)
-        p.fill(230, lightboxAlpha);
-        p.noStroke();
-        p.textAlign(p.CENTER, p.CENTER);
-        p.textFont('BPdotsSquareVF', { fontVariationSettings: `wght 600` });
-        p.textSize(16);
-        p.text(`${lightboxImageIndex + 1} / ${currentCollection.images.length}`, p.width/2, staticY);
-
-        // Navigation arrows with static position and wrapping
-        if (currentCollection.images.length > 1) {
-            const arrowSize = 35;
-            const arrowSpacing = 80;
-
-            // Left arrow
-            const leftX = p.width/2 - arrowSpacing - arrowSize/2;
-            p.fill(23, 23, 23, 200 * (lightboxAlpha / 255));
-            p.stroke(230, lightboxAlpha);
-            p.strokeWeight(2);
-            p.rect(leftX, staticY - arrowSize/2, arrowSize, arrowSize);
-
-            p.fill(230, lightboxAlpha);
-            p.noStroke();
-            p.triangle(
-                leftX + arrowSize * 0.3, staticY,
-                leftX + arrowSize * 0.7, staticY - arrowSize * 0.2,
-                leftX + arrowSize * 0.7, staticY + arrowSize * 0.2
-            );
-
-            // Right arrow
-            const rightX = p.width/2 + arrowSpacing - arrowSize/2;
-            p.fill(23, 23, 23, 200 * (lightboxAlpha / 255));
-            p.stroke(230, lightboxAlpha);
-            p.strokeWeight(2);
-            p.rect(rightX, staticY - arrowSize/2, arrowSize, arrowSize);
-
-            p.fill(230, lightboxAlpha);
-            p.noStroke();
-            p.triangle(
-                rightX + arrowSize * 0.7, staticY,
-                rightX + arrowSize * 0.3, staticY - arrowSize * 0.2,
-                rightX + arrowSize * 0.3, staticY + arrowSize * 0.2
-            );
-        }
-    }
-
     function renderTitle(title) {
         drawHudTitle(p, title, mobile);
     }
@@ -704,136 +429,6 @@ export const sketch = function (p, options = {}) {
     }
 
 
-    function handleLightboxClick() {
-        if (!currentCollection) return;
-
-        const imagePath = currentCollection.images[lightboxImageIndex];
-        const loadedImg = loadedImages.get(imagePath);
-
-        if (loadedImg && loadedImg.loaded) {
-            const maxWidth = p.width * 0.9;
-            const maxHeight = p.height * 0.8;
-            const aspectRatio = loadedImg.element.width / loadedImg.element.height;
-
-            let imgWidth, imgHeight;
-            if (aspectRatio > maxWidth / maxHeight) {
-                imgWidth = maxWidth;
-                imgHeight = maxWidth / aspectRatio;
-            } else {
-                imgHeight = maxHeight;
-                imgWidth = maxHeight * aspectRatio;
-            }
-
-            const imgX = (p.width - imgWidth) / 2;
-            const imgY = (p.height - imgHeight) / 2;
-
-            // Navigation arrows with static position and wrapping
-            if (currentCollection.images.length > 1) {
-                const arrowSize = 35;
-                const staticY = p.height - 70;
-                const arrowSpacing = 80;
-
-                // Left arrow
-                const leftX = p.width/2 - arrowSpacing - arrowSize/2;
-                if (isPointInRect(p.mouseX, p.mouseY, leftX, staticY - arrowSize/2, arrowSize, arrowSize)) {
-                    lightboxImageIndex = lightboxImageIndex === 0 ? currentCollection.images.length - 1 : lightboxImageIndex - 1;
-                    lightboxImageLoadStart = 0; // Reset loading timer for new image
-                    needsRedraw = true;
-                    lightboxAnimating = true; // Force animation state
-                    lightboxAnimationStart = p.millis(); // Reset animation timer
-                    p.loop(); // Force redraw immediately
-                    return;
-                }
-
-                // Right arrow
-                const rightX = p.width/2 + arrowSpacing - arrowSize/2;
-                if (isPointInRect(p.mouseX, p.mouseY, rightX, staticY - arrowSize/2, arrowSize, arrowSize)) {
-                    lightboxImageIndex = lightboxImageIndex === currentCollection.images.length - 1 ? 0 : lightboxImageIndex + 1;
-                    lightboxImageLoadStart = 0; // Reset loading timer for new image
-                    needsRedraw = true;
-                    lightboxAnimating = true; // Force animation state
-                    lightboxAnimationStart = p.millis(); // Reset animation timer
-                    p.loop(); // Force redraw immediately
-                    return;
-                }
-            }
-
-            // Click outside image closes lightbox
-            if (!isPointInRect(p.mouseX, p.mouseY, imgX, imgY, imgWidth, imgHeight)) {
-                closeLightbox();
-            }
-        }
-    }
-
-    function openLightbox(imageIndex) {
-        lightboxOpen = true;
-        lightboxImageIndex = imageIndex;
-        lightboxImageLoadStart = 0; // Reset loading timer for initial image
-        targetLightboxAlpha = 255;
-        lightboxAnimationStart = p.millis();
-        lightboxAnimating = true;
-        needsRedraw = true;
-        p.loop();
-
-        // Hide HTML gallery when lightbox opens
-        const galleryContainer = document.querySelector('.photo-gallery-container');
-        if (galleryContainer) {
-            galleryContainer.classList.add('lightbox-hidden');
-        }
-
-        // Add class to body for CSS targeting
-        document.body.classList.add('lightbox-active');
-
-        // Hide links and contact buttons when lightbox opens
-        const linksContainer = document.getElementById("links-container");
-        const contactContainer = document.getElementById("contact-container");
-        if (linksContainer) {
-            linksContainer.style.display = 'none';
-        }
-        if (contactContainer) {
-            contactContainer.style.display = 'none';
-        }
-
-        // Update theme color for iOS status bar to match dimmed overlay
-        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeColorMeta) {
-            themeColorMeta.content = '#000000'; // Dark color to match overlay
-        }
-    }
-
-    function closeLightbox() {
-        targetLightboxAlpha = 0;
-        lightboxAnimationStart = p.millis();
-        lightboxAnimating = true;
-        needsRedraw = true;
-        p.loop();
-
-        // Show HTML gallery with smooth transition (no delay needed with opacity)
-        const galleryContainer = document.querySelector('.photo-gallery-container');
-        if (galleryContainer) {
-            galleryContainer.classList.remove('lightbox-hidden');
-        }
-
-        // Remove class from body
-        document.body.classList.remove('lightbox-active');
-
-        // Show links and contact buttons when lightbox closes
-        const linksContainer = document.getElementById("links-container");
-        const contactContainer = document.getElementById("contact-container");
-        if (linksContainer) {
-            linksContainer.style.display = 'block';
-        }
-        if (contactContainer) {
-            contactContainer.style.display = 'block';
-        }
-
-        // Restore original theme color for iOS status bar
-        const themeColorMeta = document.querySelector('meta[name="theme-color"]');
-        if (themeColorMeta) {
-            themeColorMeta.content = '#171717'; // Back to original dark theme
-        }
-    }
-
     function loadImage(imagePath) {
         if (loadedImages.has(imagePath)) return;
 
@@ -852,7 +447,7 @@ export const sketch = function (p, options = {}) {
                 });
             }
 
-            // Force redraw when image loads (important for lightbox images)
+            // Force redraw when image loads
             needsRedraw = true;
             if (p._loop === false) {
                 p.loop();
@@ -879,19 +474,6 @@ export const sketch = function (p, options = {}) {
             collectionCards.forEach(card => {
                 targets.push(() => isPointInRect(p.mouseX, p.mouseY, card.x, card.y, card.width, card.height));
             });
-        } else if (lightboxOpen && currentCollection && currentCollection.images.length > 1) {
-            // Add lightbox navigation arrow hover checks
-            const arrowSize = 35;
-            const staticY = p.height - 70;
-            const arrowSpacing = 80;
-
-            // Left arrow
-            const leftX = p.width/2 - arrowSpacing - arrowSize/2;
-            targets.push(() => isPointInRect(p.mouseX, p.mouseY, leftX, staticY - arrowSize/2, arrowSize, arrowSize));
-
-            // Right arrow
-            const rightX = p.width/2 + arrowSpacing - arrowSize/2;
-            targets.push(() => isPointInRect(p.mouseX, p.mouseY, rightX, staticY - arrowSize/2, arrowSize, arrowSize));
         }
 
         return targets;
