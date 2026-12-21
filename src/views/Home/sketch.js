@@ -26,7 +26,10 @@ export const sketch = function (p, options = {}) {
 	p.setup = async function() {
         p.noCanvas();
 	    const s = getViewportSize();
-		p.createCanvas(s.width, s.height);
+		const renderer = p.createCanvas(s.width, s.height);
+		const canvas = p.canvas || renderer?.elt;
+		if (canvas) canvas.style.touchAction = 'none';
+		document.documentElement.classList.add('page-locked');
 		layout = homeLayout(p.width, p.height, mobileCheck(), safeAreaInsets());
 		mobile = layout.mobile;
 		p.background(23);
@@ -273,6 +276,10 @@ export const sketch = function (p, options = {}) {
         // Update cursor based on hover state
         updateCursor(p, p.mouseX, p.mouseY, ui);
 	}
+
+    p.cleanupSketch = function cleanupSketch() {
+        document.documentElement.classList.remove('page-locked');
+    };
 
 	p.mousePressed = function(event){
 	    if (event && (event.button !== 0 || event.isPrimary === false)) return;
