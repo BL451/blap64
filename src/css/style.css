@@ -176,11 +176,6 @@ nav {
     background: none;
 }
 
-.nav-mobile {
-    bottom: 5vmin;
-}
-
-
 .vertical-center {
     padding: auto;
     margin: auto;
@@ -202,10 +197,6 @@ nav {
     transition: opacity 0.2s cubic-bezier(0, 0.55, 0.45, 1);
 }
 
-
-.route-mobile {
-    font-size: 5vmin;
-}
 
 .route-active {
     color: #faa000;

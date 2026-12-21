@@ -1,6 +1,5 @@
 import createRouter from "./router/index.js";
 import Route from "./router/Route.js";
-import { mobileCheck } from "./utils.js";
 import { render } from "lit";
 import { createBreadcrumbNav } from "./views/elements/breadcrumb-nav.js";
 import { createLinksButton } from "./views/elements/links-button.js";
@@ -84,11 +83,4 @@ document.addEventListener('open-contact-popup', () => {
 
 if (_openContactOnLoad) {
     setTimeout(() => openContactPopup(), 400);
-}
-
-if (mobileCheck()) {
-    document.getElementById("mainNav").className = "nav-mobile";
-    document
-        .querySelectorAll("[route]")
-        .forEach((route) => route.classList.add("route-mobile"));
 }
